@@ -1,0 +1,19 @@
+import { LoginScreen } from "@/features/access";
+
+export const dynamic = "force-dynamic";
+
+function first(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+export default async function LoginPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { locale } = await params;
+  const q = await searchParams;
+  return <LoginScreen locale={locale} next={first(q.next)} error={first(q.error)} />;
+}

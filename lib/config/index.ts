@@ -48,6 +48,20 @@ export function emulatorsEnabled(): boolean {
   return process.env.NEXT_PUBLIC_FIREBASE_EMULATORS !== "false";
 }
 
+let fallbackSessionSecret: string | undefined;
+
+/**
+ * Secret that signs login session cookies. Set SESSION_SECRET for a stable
+ * value; without it each server start makes a new random one, which simply
+ * signs everyone out on restart.
+ */
+export function getSessionSecret(): string {
+  const configured = process.env.SESSION_SECRET;
+  if (configured) return configured;
+  fallbackSessionSecret ??= globalThis.crypto.randomUUID() + globalThis.crypto.randomUUID();
+  return fallbackSessionSecret;
+}
+
 /** Called once at server startup (instrumentation.ts). */
 export function assertSafeEnvironment(): void {
   assertNoLiveKeysInEnv(process.env);

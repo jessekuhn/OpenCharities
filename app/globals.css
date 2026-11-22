@@ -168,3 +168,9 @@ a:hover { color: var(--oc-purple-dark); }
 @media (forced-colors: active), print {
   .oc-card, .oc-btn, .oc-input { box-shadow: none; }
 }
+
+/* Headings on the purple hero panels of the payout cockpit (the global h1 colour would otherwise win). */
+.oc-on-purple h1,
+.oc-on-purple h2 {
+  color: var(--oc-white);
+}
