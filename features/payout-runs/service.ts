@@ -1,7 +1,22 @@
 import { transition, type PayoutAdapter } from "@/features/payout-adapter";
 import { buildPlan, localNow, PUBLISHED_RULES, type PlannerRules, type PlanRequest, type PlanResult } from "@/features/payout-planner";
 import type { Ngo, Recipient } from "@/lib/oc-api";
-import { InsufficientFundsError, type RunStore, type StoredPayout, type StoredRun } from "./store";
+import { InsufficientFundsError, type NotificationKind, type RunStore, type StoredPayout, type StoredRun } from "./store";
+
+export const PLANNERS = "planners";
+export const recipientAudience = (recipientId: string) => `recipient:${recipientId}`;
+
+/** Records something a person should hear about; the notification bell picks it up. */
+async function notify(
+  store: RunStore,
+  at: Date,
+  audience: string,
+  kind: NotificationKind,
+  params: Record<string, string | number>,
+  href: string,
+): Promise<void> {
+  await store.addNotification({ id: globalThis.crypto.randomUUID(), at: at.toISOString(), audience, kind, params, href });
+}
 
 /** Who is acting. Structurally the same as the access feature's SessionUser. */
 export interface Actor {
@@ -91,6 +106,7 @@ export async function createRun(request: PlanRequest, actor: Actor | null, deps:
     }
     throw err;
   }
+  await notify(deps.store, deps.now, PLANNERS, "run_created", { runId: run.id, ngoId: run.ngoId, count: payouts.length, totalCents: run.totalCents }, `/runs/${run.id}`);
   return result;
 }
 
@@ -138,6 +154,9 @@ export async function executeRun(
         payout.history.push({ state: "delivered", at: result.at, by: "simulated channel", note: null });
       }
       summary.sent++;
+      if (payout.state === "delivered") {
+        await notify(deps.store, deps.now, recipientAudience(payout.recipientId), "payout_ready", { reference: payout.reference, amountCents: payout.amountCents }, "/my-payouts");
+      }
     } else {
       payout.state = transition(payout.state, "failed");
       payout.failureReason = result.failureReason;
@@ -145,6 +164,9 @@ export async function executeRun(
       summary.failed++;
     }
     await deps.store.savePayout(payout);
+  }
+  if (summary.sent + summary.failed > 0) {
+    await notify(deps.store, deps.now, PLANNERS, "run_executed", { runId, sent: summary.sent, failed: summary.failed }, `/runs/${runId}`);
   }
   return summary;
 }
@@ -175,6 +197,14 @@ export async function confirmPayout(
     note: received ? null : payout.failureReason,
   });
   await deps.store.savePayout(payout);
+  await notify(
+    deps.store,
+    deps.now,
+    PLANNERS,
+    received ? "payout_confirmed" : "payout_disputed",
+    { reference: payout.reference, recipientId: payout.recipientId },
+    `/payouts/${payout.reference}`,
+  );
   return { ok: true, state };
 }
 
@@ -189,5 +219,6 @@ export async function approveNgo(
   const name = reviewerName.trim();
   if (!name) return { ok: false, reason: "reviewer_missing" };
   await deps.store.saveKybDecision({ ngoId, decision: "approved", reviewerName: name, decidedAt: deps.now.toISOString() });
+  await notify(deps.store, deps.now, PLANNERS, "ngo_approved", { ngoId, reviewer: name }, `/onboarding/${ngoId}`);
   return { ok: true };
 }

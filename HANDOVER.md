@@ -18,8 +18,11 @@ Details: `docs/aid-distribution-model.md` (data model, states, rules) and `docs/
 | `features/closing-report` | Left, every fee line, landed; sums exactly in cents (T2-S1b). |
 | `features/route-costs` | Objective 3: four routes compared at €50 / €500 / €5,000, crossing points, editable assumptions. |
 | `features/cockpit` | Cockpit frame (sidebar, top bar) modelled on the OpenCharities demo cockpits, and the dashboard. |
+| `features/notifications` | Notification bell: polls `/api/notifications` every 10 s, unread count, alerts on new events (toast in view, desktop notification when the tab is hidden and allowed). Events are written by the run service. |
 
-Shared: `lib/fees` (stablecoin fee schedule used by closing report and route costs).
+Shared: `lib/fees` (stablecoin fee schedule used by closing report and route costs), `lib/flash` (one toast carried across a server action's redirect), `components/forms/SubmitButton` (brand loading state, blocks double submits), `components/feedback/Toaster`.
+
+Validation: single payouts above €1,000 are refused, runs above €1,000 need an explicit confirmation (`features/payout-planner/rules.ts`); the planner checks fields while typing and the server checks everything again.
 
 Routes: tool screens live in `app/[locale]/(cockpit)`, the starter's landing, examples and sign-in in `app/[locale]/(site)`. URLs are unchanged by the groups.
 

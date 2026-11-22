@@ -14,6 +14,10 @@ export interface PlannerRules {
   horizonDays: number;
   /** Most recipients one run may contain (the sandbox API accepts 500 per batch). */
   maxRecipients: number;
+  /** Largest single payout the tool accepts, in cents, whatever the daily cap. */
+  maxPayoutCents: number;
+  /** Runs above this total need an explicit confirmation before they are created, in cents. */
+  confirmAboveCents: number;
 }
 
 export const PUBLISHED_RULES: PlannerRules = {
@@ -22,4 +26,6 @@ export const PUBLISHED_RULES: PlannerRules = {
   cutOffTime: "15:00",
   horizonDays: 60,
   maxRecipients: 500,
+  maxPayoutCents: 1_000_00,
+  confirmAboveCents: 1_000_00,
 };

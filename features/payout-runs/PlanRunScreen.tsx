@@ -1,11 +1,12 @@
 import { getTranslations } from "next-intl/server";
-import { Badge, Button, Card, Input } from "@/components/brand";
+import { Badge, Card } from "@/components/brand";
 import { getCurrentUser, hasRole, LoginWall } from "@/features/access";
-import { parseRecipientIds, PUBLISHED_RULES, type PlanError } from "@/features/payout-planner";
+import { errorField, parseRecipientIds, PUBLISHED_RULES, type PlanError } from "@/features/payout-planner";
 import { createRunAction } from "./actions";
 import { money } from "./format";
 import { getRunStore } from "./get-store";
 import { loadDirectory } from "./load";
+import { PlannerFields } from "./PlannerFields";
 import { effectiveNgo, previewRun } from "./service";
 
 export interface PlannerQuery {
@@ -13,6 +14,7 @@ export interface PlannerQuery {
   recipients?: string;
   amount?: string;
   refused?: string;
+  confirmed?: string;
 }
 
 type T = Awaited<ReturnType<typeof getTranslations>>;
@@ -33,10 +35,14 @@ export function planErrorMessage(error: PlanError, t: T, locale: string): string
       return t("errors.recipient_unknown", { ids: error.recipientIds.join(", ") });
     case "amount_invalid":
       return t("errors.amount_invalid");
+    case "amount_over_max":
+      return t("errors.amount_over_max", { max: money(error.maxCents, locale) });
     case "amount_over_cap":
       return t("errors.amount_over_cap", { cap: money(error.capCents, locale) });
     case "insufficient_funds":
       return t("errors.insufficient_funds", { balance: money(error.balanceCents, locale), needed: money(error.neededCents, locale) });
+    case "confirmation_required":
+      return t("errors.confirmation_required", { total: money(error.totalCents, locale), threshold: money(error.thresholdCents, locale) });
     case "beyond_horizon":
       return t("errors.beyond_horizon", { days: error.horizonDays });
   }
@@ -72,13 +78,26 @@ export async function PlanRunScreen({ locale, query }: { locale: string; query: 
     )
   ).filter((p) => p.entries > 0);
 
+  // After a refused submit, re-run the same checks to say what went wrong and where.
   let refusal: string | null = null;
+  const fieldErrors: { recipients?: string; amount?: string } = {};
+  let ngoError: string | undefined;
   if (query.refused) {
     const preview = await previewRun(
-      { ngoId: query.ngo ?? "", recipientIds: parseRecipientIds(query.recipients ?? ""), amountPerRecipient: query.amount ?? "" },
+      {
+        ngoId: query.ngo ?? "",
+        recipientIds: parseRecipientIds(query.recipients ?? ""),
+        amountPerRecipient: query.amount ?? "",
+        confirmedLargeRun: query.confirmed === "1",
+      },
       { store, ngos, recipients, now: new Date() },
     );
-    if (!preview.ok) refusal = planErrorMessage(preview.error, t, locale);
+    if (!preview.ok) {
+      refusal = planErrorMessage(preview.error, t, locale);
+      const field = errorField(preview.error);
+      if (field === "ngo") ngoError = refusal;
+      else if (field) fieldErrors[field] = refusal;
+    }
   }
 
   return (
@@ -121,6 +140,7 @@ export async function PlanRunScreen({ locale, query }: { locale: string; query: 
         <h2>{t("rulesTitle")}</h2>
         <ul className="m-0 grid gap-1 pl-5">
           <li>{t("ruleCap", { cap: money(rules.dailyCapCents, locale) })}</li>
+          <li>{t("ruleMax", { max: money(rules.maxPayoutCents, locale), threshold: money(rules.confirmAboveCents, locale) })}</li>
           <li>{t("ruleCutOff", { time: rules.cutOffTime })}</li>
           <li>{t("ruleWeekend")}</li>
           <li>{t("ruleTimeZone", { zone: rules.timeZone })}</li>
@@ -141,34 +161,33 @@ export async function PlanRunScreen({ locale, query }: { locale: string; query: 
           <input type="hidden" name="locale" value={locale} />
           <div className="oc-field">
             <label htmlFor="planner-ngo">{t("ngoLabel")}</label>
-            <select id="planner-ngo" name="ngo" defaultValue={query.ngo ?? "NGO-001"} className="oc-input">
+            <select
+              id="planner-ngo"
+              name="ngo"
+              defaultValue={query.ngo ?? "NGO-001"}
+              className="oc-input"
+              aria-invalid={ngoError ? true : undefined}
+              aria-describedby={ngoError ? "planner-ngo-error" : undefined}
+            >
               {ngos.map((n) => (
                 <option key={n.id} value={n.id}>
                   {n.id} · {n.name} ({t(`kyb.${n.kybStatus}`)})
                 </option>
               ))}
             </select>
+            {ngoError ? (
+              <span id="planner-ngo-error" role="alert" className="oc-hint">
+                {ngoError}
+              </span>
+            ) : null}
           </div>
-          <Input
-            id="planner-recipients"
-            name="recipients"
-            label={t("recipientsLabel")}
-            hint={t("recipientsHint")}
-            defaultValue={query.recipients ?? ""}
-            autoComplete="off"
+          <PlannerFields
+            locale={locale}
+            defaults={{ recipients: query.recipients ?? "", amount: query.amount ?? "", confirmed: query.confirmed === "1" }}
+            knownRecipientIds={recipients.map((r) => r.id)}
+            limits={{ maxPayoutCents: rules.maxPayoutCents, dailyCapCents: rules.dailyCapCents, confirmAboveCents: rules.confirmAboveCents }}
+            serverErrors={fieldErrors}
           />
-          <Input
-            id="planner-amount"
-            name="amount"
-            label={t("amountLabel")}
-            hint={t("amountHint")}
-            defaultValue={query.amount ?? ""}
-            inputMode="decimal"
-            autoComplete="off"
-          />
-          <div>
-            <Button type="submit">{t("submit")}</Button>
-          </div>
         </form>
         <details>
           <summary>{t("registeredTitle", { count: recipients.length })}</summary>

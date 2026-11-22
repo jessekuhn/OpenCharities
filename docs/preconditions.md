@@ -19,6 +19,7 @@ Handed in with the URL for the cold demo. Values are placeholders until the team
 - Daily cap: EUR 200.00 per NGO per day
 - Cut-off: 15:00, Africa/Windhoek time
 - No payouts on Saturdays or Sundays
+- Largest single payout: EUR 1,000.00; runs above EUR 1,000.00 total need a confirmation tick before they are created
 
 ## Staged state
 

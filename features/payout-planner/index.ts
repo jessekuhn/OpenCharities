@@ -3,6 +3,7 @@ export { getRecipientProvider } from "./get-providers";
 export { createFixtureRecipientProvider } from "./fixture-provider";
 export {
   buildPlan,
+  errorField,
   parseAmountCents,
   parseRecipientIds,
   type ChannelGroup,

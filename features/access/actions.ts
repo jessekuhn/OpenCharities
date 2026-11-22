@@ -1,8 +1,10 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { getTranslations } from "next-intl/server";
 import { redirect } from "@/i18n/routing";
 import { getSessionSecret } from "@/lib/config";
+import { setFlash } from "@/lib/flash";
 import { getIdentityProvider } from "./current-user";
 import { createSessionToken, safeNextPath, SESSION_COOKIE, SESSION_TTL_SECONDS } from "./session";
 
@@ -27,11 +29,15 @@ export async function signInAction(formData: FormData): Promise<void> {
     path: "/",
     maxAge: SESSION_TTL_SECONDS,
   });
+  const t = await getTranslations({ locale, namespace: "Toasts" });
+  await setFlash({ tone: "success", message: t("signedIn", { name: user.displayName }) });
   redirect({ href: next, locale });
 }
 
 export async function signOutAction(formData: FormData): Promise<void> {
   const locale = text(formData, "locale") || "en";
   (await cookies()).delete(SESSION_COOKIE);
+  const t = await getTranslations({ locale, namespace: "Toasts" });
+  await setFlash({ tone: "info", message: t("signedOut") });
   redirect({ href: "/login", locale });
 }

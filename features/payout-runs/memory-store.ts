@@ -1,4 +1,12 @@
-import { InsufficientFundsError, type KybDecision, type PotEntry, type RunStore, type StoredPayout, type StoredRun } from "./store";
+import {
+  InsufficientFundsError,
+  type KybDecision,
+  type PotEntry,
+  type RunStore,
+  type StoredNotification,
+  type StoredPayout,
+  type StoredRun,
+} from "./store";
 
 /**
  * Simulated test funding staged for the demo preconditions: NGO-001 holds at
@@ -26,6 +34,8 @@ export function createMemoryRunStore(seed: Readonly<Record<string, number>> = SE
   const runs = new Map<string, StoredRun>();
   const payouts = new Map<string, StoredPayout>();
   const decisions = new Map<string, KybDecision>();
+  const notifications: StoredNotification[] = [];
+  const seenAt = new Map<string, string>();
 
   const balance = (ngoId: string) => entries.filter((e) => e.ngoId === ngoId).reduce((sum, e) => sum + e.amountCents, 0);
 
@@ -82,6 +92,22 @@ export function createMemoryRunStore(seed: Readonly<Record<string, number>> = SE
     },
     saveKybDecision(decision) {
       decisions.set(decision.ngoId, clone(decision));
+      return Promise.resolve();
+    },
+    addNotification(notification) {
+      notifications.push(clone(notification));
+      return Promise.resolve();
+    },
+    listNotifications(audiences, limit) {
+      const wanted = new Set(audiences);
+      const list = notifications.filter((n) => wanted.has(n.audience)).sort((a, b) => b.at.localeCompare(a.at) || b.id.localeCompare(a.id));
+      return Promise.resolve(clone(list.slice(0, limit)));
+    },
+    notificationsSeenAt(email) {
+      return Promise.resolve(seenAt.get(email) ?? null);
+    },
+    markNotificationsSeen(email, at) {
+      seenAt.set(email, at);
       return Promise.resolve();
     },
   };

@@ -8,6 +8,8 @@ export interface PlanRequest {
   ngoId: string;
   recipientIds: string[];
   amountPerRecipient: string;
+  /** Set when the user has confirmed a run above the confirmation threshold. */
+  confirmedLargeRun?: boolean;
 }
 
 export interface PlannedPayout {
@@ -50,11 +52,35 @@ export type PlanError =
   | { code: "recipient_duplicate"; recipientIds: string[] }
   | { code: "recipient_unknown"; recipientIds: string[] }
   | { code: "amount_invalid" }
+  | { code: "amount_over_max"; maxCents: number }
   | { code: "amount_over_cap"; capCents: number }
   | { code: "insufficient_funds"; balanceCents: number; neededCents: number }
+  | { code: "confirmation_required"; totalCents: number; thresholdCents: number }
   | { code: "beyond_horizon"; horizonDays: number };
 
 export type PlanResult = { ok: true; plan: PayoutPlan } | { ok: false; error: PlanError };
+
+/** Which form field a refusal belongs to, so the screen can show it next to that field. */
+export function errorField(error: PlanError): "ngo" | "recipients" | "amount" | null {
+  switch (error.code) {
+    case "ngo_unknown":
+    case "kyb_not_approved":
+      return "ngo";
+    case "no_recipients":
+    case "too_many_recipients":
+    case "recipient_duplicate":
+    case "recipient_unknown":
+      return "recipients";
+    case "amount_invalid":
+    case "amount_over_max":
+    case "amount_over_cap":
+      return "amount";
+    case "insufficient_funds":
+    case "confirmation_required":
+    case "beyond_horizon":
+      return null;
+  }
+}
 
 export interface PlanContext {
   ngo: Ngo | undefined;
@@ -114,11 +140,15 @@ export function buildPlan(request: PlanRequest, ctx: PlanContext): PlanResult {
 
   const amountCents = parseAmountCents(request.amountPerRecipient);
   if (amountCents === null) return { ok: false, error: { code: "amount_invalid" } };
+  if (amountCents > rules.maxPayoutCents) return { ok: false, error: { code: "amount_over_max", maxCents: rules.maxPayoutCents } };
   if (amountCents > rules.dailyCapCents) return { ok: false, error: { code: "amount_over_cap", capCents: rules.dailyCapCents } };
 
   const neededCents = amountCents * ids.length;
   if (neededCents > ctx.potBalanceCents) {
     return { ok: false, error: { code: "insufficient_funds", balanceCents: ctx.potBalanceCents, neededCents } };
+  }
+  if (neededCents > rules.confirmAboveCents && !request.confirmedLargeRun) {
+    return { ok: false, error: { code: "confirmation_required", totalCents: neededCents, thresholdCents: rules.confirmAboveCents } };
   }
 
   // Group by channel in order of first appearance, then schedule group by group.

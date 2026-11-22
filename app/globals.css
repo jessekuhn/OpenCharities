@@ -174,3 +174,60 @@ a:hover { color: var(--oc-purple-dark); }
 .oc-on-purple h2 {
   color: var(--oc-white);
 }
+
+/* ---- Feedback: loading dots, toasts (payout cockpit) ---------------------- */
+
+.oc-btn[aria-busy="true"] { cursor: progress; }
+.oc-dots { display: inline-flex; gap: 4px; }
+.oc-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--oc-radius-pill);
+  background: currentColor;
+  animation: oc-dot-pulse 1s var(--oc-ease-out) infinite;
+}
+.oc-dots span:nth-child(2) { animation-delay: 0.15s; }
+.oc-dots span:nth-child(3) { animation-delay: 0.3s; }
+@keyframes oc-dot-pulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+.oc-toaster {
+  position: fixed;
+  right: max(var(--oc-space-4), env(safe-area-inset-right, 0px));
+  bottom: max(var(--oc-space-4), env(safe-area-inset-bottom, 0px));
+  z-index: 50;
+  display: grid;
+  gap: var(--oc-space-3);
+  width: min(26rem, calc(100vw - 2 * var(--oc-space-4)));
+}
+.oc-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--oc-space-3);
+  padding: var(--oc-space-4);
+  background: var(--oc-white);
+  color: var(--oc-text);
+  border: var(--oc-outline-width) solid var(--oc-outline-color);
+  border-radius: var(--oc-radius-card);
+  box-shadow: var(--oc-shadow-offset-md) var(--oc-accent-mint);
+}
+.oc-toast[data-tone="error"] { background: var(--oc-coral-tint); box-shadow: var(--oc-shadow-offset-md) var(--oc-accent-yellow); }
+.oc-toast[data-tone="info"] { box-shadow: var(--oc-shadow-offset-md) var(--oc-accent-lavender); }
+.oc-toast-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: calc(-1 * var(--oc-space-3));
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oc-dots span { animation: none; opacity: 1; }
+}

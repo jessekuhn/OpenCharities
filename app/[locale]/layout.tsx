@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { Toaster } from "@/components/feedback/Toaster";
 import { routing } from "@/i18n/routing";
 
 export const metadata: Metadata = {
@@ -22,6 +24,7 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
+  const t = await getTranslations({ locale, namespace: "Common" });
 
   return (
     <html lang={locale}>
@@ -29,7 +32,10 @@ export default async function LocaleLayout({
         <link rel="stylesheet" href={FONTS_URL} />
       </head>
       <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          {children}
+          <Toaster closeLabel={t("closeToast")} />
+        </NextIntlClientProvider>
       </body>
     </html>
   );

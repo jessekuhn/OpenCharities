@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Ngo } from "@/lib/oc-api";
 import { createFixtureRecipientProvider } from "./fixture-provider";
-import { buildPlan, parseAmountCents, parseRecipientIds, type PlanContext, type PlanResult } from "./plan";
+import { buildPlan, errorField, parseAmountCents, parseRecipientIds, type PlanContext, type PlanResult } from "./plan";
 import { PUBLISHED_RULES } from "./rules";
 
 const ngo001: Ngo = {
@@ -91,6 +91,26 @@ describe("buildPlan", () => {
     expect(refuse([], "10")).toEqual({ ok: false, error: { code: "no_recipients" } });
     expect(refuse(["REC-001", "REC-001"], "10")).toEqual({ ok: false, error: { code: "recipient_duplicate", recipientIds: ["REC-001"] } });
     expect(refuse(["REC-001"], "250")).toEqual({ ok: false, error: { code: "amount_over_cap", capCents: 200_00 } });
+  });
+
+  it("refuses single payouts above the maximum before the daily cap, and names the field", async () => {
+    const ctx = await context();
+    const over = buildPlan({ ngoId: "NGO-001", recipientIds: ["REC-001"], amountPerRecipient: "1000.01" }, ctx);
+    expect(over).toEqual({ ok: false, error: { code: "amount_over_max", maxCents: 1_000_00 } });
+    if (!over.ok) expect(errorField(over.error)).toBe("amount");
+    const capped = buildPlan({ ngoId: "NGO-001", recipientIds: ["REC-001"], amountPerRecipient: "1000" }, ctx);
+    expect(capped).toMatchObject({ ok: false, error: { code: "amount_over_cap" } });
+  });
+
+  it("asks for confirmation before a run above €1,000 and plans it once confirmed", async () => {
+    const ctx = await context();
+    const ids = Array.from({ length: 11 }, (_, i) => `REC-${String(i + 1).padStart(3, "0")}`);
+    const request = { ngoId: "NGO-001", recipientIds: ids, amountPerRecipient: "100" };
+    const unconfirmed = buildPlan(request, ctx);
+    expect(unconfirmed).toEqual({ ok: false, error: { code: "confirmation_required", totalCents: 1_100_00, thresholdCents: 1_000_00 } });
+    if (!unconfirmed.ok) expect(errorField(unconfirmed.error)).toBeNull();
+    expect(buildPlan({ ...request, confirmedLargeRun: true }, ctx).ok).toBe(true);
+    expect(buildPlan({ ...request, recipientIds: ids.slice(0, 10) }, ctx).ok).toBe(true);
   });
 
   it("refuses a run larger than the pot", async () => {

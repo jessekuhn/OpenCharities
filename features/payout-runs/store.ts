@@ -50,6 +50,20 @@ export interface KybDecision {
   decidedAt: string;
 }
 
+/** Something a person should hear about. Rendered in their language when shown. */
+export type NotificationKind = "run_created" | "run_executed" | "payout_ready" | "payout_confirmed" | "payout_disputed" | "ngo_approved";
+
+export interface StoredNotification {
+  id: string;
+  at: string;
+  /** "planners" for NGO staff, or "recipient:REC-001" for one recipient. */
+  audience: string;
+  kind: NotificationKind;
+  params: Record<string, string | number>;
+  /** Where the notification leads, a path without locale. */
+  href: string;
+}
+
 export class InsufficientFundsError extends Error {
   constructor(
     readonly balanceCents: number,
@@ -78,4 +92,10 @@ export interface RunStore {
   savePayout(payout: StoredPayout): Promise<void>;
   kybDecision(ngoId: string): Promise<KybDecision | undefined>;
   saveKybDecision(decision: KybDecision): Promise<void>;
+  addNotification(notification: StoredNotification): Promise<void>;
+  /** Newest first, for any of the given audiences. */
+  listNotifications(audiences: string[], limit: number): Promise<StoredNotification[]>;
+  /** When this account last opened its notifications (ISO time), or null. */
+  notificationsSeenAt(email: string): Promise<string | null>;
+  markNotificationsSeen(email: string, at: string): Promise<void>;
 }

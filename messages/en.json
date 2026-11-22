@@ -3,7 +3,8 @@
     "home": "OpenCharities demo home",
     "footer": "Course starter. Test mode only, fake data only.",
     "back": "Back to examples",
-    "testModeOnly": "Test mode only"
+    "testModeOnly": "Test mode only",
+    "closeToast": "Close message"
   },
   "Home": {
     "eyebrow": "University of Innsbruck",
@@ -161,13 +162,21 @@
       "amount_invalid": "Enter an amount greater than 0 with at most two decimals, for example 50.00.",
       "amount_over_cap": "A single payout cannot be larger than the daily cap of {cap}.",
       "insufficient_funds": "The pot holds {balance}, but this run needs {needed}.",
-      "beyond_horizon": "The run does not fit into the next {days} days under the daily cap. Plan fewer payouts."
+      "beyond_horizon": "The run does not fit into the next {days} days under the daily cap. Plan fewer payouts.",
+      "amount_over_max": "A single payout can be at most {max}. Enter a smaller amount.",
+      "confirmation_required": "This run allocates {total}, more than {threshold}. Tick the confirmation box and create the run again."
     },
     "potsTitle": "NGO pots",
     "colPot": "Pot",
     "colBalance": "Balance",
     "colAllocated": "Allocated to runs so far",
-    "potsNote": "Funding is simulated test money. Creating a run allocates its total from the pot straight away."
+    "potsNote": "Funding is simulated test money. Creating a run allocates its total from the pot straight away.",
+    "amountLimitHint": "For example 50.00. At most {max} per payout, and {cap} per NGO per day.",
+    "liveSummary": "{count, plural, one {# payout} other {# payouts}} × {amount} = {total} from the pot",
+    "liveSummaryEmpty": "Enter recipients and an amount to see the run total.",
+    "confirmLarge": "I confirm allocating {total} from this pot. Runs above {threshold} need a second look.",
+    "submitPending": "Creating run",
+    "ruleMax": "Largest single payout: {max}. Runs above {threshold} need an explicit confirmation."
   },
   "Access": {
     "navLabel": "Prototype navigation",
@@ -461,5 +470,47 @@
     "update": "Update",
     "reset": "Reset to the default assumptions",
     "sourcesNote": "Not included: donor-side card fees, which apply to every route alike, and the time each route takes. Our final report will replace these assumptions with sourced figures."
+  },
+  "Pending": {
+    "sending": "Sending in test mode",
+    "confirming": "Saving your answer",
+    "signingIn": "Signing in",
+    "approving": "Recording the decision",
+    "checking": "Checking"
+  },
+  "Toasts": {
+    "runCreated": "Run {id} created: {count, plural, one {# payout} other {# payouts}}, {total} allocated from {ngo}.",
+    "runRefused": "No run created. The highlighted field says what to change.",
+    "runNeedsConfirmation": "This run is above the confirmation limit. Tick the box and create it again.",
+    "runExecuted": "{sent, plural, one {# payout} other {# payouts}} sent in test mode. Recipients have been notified.",
+    "runExecutedWithFailures": "{sent} sent, {failed} failed. The failed payouts show up in reconciliation.",
+    "runNothingDue": "Nothing was due today, so nothing was sent.",
+    "payoutConfirmed": "Thank you. The payout is confirmed and the NGO has been notified.",
+    "payoutDisputed": "Marked as not received. The NGO has been alerted.",
+    "confirmFailed": "This payout could not be confirmed. Nothing was changed.",
+    "ngoApproved": "{ngoId} approved by {name}. It can now fund payout runs.",
+    "ngoNotApproved": "Not approved: enter the reviewer's name.",
+    "liveRefused": "Live configuration refused. The tool stays in test mode.",
+    "configChecked": "Configuration checked. Nothing was stored.",
+    "signedIn": "Signed in as {name}.",
+    "signedOut": "Signed out.",
+    "signInFirst": "Please sign in with an account that may do this."
+  },
+  "Notifications": {
+    "run_created": "Run {runId} created: {count, plural, one {# payout} other {# payouts}}, {total} from {ngoId}.",
+    "run_executed": "Run {runId} executed: {sent} sent, {failed} failed.",
+    "payout_ready": "{amount} is on its way to you ({reference}). Please confirm when it arrives.",
+    "payout_confirmed": "{recipientId} confirmed receipt of {reference}.",
+    "payout_disputed": "{recipientId} reported that {reference} did not arrive.",
+    "ngo_approved": "{ngoId} approved by {reviewer}."
+  },
+  "NotificationBell": {
+    "open": "Notifications",
+    "title": "Notifications",
+    "empty": "Nothing new yet.",
+    "markRead": "Mark all as read",
+    "enableDesktop": "Turn on desktop notifications",
+    "desktopOn": "Desktop notifications are on for when this tab is in the background.",
+    "desktopBlocked": "Desktop notifications are blocked in this browser. In-app alerts still work."
   }
 }

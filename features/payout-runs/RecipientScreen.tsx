@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
-import { Badge, Button, Card } from "@/components/brand";
+import { Badge, Card } from "@/components/brand";
+import { SubmitButton } from "@/components/forms/SubmitButton";
 import { getCurrentUser, hasRole, LoginWall } from "@/features/access";
 import { Link } from "@/i18n/routing";
 import { confirmPayoutAction } from "./actions";
@@ -12,6 +13,7 @@ const OUTCOMES = ["confirmed", "failed", "not_found", "not_yours", "not_delivere
 export async function RecipientScreen({ locale, outcome, reference }: { locale: string; outcome?: string; reference?: string }) {
   const t = await getTranslations({ locale, namespace: "Recipient" });
   const p = await getTranslations({ locale, namespace: "Planner" });
+  const pending = await getTranslations({ locale, namespace: "Pending" });
   const user = await getCurrentUser();
   if (!hasRole(user, "recipient") || !user.recipientId) {
     return (
@@ -59,15 +61,15 @@ export async function RecipientScreen({ locale, outcome, reference }: { locale: 
                   <input type="hidden" name="locale" value={locale} />
                   <input type="hidden" name="reference" value={x.reference} />
                   <input type="hidden" name="received" value="yes" />
-                  <Button type="submit">{t("yes")}</Button>
+                  <SubmitButton pendingLabel={pending("confirming")}>{t("yes")}</SubmitButton>
                 </form>
                 <form action={confirmPayoutAction}>
                   <input type="hidden" name="locale" value={locale} />
                   <input type="hidden" name="reference" value={x.reference} />
                   <input type="hidden" name="received" value="no" />
-                  <Button type="submit" variant="secondary">
+                  <SubmitButton variant="secondary" pendingLabel={pending("confirming")}>
                     {t("no")}
-                  </Button>
+                  </SubmitButton>
                 </form>
               </div>
             </div>

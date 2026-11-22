@@ -2,6 +2,7 @@ import { HandHeart } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "@/components/brand";
 import { getCurrentUser, hasRole, signOutAction, type SessionUser } from "@/features/access";
+import { NotificationBell } from "@/features/notifications";
 import { Link } from "@/i18n/routing";
 import { CockpitNav, type NavSection } from "./CockpitNav";
 
@@ -48,6 +49,7 @@ function initials(name: string): string {
  */
 export async function CockpitShell({ locale, children }: { locale: string; children: React.ReactNode }) {
   const t = await getTranslations({ locale, namespace: "Cockpit" });
+  const n = await getTranslations({ locale, namespace: "NotificationBell" });
   const user = await getCurrentUser();
   const sections = sectionsFor(user, t);
   const roleLabel = hasRole(user, "planner") ? t("rolePlanner") : hasRole(user, "recipient") ? t("roleRecipient") : null;
@@ -73,6 +75,20 @@ export async function CockpitShell({ locale, children }: { locale: string; child
             <span aria-hidden="true">●</span> {t("testPill")}
           </span>
           <div className="flex flex-wrap items-center gap-4">
+            {user ? (
+              <NotificationBell
+                locale={locale}
+                labels={{
+                  open: n("open"),
+                  title: n("title"),
+                  empty: n("empty"),
+                  markRead: n("markRead"),
+                  enableDesktop: n("enableDesktop"),
+                  desktopOn: n("desktopOn"),
+                  desktopBlocked: n("desktopBlocked"),
+                }}
+              />
+            ) : null}
             {user ? (
               <div className="flex items-center gap-3">
                 <span

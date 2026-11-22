@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
-import { Badge, Button, Card } from "@/components/brand";
+import { Badge, Card } from "@/components/brand";
+import { SubmitButton } from "@/components/forms/SubmitButton";
 import { getCurrentUser, hasRole, LoginWall } from "@/features/access";
 import { localNow, PUBLISHED_RULES } from "@/features/payout-planner";
 import { Link } from "@/i18n/routing";
@@ -17,6 +18,7 @@ export interface RunQuery {
 export async function RunScreen({ locale, runId, query }: { locale: string; runId: string; query: RunQuery }) {
   const t = await getTranslations({ locale, namespace: "Runs" });
   const p = await getTranslations({ locale, namespace: "Planner" });
+  const pending = await getTranslations({ locale, namespace: "Pending" });
   const user = await getCurrentUser();
   if (!hasRole(user, "planner")) {
     return (
@@ -81,18 +83,18 @@ export async function RunScreen({ locale, runId, query }: { locale: string; runI
               <input type="hidden" name="locale" value={locale} />
               <input type="hidden" name="runId" value={run.id} />
               <input type="hidden" name="scope" value="due" />
-              <Button type="submit" disabled={dueCount === 0}>
+              <SubmitButton disabled={dueCount === 0} pendingLabel={pending("sending")}>
                 {t("executeDue", { count: dueCount })}
-              </Button>
+              </SubmitButton>
             </form>
             {laterCount > 0 ? (
               <form action={executeRunAction}>
                 <input type="hidden" name="locale" value={locale} />
                 <input type="hidden" name="runId" value={run.id} />
                 <input type="hidden" name="scope" value="all" />
-                <Button type="submit" variant="secondary">
+                <SubmitButton variant="secondary" pendingLabel={pending("sending")}>
                   {t("executeAll", { count: planned.length })}
-                </Button>
+                </SubmitButton>
               </form>
             ) : null}
           </div>

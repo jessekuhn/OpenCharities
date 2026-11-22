@@ -3,7 +3,8 @@
     "home": "OpenCharities demo startpagina",
     "footer": "Startproject voor de cursus. Alleen testmodus, alleen nepdata.",
     "back": "Terug naar voorbeelden",
-    "testModeOnly": "Alleen testmodus"
+    "testModeOnly": "Alleen testmodus",
+    "closeToast": "Bericht sluiten"
   },
   "Home": {
     "eyebrow": "Universiteit Innsbruck",
@@ -161,13 +162,21 @@
       "amount_invalid": "Vul een bedrag groter dan 0 in, met maximaal twee decimalen, bijvoorbeeld 50,00.",
       "amount_over_cap": "Eén uitbetaling mag niet groter zijn dan de daglimiet van {cap}.",
       "insufficient_funds": "De pot bevat {balance}, maar deze ronde heeft {needed} nodig.",
-      "beyond_horizon": "De ronde past niet binnen de komende {days} dagen onder de daglimiet. Plan minder uitbetalingen."
+      "beyond_horizon": "De ronde past niet binnen de komende {days} dagen onder de daglimiet. Plan minder uitbetalingen.",
+      "amount_over_max": "Eén uitbetaling mag maximaal {max} zijn. Vul een kleiner bedrag in.",
+      "confirmation_required": "Deze ronde wijst {total} toe, meer dan {threshold}. Vink de bevestiging aan en maak de ronde opnieuw."
     },
     "potsTitle": "Potten van ngo's",
     "colPot": "Pot",
     "colBalance": "Saldo",
     "colAllocated": "Tot nu toe toegewezen aan rondes",
-    "potsNote": "De financiering is gesimuleerd testgeld. Een ronde maken wijst het totaal meteen uit de pot toe."
+    "potsNote": "De financiering is gesimuleerd testgeld. Een ronde maken wijst het totaal meteen uit de pot toe.",
+    "amountLimitHint": "Bijvoorbeeld 50,00. Maximaal {max} per uitbetaling, en {cap} per ngo per dag.",
+    "liveSummary": "{count, plural, one {# uitbetaling} other {# uitbetalingen}} × {amount} = {total} uit de pot",
+    "liveSummaryEmpty": "Vul ontvangers en een bedrag in om het totaal van de ronde te zien.",
+    "confirmLarge": "Ik bevestig dat {total} uit deze pot wordt toegewezen. Rondes boven {threshold} vragen een tweede blik.",
+    "submitPending": "Ronde wordt gemaakt",
+    "ruleMax": "Grootste uitbetaling: {max}. Rondes boven {threshold} moeten uitdrukkelijk worden bevestigd."
   },
   "Access": {
     "navLabel": "Navigatie van het prototype",
@@ -461,5 +470,47 @@
     "update": "Bijwerken",
     "reset": "Terug naar de standaardaannames",
     "sourcesNote": "Niet meegenomen: kaartkosten aan de kant van de donateur, die voor elke route gelijk zijn, en de doorlooptijd van elke route. Ons eindrapport vervangt deze aannames door onderbouwde cijfers."
+  },
+  "Pending": {
+    "sending": "Versturen in testmodus",
+    "confirming": "Je antwoord wordt opgeslagen",
+    "signingIn": "Inloggen",
+    "approving": "Besluit wordt vastgelegd",
+    "checking": "Controleren"
+  },
+  "Toasts": {
+    "runCreated": "Ronde {id} gemaakt: {count, plural, one {# uitbetaling} other {# uitbetalingen}}, {total} toegewezen uit {ngo}.",
+    "runRefused": "Geen ronde gemaakt. Het gemarkeerde veld zegt wat je moet aanpassen.",
+    "runNeedsConfirmation": "Deze ronde ligt boven de bevestigingsgrens. Vink het vakje aan en maak de ronde opnieuw.",
+    "runExecuted": "{sent, plural, one {# uitbetaling} other {# uitbetalingen}} verstuurd in testmodus. De ontvangers zijn op de hoogte gebracht.",
+    "runExecutedWithFailures": "{sent} verstuurd, {failed} mislukt. De mislukte uitbetalingen staan in de afstemming.",
+    "runNothingDue": "Vandaag stond niets gepland, dus er is niets verstuurd.",
+    "payoutConfirmed": "Bedankt. De uitbetaling is bevestigd en de ngo is op de hoogte gebracht.",
+    "payoutDisputed": "Gemarkeerd als niet ontvangen. De ngo is gewaarschuwd.",
+    "confirmFailed": "Deze uitbetaling kon niet worden bevestigd. Er is niets gewijzigd.",
+    "ngoApproved": "{ngoId} goedgekeurd door {name}. De ngo kan nu uitbetalingsrondes financieren.",
+    "ngoNotApproved": "Niet goedgekeurd: vul de naam van de beoordelaar in.",
+    "liveRefused": "Live-configuratie geweigerd. De tool blijft in testmodus.",
+    "configChecked": "Configuratie gecontroleerd. Er is niets opgeslagen.",
+    "signedIn": "Ingelogd als {name}.",
+    "signedOut": "Uitgelogd.",
+    "signInFirst": "Log in met een account dat dit mag doen."
+  },
+  "Notifications": {
+    "run_created": "Ronde {runId} gemaakt: {count, plural, one {# uitbetaling} other {# uitbetalingen}}, {total} uit {ngoId}.",
+    "run_executed": "Ronde {runId} uitgevoerd: {sent} verstuurd, {failed} mislukt.",
+    "payout_ready": "{amount} is onderweg naar jou ({reference}). Bevestig als het is aangekomen.",
+    "payout_confirmed": "{recipientId} heeft ontvangst van {reference} bevestigd.",
+    "payout_disputed": "{recipientId} meldt dat {reference} niet is aangekomen.",
+    "ngo_approved": "{ngoId} goedgekeurd door {reviewer}."
+  },
+  "NotificationBell": {
+    "open": "Meldingen",
+    "title": "Meldingen",
+    "empty": "Nog niets nieuws.",
+    "markRead": "Alles als gelezen markeren",
+    "enableDesktop": "Bureaubladmeldingen aanzetten",
+    "desktopOn": "Bureaubladmeldingen staan aan voor wanneer dit tabblad op de achtergrond staat.",
+    "desktopBlocked": "Bureaubladmeldingen zijn geblokkeerd in deze browser. Meldingen in de app werken nog steeds."
   }
 }

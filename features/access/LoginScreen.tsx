@@ -1,10 +1,12 @@
 import { getTranslations } from "next-intl/server";
-import { Button, Card, Input } from "@/components/brand";
+import { Card, Input } from "@/components/brand";
+import { SubmitButton } from "@/components/forms/SubmitButton";
 import { signInAction } from "./actions";
 import { safeNextPath } from "./session";
 
 export async function LoginScreen({ locale, next, error }: { locale: string; next?: string; error?: string }) {
   const t = await getTranslations({ locale, namespace: "Access" });
+  const pending = await getTranslations({ locale, namespace: "Pending" });
   return (
     <div className="grid max-w-xl gap-6 pt-6">
       <h1>{t("loginTitle")}</h1>
@@ -21,7 +23,7 @@ export async function LoginScreen({ locale, next, error }: { locale: string; nex
           <Input id="login-email" name="email" type="email" label={t("email")} autoComplete="username" required />
           <Input id="login-password" name="password" type="password" label={t("password")} autoComplete="current-password" required />
           <div>
-            <Button type="submit">{t("signIn")}</Button>
+            <SubmitButton pendingLabel={pending("signingIn")}>{t("signIn")}</SubmitButton>
           </div>
         </form>
         <p className="oc-muted m-0">{t("testAccountsHint")}</p>

@@ -46,6 +46,12 @@ describe("payout runs", () => {
     const payout = await d.store.getPayout(reference);
     expect(payout).toMatchObject({ recipientId: "REC-001", ngoId: "NGO-001", amountCents: 50_00, state: "confirmed" });
     expect(payout?.history.map((h) => h.state)).toEqual(["planned", "sent", "delivered", "confirmed"]);
+
+    // Planners hear about creation, execution and the confirmation; each recipient hears that money is ready.
+    const forPlanners = await d.store.listNotifications(["planners"], 10);
+    expect(forPlanners.map((n) => n.kind).sort()).toEqual(["payout_confirmed", "run_created", "run_executed"]);
+    const forRec001 = await d.store.listNotifications(["recipient:REC-001"], 10);
+    expect(forRec001).toMatchObject([{ kind: "payout_ready", params: { reference, amountCents: 50_00 }, href: "/my-payouts" }]);
   });
 
   it("refuses anyone who is not a planner, and changes nothing (T2-S3)", async () => {

@@ -2,7 +2,9 @@
 
 import { getCurrentUser } from "@/features/access";
 import { approveNgo, getRunStore, NotAllowedError } from "@/features/payout-runs";
+import { getTranslations } from "next-intl/server";
 import { redirect } from "@/i18n/routing";
+import { setFlash } from "@/lib/flash";
 
 function text(formData: FormData, name: string): string {
   const value = formData.get(name);
@@ -20,5 +22,11 @@ export async function approveNgoAction(formData: FormData): Promise<void> {
     if (err instanceof NotAllowedError) redirect({ href: { pathname: "/login", query: { next: `/onboarding/${ngoId}` } }, locale });
     throw err;
   }
+  const t = await getTranslations({ locale, namespace: "Toasts" });
+  await setFlash(
+    result.ok
+      ? { tone: "success", message: t("ngoApproved", { ngoId, name: text(formData, "reviewerName").trim() }) }
+      : { tone: "error", message: t("ngoNotApproved") },
+  );
   redirect({ href: { pathname: `/onboarding/${ngoId}`, query: { result: result.ok ? "approved" : result.reason } }, locale });
 }

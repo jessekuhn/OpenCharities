@@ -1,4 +1,4 @@
-export type { KybDecision, PotEntry, RunStore, StoredPayout, StoredRun } from "./store";
+export type { KybDecision, NotificationKind, PotEntry, RunStore, StoredNotification, StoredPayout, StoredRun } from "./store";
 export { createMemoryRunStore, SEED_FUNDING_CENTS } from "./memory-store";
 export { getRunStore } from "./get-store";
 export {

@@ -1,6 +1,7 @@
 import { Check } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { Badge, Button, Card, Input } from "@/components/brand";
+import { Badge, Card, Input } from "@/components/brand";
+import { SubmitButton } from "@/components/forms/SubmitButton";
 import { getCurrentUser, hasRole, LoginWall } from "@/features/access";
 import { PUBLISHED_RULES } from "@/features/payout-planner";
 import { effectiveNgo, getRunStore, loadDirectory, money, timestamp } from "@/features/payout-runs";
@@ -66,6 +67,7 @@ export async function OnboardingListScreen({ locale }: { locale: string }) {
 /** One NGO from first contact to approved and funded, with a name on the decision (T2-S2d). Reviewers only. */
 export async function OnboardingDetailScreen({ locale, ngoId, result }: { locale: string; ngoId: string; result?: string }) {
   const t = await getTranslations({ locale, namespace: "Onboarding" });
+  const pending = await getTranslations({ locale, namespace: "Pending" });
   const p = await getTranslations({ locale, namespace: "Planner" });
   const user = await getCurrentUser();
   if (!hasRole(user, "reviewer")) return <LoginWall locale={locale} next={`/onboarding/${ngoId}`} signedIn={Boolean(user)} />;
@@ -157,7 +159,7 @@ export async function OnboardingDetailScreen({ locale, ngoId, result }: { locale
             <input type="hidden" name="ngoId" value={ngo.id} />
             <Input id="reviewer-name" name="reviewerName" label={t("reviewerLabel")} hint={t("reviewerHint")} autoComplete="name" />
             <div>
-              <Button type="submit">{t("approve")}</Button>
+              <SubmitButton pendingLabel={pending("approving")}>{t("approve")}</SubmitButton>
             </div>
           </form>
         </Card>

@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
-import { Badge, Button, Card, Input } from "@/components/brand";
+import { Badge, Card, Input } from "@/components/brand";
+import { SubmitButton } from "@/components/forms/SubmitButton";
 import { checkPaymentConfigAction } from "./actions";
 import type { ConfigCheck } from "./check";
 
@@ -8,6 +9,7 @@ const RESULTS: readonly ConfigCheck[] = ["refused_live_mode", "refused_live_key"
 /** The payment configuration surface. It can only ever show test mode. */
 export async function PaymentSettingsScreen({ locale, result }: { locale: string; result?: string }) {
   const t = await getTranslations({ locale, namespace: "Settings" });
+  const pending = await getTranslations({ locale, namespace: "Pending" });
   const known = RESULTS.find((r) => r === result);
   const refused = known === "refused_live_mode" || known === "refused_live_key";
 
@@ -53,7 +55,7 @@ export async function PaymentSettingsScreen({ locale, result }: { locale: string
             <label htmlFor="settings-live">{t("liveLabel")}</label>
           </div>
           <div>
-            <Button type="submit">{t("save")}</Button>
+            <SubmitButton pendingLabel={pending("checking")}>{t("save")}</SubmitButton>
           </div>
         </form>
       </Card>
