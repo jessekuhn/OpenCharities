@@ -168,3 +168,23 @@ a:hover { color: var(--oc-purple-dark); }
 @media (forced-colors: active), print {
   .oc-card, .oc-btn, .oc-input { box-shadow: none; }
 }
+
+/* ---- Group 5: aid distribution cockpit frame ------------------------------ */
+
+.oc-sidebar { background: var(--oc-white); border-right: 1px solid var(--oc-border); }
+.oc-topbar { background: var(--oc-white); border-bottom: 1px solid var(--oc-border); }
+
+.oc-nav-link {
+  display: flex;
+  align-items: center;
+  gap: var(--oc-space-3);
+  min-height: 44px;
+  padding: 0 var(--oc-space-3);
+  border-radius: var(--oc-radius-tile);
+  font-size: var(--oc-type-label-size);
+  font-weight: 500;
+  color: var(--oc-text);
+  text-decoration: none;
+}
+.oc-nav-link:hover { background: var(--oc-beige); color: var(--oc-text); }
+.oc-nav-link[data-active="true"] { background: var(--oc-lavender); color: var(--oc-purple-dark); font-weight: 600; }

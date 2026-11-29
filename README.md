@@ -1,3 +1,15 @@
+# Group 5: aid distribution module for OpenCharities
+
+Track 2 prototype (University of Innsbruck, IT Project Management WS 2026). A payout planning and tracking module: one funded pot and a recipient list become a payout run, every payout carries a unique reference and is tracked until the recipient confirms it, and finance staff see what left and what landed. Test mode and simulated funds only.
+
+- Module: http://localhost:3001/en/overview after `npm run dev`
+- Story-by-story status, code, tests and manual test steps: [`docs/story-tracker.md`](docs/story-tracker.md)
+- Notes for the OpenCharities team: [`HANDOVER.md`](HANDOVER.md)
+
+The rest of this README is the OpenCharities starter's own guide and still applies.
+
+---
+
 # OpenCharities Innsbruck starter
 
 Starter repository for University of Innsbruck student groups building prototypes on top of OpenCharities. Generate your group repo from this template, then follow the steps below. Course runs until 14 January 2027.

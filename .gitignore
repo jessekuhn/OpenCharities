@@ -14,3 +14,9 @@ firestore-debug.log
 ui-debug.log
 *.log
 .DS_Store
+
+# Local JSON document store of the payout module (lib/store)
+.data/
+
+# OneNote drops notebook files into every folder of the course directory
+*.onetoc2

@@ -5,7 +5,26 @@
     "back": "Back to examples",
     "testModeOnly": "Test mode only"
   },
+  "Cockpit": {
+    "_review": "First-pass copy by Group 5, to be reviewed by the team.",
+    "product": "Aid distribution",
+    "homeLabel": "Aid distribution overview",
+    "navLabel": "Aid distribution navigation",
+    "starterHome": "Starter home",
+    "sectionWorkspace": "Workspace",
+    "navOverview": "Overview"
+  },
+  "Overview": {
+    "eyebrow": "Group 5 prototype",
+    "title": "Aid distribution",
+    "lead": "Plan payouts from a funded pot, follow every payout until the recipient confirms it, and report what left and what landed.",
+    "howTitle": "Built one user story at a time",
+    "howText": "Each screen in the menu belongs to a finished user story. New screens appear as the next stories are built."
+  },
   "Home": {
+    "moduleTitle": "Aid distribution module (Group 5)",
+    "moduleText": "Our payout planning and tracking module for OpenCharities, in test mode with simulated funds.",
+    "moduleOpen": "Open the module",
     "eyebrow": "University of Innsbruck",
     "title": "Build on OpenCharities",
     "lead": "This starter gives your group the OpenCharities look, a typed client for the sandbox API, and small working examples to copy from.",

@@ -23,6 +23,11 @@ export function getAppUrl(): string {
   return process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3001";
 }
 
+/** Folder for the local JSON document store (git-ignored). Server-side only; relative to the project root. */
+export function getDataDir(): string {
+  return process.env.OC_DATA_DIR || ".data";
+}
+
 /** Stripe secret key, guaranteed to be a test key. Throws otherwise. */
 export function getStripeSecretKey(): string {
   return assertTestKey(process.env.STRIPE_SECRET_KEY, "STRIPE_SECRET_KEY");

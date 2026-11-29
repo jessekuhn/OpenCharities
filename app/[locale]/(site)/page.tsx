@@ -18,6 +18,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <p className="oc-lead m-0">{t("lead")}</p>
       </section>
 
+      <Card accent="mint" className="grid content-start gap-3">
+        <h2>{t("moduleTitle")}</h2>
+        <p className="m-0">{t("moduleText")}</p>
+        <div>
+          <Link href="/overview" className={buttonClassName}>
+            {t("moduleOpen")}
+          </Link>
+        </div>
+      </Card>
+
       <section className="grid gap-4">
         <h2>{t("examplesTitle")}</h2>
         <div className="grid gap-6 sm:grid-cols-2">

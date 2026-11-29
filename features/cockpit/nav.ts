@@ -1,0 +1,28 @@
+/**
+ * The module's navigation as data. Each user story that adds a screen adds one
+ * item here; labels are message keys in the "Cockpit" namespace.
+ */
+export type NavIcon = "overview" | "settings";
+
+export interface NavItem {
+  href: string;
+  labelKey: string;
+  icon: NavIcon;
+}
+
+export interface NavSection {
+  labelKey: string;
+  items: NavItem[];
+}
+
+export const NAV_SECTIONS: NavSection[] = [
+  {
+    labelKey: "sectionWorkspace",
+    items: [{ href: "/overview", labelKey: "navOverview", icon: "overview" }],
+  },
+];
+
+/** True when `pathname` is the item's screen or one of its sub-screens. */
+export function isActive(pathname: string, href: string): boolean {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}

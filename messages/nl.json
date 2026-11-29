@@ -5,7 +5,26 @@
     "back": "Terug naar voorbeelden",
     "testModeOnly": "Alleen testmodus"
   },
+  "Cockpit": {
+    "_review": "Eerste versie door Groep 5, nog te controleren door het team.",
+    "product": "Hulpverdeling",
+    "homeLabel": "Overzicht hulpverdeling",
+    "navLabel": "Navigatie hulpverdeling",
+    "starterHome": "Startpagina",
+    "sectionWorkspace": "Werkruimte",
+    "navOverview": "Overzicht"
+  },
+  "Overview": {
+    "eyebrow": "Prototype van Groep 5",
+    "title": "Hulpverdeling",
+    "lead": "Plan uitbetalingen uit een gevulde pot, volg elke uitbetaling tot de ontvanger haar bevestigt, en rapporteer wat er vertrok en wat er aankwam.",
+    "howTitle": "Gebouwd per user story",
+    "howText": "Elk scherm in het menu hoort bij een afgeronde user story. Nieuwe schermen verschijnen zodra de volgende stories gebouwd zijn."
+  },
   "Home": {
+    "moduleTitle": "Module hulpverdeling (Groep 5)",
+    "moduleText": "Onze module voor het plannen en volgen van uitbetalingen voor OpenCharities, in testmodus met gesimuleerd geld.",
+    "moduleOpen": "Open de module",
     "eyebrow": "Universiteit Innsbruck",
     "title": "Bouw op OpenCharities",
     "lead": "Dit startproject geeft je groep de OpenCharities-look, een getypeerde client voor de sandbox-API en kleine werkende voorbeelden om van te kopiëren.",
