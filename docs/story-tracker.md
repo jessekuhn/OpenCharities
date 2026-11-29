@@ -24,6 +24,40 @@ Conventions
 | Story | Status | Branch | Code | Tests |
 | --- | --- | --- | --- | --- |
 | Skeleton (frame, store seam) | done | `feature/US-18-test-mode` | `features/cockpit`, `lib/store`, `app/[locale]/(cockpit)` | `lib/store/json-file-store.test.ts`, `features/cockpit/nav.test.ts` |
+| US-18 Test mode, live keys refused (Must) | done | `feature/US-18-test-mode` | `features/test-mode`, `features/payment-settings`, `lib/config/live-keys.ts`, `instrumentation.ts` | `features/payment-settings/check.test.ts`, `features/payment-settings/repository.test.ts`, `lib/config/live-keys.test.ts`, `app/messages-parity.test.ts` |
+| US-01 Sign in to the fundraiser workspace (Must) | next | | | |
+| US-02 Funded pot and balance (Must) | next | | | |
+
+## Manual tests
+
+### US-18: refuse live payment keys, show test mode on every screen
+
+> Given a configuration with a key starting `sk_live_` (or any live-network setting), when the app starts or the key is saved, then it is refused with an on-screen message, and the app stays in test mode.
+
+Also covers the examiner's check T2-M1.
+
+A. Test-mode marker on every screen
+
+1. Open http://localhost:3001/en, then `/en/overview`, `/en/settings/payments` and `/en/examples/stripe`.
+2. Expected: the yellow "Test mode" bar sits at the top of every page and stays there when you scroll. Switch to NL: "Testmodus".
+
+B. Refused when saved (Payment settings)
+
+1. Open `/en/settings/payments`. "Current configuration" shows Test mode, Simulated rail, no key, never saved.
+2. Type `sk_live_51Invented` into "Stripe secret key" and click "Save configuration".
+3. Expected: a red-bordered message "Live configuration refused" naming the live key, plus "Nothing was saved. The app stays in test mode." The current configuration is unchanged.
+4. Choose "Live (real money)" and "Base mainnet (live)", then save. Expected: both reasons are listed, and nothing is saved.
+5. Type `hello` as key and save. Expected: "Please check your input" (a typing mistake is not called live).
+6. Choose "Base Sepolia (testnet)", type `sk_test_51DemoKey1234` and save. Expected: "Saved in test mode". The current configuration shows Base Sepolia, `sk_test_…1234` and the time. `.data/payment-config.json` holds only that masked hint, never the full key.
+
+C. Refused when the app starts
+
+1. Stop the dev server. Create `.env.local` with the single line `STRIPE_SECRET_KEY=sk_live_inventedForTheTest`.
+2. Run `npm run dev` and open any page.
+3. Expected: the server keeps running; under the test-mode bar every page shows "Live payment key refused: STRIPE_SECRET_KEY holds a live payment key …". The terminal prints `[test mode] Refused live payment key(s) in STRIPE_SECRET_KEY`. The Stripe example cannot use the key (its checkout answers with an error).
+4. Delete `.env.local` (or replace the value with an `sk_test_` key) and restart. Expected: the red message is gone; the yellow bar stays.
+
+Known gap until US-01 and US-33: anyone who can open the app can open Payment settings (they can still only save test mode).
 
 ## How to run any version
 

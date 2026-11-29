@@ -11,6 +11,9 @@ const globalForStore = globalThis as unknown as { __ocDocumentStore?: DocumentSt
 
 /** The app's document store (server-side only). */
 export function getStore(): DocumentStore {
-  globalForStore.__ocDocumentStore ??= createJsonFileStore(path.resolve(process.cwd(), getDataDir()));
+  globalForStore.__ocDocumentStore ??= createJsonFileStore(
+    // Runtime data, not code: tell Turbopack not to trace this path into the server bundle.
+    path.resolve(/*turbopackIgnore: true*/ process.cwd(), getDataDir()),
+  );
   return globalForStore.__ocDocumentStore;
 }

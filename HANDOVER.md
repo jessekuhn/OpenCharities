@@ -7,6 +7,14 @@ Living document, updated with every user story. A payout planning and tracking m
 | Folder | What it does | Story |
 | --- | --- | --- |
 | `features/cockpit` | Module frame (sidebar, top bar) modelled on the OpenCharities demo cockpits; navigation as data in `nav.ts`; overview screen. | skeleton |
+| `features/test-mode` | Test-mode bar on every screen (locale layout), plus the refusal alert when a live key sits in the environment. | US-18 |
+| `features/payment-settings` | Payment configuration surface. `check.ts` refuses live keys, live mode and mainnets (pure, tested); `PaymentConfigRepository` stores only test mode and a masked key hint. | US-18 |
+
+### Deliberate change to the starter (US-18)
+
+`instrumentation.ts` no longer stops the server when a live Stripe key is in the environment. The starter's hard stop left a browser with only a connection error, while US-18 asks for an on-screen refusal while the app stays in test mode. Now `lib/config/live-keys.ts` names the variables holding a live key (using the starter's own `stripe-guard`), every screen shows the refusal, and the config getters still throw for those keys, so a refused key is never used (tested in `lib/config/live-keys.test.ts`). To restore the hard stop, call `assertSafeEnvironment()` in `register()` again.
+
+`i18n/request.ts` now sets the time zone `Europe/Vienna` so server and browser format dates the same way.
 
 Shared plumbing: `lib/store` is the storage seam. `DocumentStore` is the interface; the only implementation today is `createJsonFileStore` (one JSON file per document in `.data/`). Features define their own repository interface on top of it, so a Firestore or OpenCharities store replaces one file.
 
@@ -23,4 +31,5 @@ None yet.
 ## Known gaps
 
 - Storage is local JSON files: fine for one dev server, not for a hosted multi-instance deployment.
+- Payment settings are open to anyone who can reach the app until sign-in (US-01) and roles (US-33) exist; only test mode can be saved either way.
 - UI copy (EN and NL) is a first pass for the team to review.

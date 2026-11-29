@@ -188,3 +188,38 @@ a:hover { color: var(--oc-purple-dark); }
 }
 .oc-nav-link:hover { background: var(--oc-beige); color: var(--oc-text); }
 .oc-nav-link[data-active="true"] { background: var(--oc-lavender); color: var(--oc-purple-dark); font-weight: 600; }
+
+/* ---- Group 5: test-mode marker and alerts (US-18) ------------------------- */
+
+.oc-testmode { position: sticky; top: 0; z-index: 20; }
+.oc-testmode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--oc-space-3);
+  padding: var(--oc-space-2) var(--oc-space-4);
+  background: var(--oc-yellow-tint);
+  border-bottom: var(--oc-outline-width-sm) solid var(--oc-outline-color);
+  font-size: var(--oc-type-label-size);
+  color: var(--oc-text);
+}
+/* Brand error state: red border plus icon plus text in text colour (red is never text). */
+.oc-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--oc-space-3);
+  padding: var(--oc-space-4);
+  background: var(--oc-white);
+  color: var(--oc-text);
+  border: var(--oc-outline-width) solid var(--oc-red-dark);
+  border-radius: var(--oc-radius-base);
+}
+.oc-alert-icon { flex-shrink: 0; color: var(--oc-red); }
+.oc-alert[data-tone="success"] { border-color: var(--oc-green-strong); }
+.oc-alert[data-tone="success"] .oc-alert-icon { color: var(--oc-green-strong); }
+/* The startup refusal spans the page under the test-mode bar (after .oc-alert so it wins). */
+.oc-testmode-refusal { justify-content: center; border-radius: 0; border-width: 0 0 var(--oc-outline-width) 0; }
+
+.oc-choice { display: flex; align-items: center; gap: var(--oc-space-3); min-height: 44px; cursor: pointer; }
+.oc-choice input { width: 20px; height: 20px; accent-color: var(--oc-purple); }

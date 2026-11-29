@@ -12,7 +12,59 @@
     "navLabel": "Aid distribution navigation",
     "starterHome": "Starter home",
     "sectionWorkspace": "Workspace",
-    "navOverview": "Overview"
+    "navOverview": "Overview",
+    "sectionSettings": "Settings",
+    "navPaymentSettings": "Payment settings"
+  },
+  "TestMode": {
+    "badge": "Test mode",
+    "text": "Simulated funds only. No real money moves, and live payment keys are refused.",
+    "refusedTitle": "Live payment key refused",
+    "refusedText": "{names} holds a live payment key. It was refused and is never used, so the app stays in test mode. Remove the key from .env.local and restart the app."
+  },
+  "PaymentSettings": {
+    "title": "Payment settings",
+    "lead": "This module only ever runs in test mode. A live key, the live mode or a live network is refused, and nothing changes.",
+    "currentTitle": "Current configuration",
+    "mode": "Mode",
+    "modeTest": "Test mode",
+    "network": "Payout network",
+    "key": "Payment key",
+    "keyNone": "none (simulated funding)",
+    "savedAt": "Last saved",
+    "neverSaved": "never (default configuration)",
+    "formTitle": "Change the configuration",
+    "formLead": "Payouts run on the simulated rail. A Stripe test key is optional; only its type and last four characters are kept.",
+    "modeLegend": "Mode",
+    "modeTestOption": "Test (simulated funds)",
+    "modeLiveOption": "Live (real money)",
+    "networkLabel": "Payout network",
+    "networkHint": "Testnets and the simulated rail are allowed. Mainnets move real value and are refused.",
+    "liveSuffix": "live",
+    "networks": {
+      "simulated": "Simulated rail (no chain)",
+      "ethereum-sepolia": "Ethereum Sepolia (testnet)",
+      "base-sepolia": "Base Sepolia (testnet)",
+      "ethereum-mainnet": "Ethereum mainnet",
+      "base-mainnet": "Base mainnet"
+    },
+    "keyLabel": "Stripe secret key (optional)",
+    "keyHint": "Test keys only: starts with sk_test_ or rk_test_.",
+    "save": "Save configuration",
+    "saving": "Checking",
+    "refusedLiveTitle": "Live configuration refused",
+    "invalidTitle": "Please check your input",
+    "refusals": {
+      "live_key": "The key is a live payment key (sk_live_, rk_live_ or pk_live_). Live keys are never accepted.",
+      "live_mode": "Live mode would move real money. Only test mode is allowed.",
+      "live_network": "This network is a mainnet and would move real value. Choose a testnet or the simulated rail.",
+      "not_a_test_key": "This is not a Stripe test secret key. It must start with sk_test_ or rk_test_, or leave the field empty.",
+      "unknown_network": "Please choose one of the listed payout networks.",
+      "unknown_mode": "Please choose a mode."
+    },
+    "nothingSaved": "Nothing was saved. The app stays in test mode.",
+    "savedTitle": "Saved in test mode",
+    "savedText": "Payout network: {network}. Payment key: {key}."
   },
   "Overview": {
     "eyebrow": "Group 5 prototype",

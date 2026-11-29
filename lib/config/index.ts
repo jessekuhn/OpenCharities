@@ -2,6 +2,7 @@
  * The only place environment variables are read (lint-enforced).
  * Server-only values must never be imported from client components.
  */
+import { liveKeyNames } from "./live-keys";
 import { assertNoLiveKeysInEnv, assertTestKey, assertNotLiveKey } from "./stripe-guard";
 
 export const DEFAULT_SANDBOX_API_URL = "https://sandbox-api.opencharities.com";
@@ -53,9 +54,17 @@ export function emulatorsEnabled(): boolean {
   return process.env.NEXT_PUBLIC_FIREBASE_EMULATORS !== "false";
 }
 
-/** Called once at server startup (instrumentation.ts). */
+/** Throws if any env var holds a live key. Kept from the starter; startup now uses getRefusedLiveKeyNames (US-18). */
 export function assertSafeEnvironment(): void {
   assertNoLiveKeysInEnv(process.env);
+}
+
+/**
+ * US-18: names of env vars holding a live key, which are therefore refused.
+ * The getters above still throw for those keys, so a refused key is never used.
+ */
+export function getRefusedLiveKeyNames(): string[] {
+  return liveKeyNames(process.env);
 }
 
 export const FIREBASE_DEMO_PROJECT_ID = "demo-oc-innsbruck";

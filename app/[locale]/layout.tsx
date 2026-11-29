@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { TestModeBanner } from "@/features/test-mode";
 import { routing } from "@/i18n/routing";
 
 export const metadata: Metadata = {
@@ -32,7 +33,10 @@ export default async function LocaleLayout({
         <link rel="stylesheet" href={FONTS_URL} />
       </head>
       <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          <TestModeBanner locale={locale} />
+          {children}
+        </NextIntlClientProvider>
       </body>
     </html>
   );

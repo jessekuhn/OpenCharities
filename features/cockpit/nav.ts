@@ -20,6 +20,10 @@ export const NAV_SECTIONS: NavSection[] = [
     labelKey: "sectionWorkspace",
     items: [{ href: "/overview", labelKey: "navOverview", icon: "overview" }],
   },
+  {
+    labelKey: "sectionSettings",
+    items: [{ href: "/settings/payments", labelKey: "navPaymentSettings", icon: "settings" }],
+  },
 ];
 
 /** True when `pathname` is the item's screen or one of its sub-screens. */
