@@ -40,6 +40,7 @@ A. Test-mode marker on every screen
 
 1. Open http://localhost:3001/en, then `/en/overview`, `/en/settings/payments` and `/en/examples/stripe`.
 2. Expected: the yellow "Test mode" bar sits at the top of every page and stays there when you scroll. Switch to NL: "Testmodus".
+3. Open an address that does not exist, for example `/en/nothing-here` and `/favicon.ico`. Expected: a branded "Page not found" page with the test-mode bar, and no Next.js error overlay.
 
 B. Refused when saved (Payment settings)
 

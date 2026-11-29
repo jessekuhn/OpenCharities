@@ -14,6 +14,10 @@ Living document, updated with every user story. A payout planning and tracking m
 
 `instrumentation.ts` no longer stops the server when a live Stripe key is in the environment. The starter's hard stop left a browser with only a connection error, while US-18 asks for an on-screen refusal while the app stays in test mode. Now `lib/config/live-keys.ts` names the variables holding a live key (using the starter's own `stripe-guard`), every screen shows the refusal, and the config getters still throw for those keys, so a refused key is never used (tested in `lib/config/live-keys.test.ts`). To restore the hard stop, call `assertSafeEnvironment()` in `register()` again.
 
+### 404 pages (fix to a starter gap)
+
+The starter's root `app/layout.tsx` has no `<html>`/`<body>` (the locale layout owns the document), and there was no not-found page, so every 404, including the browser's automatic `/favicon.ico` request, raised "Missing <html> and <body> tags in the root layout" in dev. Fixed with the pattern next-intl documents: `app/not-found.tsx` (own `<html>`, for URLs outside a locale), `app/[locale]/not-found.tsx` (localized) and `app/[locale]/[...rest]/page.tsx` (sends unknown localized paths there). Brand font URL moved to `lib/fonts` so both documents share it.
+
 `i18n/request.ts` now sets the time zone `Europe/Vienna` so server and browser format dates the same way.
 
 Shared plumbing: `lib/store` is the storage seam. `DocumentStore` is the interface; the only implementation today is `createJsonFileStore` (one JSON file per document in `.data/`). Features define their own repository interface on top of it, so a Firestore or OpenCharities store replaces one file.

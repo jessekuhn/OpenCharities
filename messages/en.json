@@ -16,6 +16,12 @@
     "sectionSettings": "Settings",
     "navPaymentSettings": "Payment settings"
   },
+  "NotFound": {
+    "title": "Page not found",
+    "text": "This page does not exist. The address may be mistyped, or the screen belongs to a user story that is not built yet.",
+    "module": "Go to the module",
+    "home": "Starter home"
+  },
   "TestMode": {
     "badge": "Test mode",
     "text": "Simulated funds only. No real money moves, and live payment keys are refused.",

@@ -16,6 +16,12 @@
     "sectionSettings": "Instellingen",
     "navPaymentSettings": "Betaalinstellingen"
   },
+  "NotFound": {
+    "title": "Pagina niet gevonden",
+    "text": "Deze pagina bestaat niet. Misschien is het adres verkeerd getypt, of hoort het scherm bij een user story die nog niet gebouwd is.",
+    "module": "Naar de module",
+    "home": "Startpagina"
+  },
   "TestMode": {
     "badge": "Testmodus",
     "text": "Alleen gesimuleerd geld. Er wordt geen echt geld verplaatst en live betaalsleutels worden geweigerd.",
