@@ -6,8 +6,8 @@ describe("US-18 live keys in the environment", () => {
   it("names every variable that holds a live key, and nothing else", () => {
     expect(
       liveKeyNames({
-        STRIPE_SECRET_KEY: "sk_live_invented123",
-        NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: "pk_live_invented456",
+        STRIPE_SECRET_KEY: "sk_live_fake123",
+        NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: "pk_live_fake456",
         OTHER: "sk_test_fine",
         EMPTY: undefined,
       }),
@@ -21,8 +21,8 @@ describe("US-18 live keys in the environment", () => {
   it("never hands a refused live key to the code that would use it", () => {
     const saved = { ...process.env };
     try {
-      process.env.STRIPE_SECRET_KEY = "sk_live_invented123";
-      process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY = "pk_live_invented456";
+      process.env.STRIPE_SECRET_KEY = "sk_live_fake123";
+      process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY = "pk_live_fake456";
       expect(() => getStripeSecretKey()).toThrow(/LIVE Stripe key/);
       expect(() => getStripePublishableKey()).toThrow(/LIVE Stripe key/);
     } finally {

@@ -21,7 +21,7 @@ describe("payment configuration repository", () => {
   });
 
   it("stores an accepted configuration with its time, and never the full key", async () => {
-    const result = checkPaymentConfig({ key: "sk_test_51SecretValue9876", mode: "test", network: "base-sepolia" });
+    const result = checkPaymentConfig({ key: "sk_test_Secr9876", mode: "test", network: "base-sepolia" });
     if (!result.ok) throw new Error("expected the test configuration to pass");
 
     const repo = createStorePaymentConfigRepository(createJsonFileStore(dir));
@@ -34,7 +34,7 @@ describe("payment configuration repository", () => {
       savedAt: "2026-11-29T10:00:00.000Z",
     });
     const onDisk = await readFile(path.join(dir, "payment-config.json"), "utf8");
-    expect(onDisk).not.toContain("SecretValue");
+    expect(onDisk).not.toContain("Secr9876");
   });
 
   it("refuses to store anything that is not test mode", async () => {

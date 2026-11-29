@@ -4,7 +4,7 @@ import { checkPaymentConfig, maskKey, refusesLive } from "./check";
 const base = { key: "", mode: "test", network: "simulated" };
 
 describe("US-18 payment configuration check", () => {
-  it.each(["sk_live_51Hinvented", "rk_live_abc", "pk_live_abc", "SK_LIVE_abc", "  sk_live_abc  ", "sk_live_"])(
+  it.each(["sk_live_fake1", "rk_live_abc", "pk_live_abc", "SK_LIVE_abc", "  sk_live_abc  ", "sk_live_"])(
     "refuses the live key %j",
     (key) => {
       const result = checkPaymentConfig({ ...base, key });
@@ -40,7 +40,7 @@ describe("US-18 payment configuration check", () => {
   });
 
   it("accepts a test key on a testnet and keeps only a masked hint", () => {
-    expect(checkPaymentConfig({ key: " sk_test_51Abc123xyz9 ", mode: "test", network: "ethereum-sepolia" })).toEqual({
+    expect(checkPaymentConfig({ key: " sk_test_abc1xyz9 ", mode: "test", network: "ethereum-sepolia" })).toEqual({
       ok: true,
       config: { mode: "test", network: "ethereum-sepolia", keyHint: "sk_test_…xyz9" },
     });
@@ -52,7 +52,7 @@ describe("US-18 payment configuration check", () => {
   });
 
   it("masks keys down to their kind and last four characters", () => {
-    expect(maskKey("sk_test_51Abc123xyz9")).toBe("sk_test_…xyz9");
+    expect(maskKey("sk_test_abc1xyz9")).toBe("sk_test_…xyz9");
     expect(maskKey("rk_test_abcd")).toBe("rk_test_…abcd");
   });
 });

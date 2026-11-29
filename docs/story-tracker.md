@@ -44,15 +44,15 @@ A. Test-mode marker on every screen
 B. Refused when saved (Payment settings)
 
 1. Open `/en/settings/payments`. "Current configuration" shows Test mode, Simulated rail, no key, never saved.
-2. Type `sk_live_51Invented` into "Stripe secret key" and click "Save configuration".
+2. Type `sk_live_fake1` into "Stripe secret key" and click "Save configuration".
 3. Expected: a red-bordered message "Live configuration refused" naming the live key, plus "Nothing was saved. The app stays in test mode." The current configuration is unchanged.
 4. Choose "Live (real money)" and "Base mainnet (live)", then save. Expected: both reasons are listed, and nothing is saved.
 5. Type `hello` as key and save. Expected: "Please check your input" (a typing mistake is not called live).
-6. Choose "Base Sepolia (testnet)", type `sk_test_51DemoKey1234` and save. Expected: "Saved in test mode". The current configuration shows Base Sepolia, `sk_test_…1234` and the time. `.data/payment-config.json` holds only that masked hint, never the full key.
+6. Choose "Base Sepolia (testnet)", type `sk_test_demo1234` and save. Expected: "Saved in test mode". The current configuration shows Base Sepolia, `sk_test_…1234` and the time. `.data/payment-config.json` holds only that masked hint, never the full key.
 
 C. Refused when the app starts
 
-1. Stop the dev server. Create `.env.local` with the single line `STRIPE_SECRET_KEY=sk_live_inventedForTheTest`.
+1. Stop the dev server. Create `.env.local` with the single line `STRIPE_SECRET_KEY=sk_live_fake2`.
 2. Run `npm run dev` and open any page.
 3. Expected: the server keeps running; under the test-mode bar every page shows "Live payment key refused: STRIPE_SECRET_KEY holds a live payment key …". The terminal prints `[test mode] Refused live payment key(s) in STRIPE_SECRET_KEY`. The Stripe example cannot use the key (its checkout answers with an error).
 4. Delete `.env.local` (or replace the value with an `sk_test_` key) and restart. Expected: the red message is gone; the yellow bar stays.
