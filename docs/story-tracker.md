@@ -7,6 +7,12 @@ Conventions
 - One branch per story: `feature/US-xx-short-name`, merged into `main` through a reviewed pull request.
 - Commit messages start with the story ID, for example `US-18: refuse live payment keys`.
 - Each finished increment gets a tag: `v0.1` skeleton, `v0.2` happy path, `v0.3` safe access and checks, `v0.4` views, reporting and proof, `v0.5` extras, `v1.0` demo.
+- Every pull request uses the checklist in `.github/pull_request_template.md` (definition of done).
+
+US-18 is a standing rule, not a one-off story. Every later story is checked against it in two ways:
+
+- **Automatically** (`features/test-mode/fence.test.ts`, runs in `npm test` and CI). It fails when a screen sits outside `app/[locale]/` (no test-mode bar), when a file renders its own `<html>` without `<TestModeBanner>`, or when code outside `features/payment-settings/check.ts` and the starter's `stripe-guard` writes its own live-key or mainnet rule.
+- **By the reviewer** (pull request checklist): new key, provider, wallet or network inputs reuse the shared check; anything that moves simulated money confirms test mode first; the US-18 quick check is repeated.
 
 ## Increments (build plan)
 
@@ -24,7 +30,7 @@ Conventions
 | Story | Status | Branch | Code | Tests |
 | --- | --- | --- | --- | --- |
 | Skeleton (frame, store seam) | done | `feature/US-18-test-mode` | `features/cockpit`, `lib/store`, `app/[locale]/(cockpit)` | `lib/store/json-file-store.test.ts`, `features/cockpit/nav.test.ts` |
-| US-18 Test mode, live keys refused (Must) | done | `feature/US-18-test-mode` | `features/test-mode`, `features/payment-settings`, `lib/config/live-keys.ts`, `instrumentation.ts` | `features/payment-settings/check.test.ts`, `features/payment-settings/repository.test.ts`, `lib/config/live-keys.test.ts`, `app/messages-parity.test.ts` |
+| US-18 Test mode, live keys refused (Must) | done | `feature/US-18-test-mode` | `features/test-mode`, `features/payment-settings`, `lib/config/live-keys.ts`, `instrumentation.ts` | `features/payment-settings/check.test.ts`, `features/payment-settings/repository.test.ts`, `lib/config/live-keys.test.ts`, `features/test-mode/fence.test.ts`, `app/messages-parity.test.ts` |
 | US-01 Sign in to the fundraiser workspace (Must) | next | | | |
 | US-02 Funded pot and balance (Must) | next | | | |
 

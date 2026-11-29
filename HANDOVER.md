@@ -7,7 +7,7 @@ Living document, updated with every user story. A payout planning and tracking m
 | Folder | What it does | Story |
 | --- | --- | --- |
 | `features/cockpit` | Module frame (sidebar, top bar) modelled on the OpenCharities demo cockpits; navigation as data in `nav.ts`; overview screen. | skeleton |
-| `features/test-mode` | Test-mode bar on every screen (locale layout), plus the refusal alert when a live key sits in the environment. | US-18 |
+| `features/test-mode` | Test-mode bar on every screen (locale layout), plus the refusal alert when a live key sits in the environment. `fence.ts` holds structural rules that keep later features inside test mode (screens under `app/[locale]`, no document without the bar, one shared live-key/mainnet rule); `fence.test.ts` runs them over the repository. | US-18 |
 | `features/payment-settings` | Payment configuration surface. `check.ts` refuses live keys, live mode and mainnets (pure, tested); `PaymentConfigRepository` stores only test mode and a masked key hint. | US-18 |
 
 ### Deliberate change to the starter (US-18)
