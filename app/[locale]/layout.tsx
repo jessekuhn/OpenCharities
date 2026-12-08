@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { TestModeBanner } from "@/features/test-mode";
 import { routing } from "@/i18n/routing";
-import { LanguageSwitcher, PageShell } from "@/components/brand";
+import { BRAND_FONTS_URL } from "@/lib/fonts";
 
 export const metadata: Metadata = {
-  title: "OpenCharities Innsbruck starter",
-  description: "Starter for University of Innsbruck student prototypes on top of OpenCharities.",
+  title: "OpenCharities · Aid distribution (Group 5 prototype)",
+  description: "Payout planning and tracking module on top of OpenCharities. Test mode and simulated funds only.",
 };
 
-// DM Sans for everything, Playwrite IS for the accent (the "Open" of the wordmark). Loaded from Google Fonts as oc-brand specifies.
-const FONTS_URL =
-  "https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=Playwrite+IS:wght@100..400&display=swap";
-
+/**
+ * Document shell only. The route groups bring their own frame:
+ * (site) the starter's landing and examples, (cockpit) the aid distribution module.
+ */
 export default async function LocaleLayout({
   children,
   params,
@@ -23,18 +23,16 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
-  const t = await getTranslations({ locale, namespace: "Common" });
 
   return (
     <html lang={locale}>
       <head>
-        <link rel="stylesheet" href={FONTS_URL} />
+        <link rel="stylesheet" href={BRAND_FONTS_URL} />
       </head>
       <body>
         <NextIntlClientProvider>
-          <PageShell homeLabel={t("home")} footerNote={t("footer")} headerEnd={<LanguageSwitcher />}>
-            {children}
-          </PageShell>
+          <TestModeBanner locale={locale} />
+          {children}
         </NextIntlClientProvider>
       </body>
     </html>

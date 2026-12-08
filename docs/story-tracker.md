@@ -1,0 +1,105 @@
+# Story tracker: Group 5, aid distribution
+
+Links each user story (`user_stories_v6`) to its branch, its code, its tests and a manual test you can click through. One row per story; a story is **done** when its acceptance criterion passes as automated tests and the manual test, and its pull request is merged.
+
+Conventions
+
+- One branch per story: `feature/US-xx-short-name`, merged into `main` through a reviewed pull request.
+- Commit messages start with the story ID, for example `US-18: refuse live payment keys`.
+- Each finished increment gets a tag: `v0.1` skeleton, `v0.2` happy path, `v0.3` safe access and checks, `v0.4` views, reporting and proof, `v0.5` extras, `v1.0` demo.
+- Every pull request uses the checklist in `.github/pull_request_template.md` (definition of done).
+
+US-18 is a standing rule, not a one-off story. Every later story is checked against it in two ways:
+
+- **Automatically** (`features/test-mode/fence.test.ts`, runs in `npm test` and CI). It fails when a screen sits outside `app/[locale]/` (no test-mode bar), when a file renders its own `<html>` without `<TestModeBanner>`, or when code outside `features/payment-settings/check.ts` and the starter's `stripe-guard` writes its own live-key or mainnet rule.
+- **By the reviewer** (pull request checklist): new key, provider, wallet or network inputs reuse the shared check; anything that moves simulated money confirms test mode first; the US-18 quick check is repeated.
+
+## Increments (build plan)
+
+| Increment | Dates | Stories | Tag |
+| --- | --- | --- | --- |
+| Skeleton | Nov 24–28 | US-18, US-01, US-02 | v0.1 |
+| Happy path | Nov 29 – Dec 3 | US-03, US-04, US-13 | v0.2 |
+| Safe access and checks | Dec 4–13 | US-33, US-05, US-14, US-19, US-23, US-30 | v0.3 |
+| Views, reporting and proof | Dec 14–25 | US-15, US-20, US-10, US-07, US-27, US-29, US-06 | v0.4 |
+| Extras | Dec 26 – Jan 6 | US-22, US-26, US-25, US-12, US-21, US-09, US-11, US-17 | v0.5 |
+| Full demo | Jan 7–13 | fixes, demo on 14 January | v1.0 |
+
+## Stories
+
+| Story | Status | Branch | Code | Tests |
+| --- | --- | --- | --- | --- |
+| Skeleton (frame, store seam) | done | `feature/US-18-test-mode` | `features/cockpit`, `lib/store`, `app/[locale]/(cockpit)` | `lib/store/json-file-store.test.ts`, `features/cockpit/nav.test.ts` |
+| US-18 Test mode, live keys refused (Must) | done | `feature/US-18-test-mode` | `features/test-mode`, `features/payment-settings`, `lib/config/live-keys.ts`, `instrumentation.ts` | `features/payment-settings/check.test.ts`, `features/payment-settings/repository.test.ts`, `lib/config/live-keys.test.ts`, `features/test-mode/fence.test.ts`, `app/messages-parity.test.ts` |
+| US-01 Sign in to the fundraiser workspace (Must) | in review | `feature/US-01-sign-in` | `features/auth`, `app/[locale]/sign-in`, per-fundraiser `features/payment-settings/repository.ts` | `features/auth/auth.test.ts`, `features/auth/guard.test.ts`, `features/payment-settings/repository.test.ts` |
+| US-02 Funded pot and balance (Must) | next | | | |
+
+## Manual tests
+
+### US-18: refuse live payment keys, show test mode on every screen
+
+> Given a configuration with a key starting `sk_live_` (or any live-network setting), when the app starts or the key is saved, then it is refused with an on-screen message, and the app stays in test mode.
+
+Also covers the examiner's check T2-M1.
+
+A. Test-mode marker on every screen
+
+1. Sign in, then open `/en/overview`, `/en/settings/payments` and the sign-in page `/en/sign-in` (in a private window).
+2. Expected: the yellow "Test mode" bar sits at the top of every page and stays there when you scroll.
+3. Open an address that does not exist, for example `/en/nothing-here` and `/favicon.ico`. Expected: a branded "Page not found" page with the test-mode bar, and no Next.js error overlay.
+
+B. Refused when saved (Payment settings)
+
+1. Open `/en/settings/payments`. "Current configuration" shows Test mode, Simulated rail, no key, never saved.
+2. Type `sk_live_fake1` into "Stripe secret key" and click "Save configuration".
+3. Expected: a red-bordered message "Live configuration refused" naming the live key, plus "Nothing was saved. The app stays in test mode." The current configuration is unchanged.
+4. Choose "Live (real money)" and "Base mainnet (live)", then save. Expected: both reasons are listed, and nothing is saved.
+5. Type `hello` as key and save. Expected: "Please check your input" (a typing mistake is not called live).
+6. Choose "Base Sepolia (testnet)", type `sk_test_demo1234` and save. Expected: "Saved in test mode". The current configuration shows Base Sepolia, `sk_test_…1234` and the time. `.data/payment-config.json` holds only that masked hint, never the full key.
+
+C. Refused when the app starts
+
+1. Stop the dev server. Create `.env.local` with the single line `STRIPE_SECRET_KEY=sk_live_fake2`.
+2. Run `npm run dev` and open any page.
+3. Expected: the server keeps running; under the test-mode bar every page shows "Live payment key refused: STRIPE_SECRET_KEY holds a live payment key …". The terminal prints `[test mode] Refused live payment key(s) in STRIPE_SECRET_KEY`.
+4. Delete `.env.local` (or replace the value with an `sk_test_` key) and restart. Expected: the red message is gone; the yellow bar stays.
+
+### US-01: sign in to the fundraiser workspace
+
+> Given an unauthenticated user, when they open any planning page or call a payout action, then access is refused and they are sent to sign-in. A user of fundraiser A cannot see or act on fundraiser B's pot.
+
+The test accounts are listed on the sign-in screen: `staff-a@example.org` / `test-pass-a` (Fundraiser A) and `staff-b@example.org` / `test-pass-b` (Fundraiser B).
+
+A. Refused and sent to sign-in
+
+1. In a private browser window, open `/en/overview` and `/en/settings/payments`.
+2. Expected: each one lands on "Sign in to your fundraiser workspace" with "Please sign in to open that page."
+3. Enter `staff-a@example.org` with a wrong password. Expected: "Email or password is not correct."; the email stays filled in.
+4. Enter `test-pass-a`. Expected: you land on the page you first asked for, and the top bar shows "Alex (staff, A) · Fundraiser A (demo)".
+
+B. A cannot see or change B's data (the pot follows in US-02; the payment settings show it today)
+
+1. As A, on Payment settings, choose "Base Sepolia (testnet)" and save.
+2. Click "Sign out". Expected: back on sign-in; opening `/en/settings/payments` sends you to sign-in again.
+3. Sign in as `staff-b@example.org` / `test-pass-b`. Expected: Payment settings shows "Simulated rail" and "never", not A's Base Sepolia.
+
+C. Actions refuse without sign-in
+
+Covered by the automated guard: `features/auth/guard.test.ts` fails if any cockpit page or server action skips `requireStaff`. Manual check: sign in, open Payment settings, sign out in a second tab, then click "Save configuration" in the first tab. Expected: you are sent to sign-in and nothing is saved.
+
+Known gap until US-33: there are no roles yet; every signed-in staff member can change their own fundraiser's settings.
+
+## How to run any version
+
+```powershell
+npm ci
+npm run dev
+```
+
+Open http://localhost:3001/en. The module starts at http://localhost:3001/en/overview. Data the module saves lives in `.data/` (git-ignored); delete that folder to start from a clean state.
+
+Automated checks (all four must pass before a pull request is merged):
+
+```powershell
+npm run lint; npm run typecheck; npm test; npm run build
+```

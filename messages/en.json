@@ -1,81 +1,92 @@
 {
-  "Common": {
-    "home": "OpenCharities demo home",
-    "footer": "Course starter. Test mode only, fake data only.",
-    "back": "Back to examples",
-    "testModeOnly": "Test mode only"
+  "Cockpit": {
+    "_review": "First-pass copy by Group 5, to be reviewed by the team.",
+    "product": "Aid distribution",
+    "homeLabel": "Aid distribution overview",
+    "navLabel": "Aid distribution navigation",
+    "sectionWorkspace": "Workspace",
+    "navOverview": "Overview",
+    "sectionSettings": "Settings",
+    "navPaymentSettings": "Payment settings",
+    "signedInAs": "{name} · {fundraiser}",
+    "signOut": "Sign out"
   },
-  "Home": {
-    "eyebrow": "University of Innsbruck",
-    "title": "Build on OpenCharities",
-    "lead": "This starter gives your group the OpenCharities look, a typed client for the sandbox API, and small working examples to copy from.",
-    "examplesTitle": "Examples",
-    "componentsTitle": "Branded components",
-    "open": "Open example",
-    "buttonPrimary": "Primary button",
-    "buttonSecondary": "Secondary button",
-    "inputLabel": "Your group name",
-    "inputHint": "Inputs always have a visible label.",
-    "badgeNeutral": "Neutral",
-    "badgeSuccess": "Verified",
-    "badgeWarning": "Pending",
-    "badgeRisk": "At risk",
-    "cardText": "Cards are outlined with an offset shadow. One shadow per cluster."
+  "NotFound": {
+    "title": "Page not found",
+    "text": "This page does not exist. The address may be mistyped, or the screen belongs to a user story that is not built yet.",
+    "module": "Go to the module",
+    "home": "Starter home"
   },
-  "Examples": {
-    "api": { "title": "Sandbox API", "text": "Call the fake-data API through a server route and see the real request and response." },
-    "ngos": { "title": "NGO directory (provider seam)", "text": "One feature, two data sources: fixtures or the API, behind one interface." },
-    "stripe": { "title": "Stripe test checkout", "text": "A payments-only Checkout Session in test mode." },
-    "privy": { "title": "Privy wallet (Sepolia)", "text": "Optional embedded wallet on a test network. Off until you set an app id." },
-    "firebase": { "title": "Firebase emulators", "text": "Auth and Firestore on your own machine. Nothing persists." }
+  "TestMode": {
+    "badge": "Test mode",
+    "text": "Simulated funds only. No real money moves, and live payment keys are refused.",
+    "refusedTitle": "Live payment key refused",
+    "refusedText": "{names} holds a live payment key. It was refused and is never used, so the app stays in test mode. Remove the key from .env.local and restart the app.",
+    "version": "Version {version} · {story} · {commit} · {time}",
+    "versionLabel": "Version of this app"
   },
-  "Api": {
-    "title": "Sandbox API",
-    "lead": "Your browser calls a route in this app. That route adds your group key on the server and calls the sandbox API. Below is what really went over the wire (the key is hidden).",
-    "endpoint": "Endpoint",
-    "send": "Send request",
-    "sending": "Sending",
-    "request": "Request",
-    "response": "Response",
-    "simulatedNote": "Writes (POST) are simulated: nothing is stored.",
-    "noKey": "No group key set. Add OC_GROUP_KEY to .env.local (health works without it)."
+  "PaymentSettings": {
+    "title": "Payment settings",
+    "lead": "This module only ever runs in test mode. A live key, the live mode or a live network is refused, and nothing changes.",
+    "currentTitle": "Current configuration",
+    "mode": "Mode",
+    "modeTest": "Test mode",
+    "network": "Payout network",
+    "key": "Payment key",
+    "keyNone": "none (simulated funding)",
+    "savedAt": "Last saved",
+    "neverSaved": "never (default configuration)",
+    "formTitle": "Change the configuration",
+    "formLead": "Payouts run on the simulated rail. A Stripe test key is optional; only its type and last four characters are kept.",
+    "modeLegend": "Mode",
+    "modeTestOption": "Test (simulated funds)",
+    "modeLiveOption": "Live (real money)",
+    "networkLabel": "Payout network",
+    "networkHint": "Testnets and the simulated rail are allowed. Mainnets move real value and are refused.",
+    "liveSuffix": "live",
+    "networks": {
+      "simulated": "Simulated rail (no chain)",
+      "ethereum-sepolia": "Ethereum Sepolia (testnet)",
+      "base-sepolia": "Base Sepolia (testnet)",
+      "ethereum-mainnet": "Ethereum mainnet",
+      "base-mainnet": "Base mainnet"
+    },
+    "keyLabel": "Stripe secret key (optional)",
+    "keyHint": "Test keys only: starts with sk_test_ or rk_test_.",
+    "save": "Save configuration",
+    "saving": "Checking",
+    "refusedLiveTitle": "Live configuration refused",
+    "invalidTitle": "Please check your input",
+    "refusals": {
+      "live_key": "The key is a live payment key (sk_live_, rk_live_ or pk_live_). Live keys are never accepted.",
+      "live_mode": "Live mode would move real money. Only test mode is allowed.",
+      "live_network": "This network is a mainnet and would move real value. Choose a testnet or the simulated rail.",
+      "not_a_test_key": "This is not a Stripe test secret key. It must start with sk_test_ or rk_test_, or leave the field empty.",
+      "unknown_network": "Please choose one of the listed payout networks.",
+      "unknown_mode": "Please choose a mode."
+    },
+    "nothingSaved": "Nothing was saved. The app stays in test mode.",
+    "savedTitle": "Saved in test mode",
+    "savedText": "Payout network: {network}. Payment key: {key}."
   },
-  "Ngos": {
-    "title": "NGO directory",
-    "lead": "The page asks a provider for NGOs. It does not know whether they come from fixtures or the API.",
-    "source": "Data source",
-    "country": "Country",
-    "error": "Could not load NGOs from the API: {message}"
+  "Overview": {
+    "title": "Aid distribution",
+    "lead": "Plan payouts from a funded pot, follow every payout until the recipient confirms it, and report what left and what landed.",
+    "howTitle": "Built one user story at a time",
+    "howText": "Each screen in the menu belongs to a finished user story. New screens appear as the next stories are built.",
+    "workspace": "Workspace of {fundraiser}"
   },
-  "Stripe": {
-    "title": "Stripe test checkout",
-    "lead": "Creates a Checkout Session in test mode. Use the test card 4242 4242 4242 4242 with any future date and any CVC. No real money moves.",
-    "amount": "Amount (EUR)",
-    "pay": "Go to test checkout",
-    "paying": "Opening checkout",
-    "successTitle": "Test payment completed",
-    "successText": "Stripe sent you back here. This was a test-mode payment.",
-    "cancelTitle": "Checkout cancelled",
-    "cancelText": "You left the checkout. Nothing was charged."
-  },
-  "Privy": {
-    "title": "Privy wallet on Sepolia",
-    "lead": "Testnet only. Privy stands in for a licensed custodian wallet, which we cannot offer on a test network.",
-    "disabled": "This example is off. Set NEXT_PUBLIC_PRIVY_APP_ID in .env.local to turn it on.",
-    "login": "Log in",
-    "logout": "Log out",
-    "address": "Wallet address",
-    "balance": "Balance (Sepolia ETH)",
-    "creating": "Creating your wallet",
-    "faucet": "Test ETH has no value. Get some from a Sepolia faucet."
-  },
-  "Firebase": {
-    "title": "Firebase emulators",
-    "lead": "Start the emulators with npm run emulators, then use the buttons. Project demo-oc-innsbruck has no cloud backend.",
-    "signIn": "Sign in anonymously",
-    "write": "Write a note",
-    "read": "Read notes",
-    "status": "Status",
-    "notes": "Notes"
+  "Auth": {
+    "_review": "First-pass copy by Group 5, to be reviewed by the team.",
+    "title": "Sign in to your fundraiser workspace",
+    "lead": "Only staff of your organization can see and move its funds.",
+    "required": "Please sign in to open that page.",
+    "emailLabel": "Email",
+    "passwordLabel": "Password",
+    "signIn": "Sign in",
+    "signingIn": "Signing in…",
+    "refused": "Email or password is not correct.",
+    "demoTitle": "Test accounts",
+    "demoText": "This prototype runs in test mode. Use one of these accounts:"
   }
 }
