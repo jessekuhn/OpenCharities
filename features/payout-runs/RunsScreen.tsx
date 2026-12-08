@@ -1,0 +1,83 @@
+import { connection } from "next/server";
+import { getFormatter, getTranslations } from "next-intl/server";
+import { Card } from "@/components/brand";
+import { getRecipientRepository } from "@/features/recipients/get-repository";
+import { countryName, maskAccount } from "@/features/recipients/recipient";
+import { Link } from "@/i18n/routing";
+import { CreateRunForm } from "./CreateRunForm";
+import { getPayoutRunRepository } from "./get-repository";
+import { PotSummary } from "./PotSummary";
+import { runTotalCents } from "./run";
+
+/** US-04: plan a payout run from the pot and the recipient list; earlier runs below. */
+export async function RunsScreen({ locale, fundraiserId }: { locale: string; fundraiserId: string }) {
+  await connection();
+  const t = await getTranslations({ locale, namespace: "Runs" });
+  const format = await getFormatter({ locale });
+  const [recipients, runs] = await Promise.all([getRecipientRepository(fundraiserId).list(), getPayoutRunRepository(fundraiserId).list()]);
+  const euros = (cents: number) => format.number(cents / 100, { style: "currency", currency: "EUR" });
+
+  return (
+    <>
+      <section className="grid gap-3">
+        <h1>{t("title")}</h1>
+        <p className="oc-lead m-0">{t("lead")}</p>
+      </section>
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_2fr]">
+        <Card accent="yellow" className="grid content-start gap-3">
+          <h2>{t("potTitle")}</h2>
+          <PotSummary locale={locale} fundraiserId={fundraiserId} />
+        </Card>
+        <Card accent="blue" className="grid content-start gap-3">
+          <h2>{t("createTitle")}</h2>
+          {recipients.length === 0 ? (
+            <p className="m-0">
+              {t("noRecipients")} <Link href="/recipients">{t("toRecipients")}</Link>
+            </p>
+          ) : (
+            <CreateRunForm
+              recipients={recipients.map((r) => ({ id: r.id, name: r.name, detail: `${countryName(r.country)}, ${maskAccount(r)}` }))}
+            />
+          )}
+        </Card>
+      </div>
+
+      <Card className="grid gap-4" data-testid="run-list">
+        <h2>{t("listTitle")}</h2>
+        {runs.length === 0 ? (
+          <p className="oc-muted m-0">{t("noRuns")}</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="oc-table">
+              <thead>
+                <tr>
+                  <th scope="col">{t("colRun")}</th>
+                  <th scope="col">{t("colCreated")}</th>
+                  <th scope="col">{t("colPayouts")}</th>
+                  <th scope="col" className="text-right">
+                    {t("colTotal")}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {runs.map((run) => (
+                  <tr key={run.id}>
+                    <td>
+                      <Link href={`/runs/${run.id}`}>
+                        <code>{run.reference}</code>
+                      </Link>
+                    </td>
+                    <td>{format.dateTime(new Date(run.createdAt), { dateStyle: "medium", timeStyle: "short" })}</td>
+                    <td>{t("payoutCount", { count: run.payouts.length })}</td>
+                    <td className="text-right tabular-nums">{euros(runTotalCents(run))}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+    </>
+  );
+}

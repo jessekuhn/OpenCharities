@@ -1,15 +1,8 @@
 /**
- * US-03 needs to know whether a recipient was ever paid, to archive instead of
- * delete. Payouts arrive with US-04: its payout repository implements this
- * interface, and `getPayoutHistory` in get-repository.ts switches to it.
+ * US-03 needs to know whether a recipient was ever part of a payout, to archive
+ * instead of delete. Since US-04, `getPayoutHistory` in get-repository.ts answers
+ * from the payout runs.
  */
 export interface PayoutHistory {
   hasPastPayouts(recipientId: string): Promise<boolean>;
 }
-
-/** Until US-04 there are no payouts, so a removed recipient is deleted. */
-export const NO_PAYOUTS_YET: PayoutHistory = {
-  hasPastPayouts() {
-    return Promise.resolve(false);
-  },
-};

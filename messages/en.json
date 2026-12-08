@@ -11,7 +11,8 @@
     "signedInAs": "{name} · {fundraiser}",
     "signOut": "Sign out",
     "navPot": "Pot",
-    "navRecipients": "Recipients"
+    "navRecipients": "Recipients",
+    "navRuns": "Payout runs"
   },
   "NotFound": {
     "title": "Page not found",
@@ -121,7 +122,9 @@
     "colAmount": "Amount",
     "kinds": {
       "top-up": "Simulated top-up"
-    }
+    },
+    "reserved": "Reserved for planned payouts: {amount}",
+    "available": "Available for new runs: {amount}"
   },
   "Recipients": {
     "_review": "First-pass copy by Group 5, to be reviewed by the team.",
@@ -218,5 +221,56 @@
     "importAll": "{count, plural, one {Import the row anyway} other {Import all # rows anyway}}",
     "cancelImport": "Cancel",
     "csvSkippedDuplicates": "{count, plural, one {Skipped 1 duplicate.} other {Skipped # duplicates.}}"
+  },
+  "Runs": {
+    "_review": "First-pass copy by Group 5, to be reviewed by the team.",
+    "title": "Payout runs",
+    "lead": "Plan payouts to many recipients in one step. A run reserves money in the pot; nothing is paid out yet.",
+    "potTitle": "Pot",
+    "balance": "Balance",
+    "reserved": "Reserved",
+    "available": "Available",
+    "createTitle": "New payout run",
+    "recipientsLegend": "Recipients ({count} active)",
+    "amountLabel": "Amount for each recipient, in euros",
+    "amountHint": "For example 500 or 250.50. Every chosen recipient gets this amount.",
+    "create": "Create payout run",
+    "creating": "Creating…",
+    "noRecipients": "There are no active recipients yet.",
+    "toRecipients": "Add recipients",
+    "refusals": {
+      "amount_missing": "Please enter an amount.",
+      "amount_invalid": "Please enter an amount like 500 or 250.50 (at most two decimals).",
+      "amount_not_positive": "The amount must be more than €0.",
+      "amount_too_large": "The amount for each recipient can be at most €1,000,000.",
+      "no_recipients": "Choose at least one recipient.",
+      "recipient_unknown": "One of the chosen recipients is no longer in the list. Reload the page and try again.",
+      "above_available": "Refused: this run needs {needed}, but only {available} is available (balance {balance} minus {reserved} already reserved for planned payouts). Lower the amount, choose fewer recipients, or top up the pot.",
+      "not_test_mode": "Refused: a live payment key is in the environment, so no money moves, not even simulated. Remove the key and restart the app."
+    },
+    "listTitle": "Runs",
+    "noRuns": "No payout runs yet.",
+    "colRun": "Run",
+    "colCreated": "Created",
+    "colPayouts": "Payouts",
+    "colTotal": "Total",
+    "payoutCount": "{count, plural, one {# payout} other {# payouts}}",
+    "back": "← All payout runs",
+    "runTitle": "Payout run {reference}",
+    "runLead": "{count, plural, one {# payout} other {# payouts}} of {each} each, {total} in total. Created by {by} on {at}.",
+    "payoutsTitle": "Payouts",
+    "colReference": "Reference",
+    "colRecipient": "Recipient",
+    "colRecipientId": "Recipient ID",
+    "colAmount": "Amount",
+    "colRoute": "Route",
+    "colState": "State",
+    "routes": {
+      "sepa-simulated": "SEPA bank transfer (simulated)",
+      "wallet-testnet-simulated": "Wallet, testnet (simulated)"
+    },
+    "states": {
+      "planned": "Planned"
+    }
   }
 }
