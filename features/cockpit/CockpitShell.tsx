@@ -39,9 +39,6 @@ export async function CockpitShell({
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="oc-topbar flex min-h-16 flex-wrap items-center justify-between gap-3 px-4 py-2 md:px-6">
           <span className="font-semibold md:hidden">{t("product")}</span>
-          <Link href="/" className="hidden text-sm md:inline">
-            {t("starterHome")}
-          </Link>
           <div className="flex flex-wrap items-center gap-3">
             {staff ? (
               <>

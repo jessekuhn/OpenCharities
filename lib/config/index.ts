@@ -50,15 +50,6 @@ export function getStripePublishableKey(): string | undefined {
   return key;
 }
 
-/** Privy app id; the Privy example is disabled while this is empty. */
-export function getPrivyAppId(): string | undefined {
-  return process.env.NEXT_PUBLIC_PRIVY_APP_ID || undefined;
-}
-
-export function emulatorsEnabled(): boolean {
-  return process.env.NEXT_PUBLIC_FIREBASE_EMULATORS !== "false";
-}
-
 /** Throws if any env var holds a live key. Kept from the starter; startup now uses getRefusedLiveKeyNames (US-18). */
 export function assertSafeEnvironment(): void {
   assertNoLiveKeysInEnv(process.env);
@@ -72,5 +63,19 @@ export function getRefusedLiveKeyNames(): string[] {
   return liveKeyNames(process.env);
 }
 
-export const FIREBASE_DEMO_PROJECT_ID = "demo-oc-innsbruck";
-export const FIREBASE_EMULATOR_HOSTS = { auth: "http://127.0.0.1:9099", firestore: { host: "127.0.0.1", port: 8080 } } as const;
+/** Which version of the app is running (set from git in next.config.ts); empty fields when unknown. */
+export interface BuildInfo {
+  version: string;
+  story: string;
+  commit: string;
+  time: string;
+}
+
+export function getBuildInfo(): BuildInfo {
+  return {
+    version: process.env.OC_BUILD_VERSION || "dev",
+    story: process.env.OC_BUILD_STORY || "",
+    commit: process.env.OC_BUILD_COMMIT || "",
+    time: process.env.OC_BUILD_TIME || "",
+  };
+}

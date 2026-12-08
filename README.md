@@ -18,21 +18,15 @@ Tracks: aid distribution, employee-driven giving, offchain impact proof.
 
 ## Getting started (under 10 minutes)
 
-Requirements: Node 24 (`nvm use` reads `.nvmrc`), npm 11, Java 21+ for the Firebase emulators.
+Requirements: Node 24 (`nvm use` reads `.nvmrc`), npm 11.
 
 ```bash
 npm ci
-cp .env.example .env.local     # names only; fill in what you need
+cp .env.example .env.local     # optional; names only, fill in what you need
 npm run dev                    # http://localhost:3001
 ```
 
-Open http://localhost:3001 (redirects to `/en`). The landing page shows the branded components and links to every example. With no keys set, the landing page, the NGO directory (fixture mode) and the Firebase example already work.
-
-In a second terminal, for the Firebase example:
-
-```bash
-npm run emulators              # Auth :9099, Firestore :8080, UI :4000; nothing persists
-```
+Open http://localhost:3001. It opens the aid distribution module (`/en/overview`) after sign-in; the test accounts are listed on the sign-in screen. The yellow bar at the top shows test mode and which version runs (tag, user story, commit, commit time).
 
 ## Environment
 
@@ -41,26 +35,16 @@ npm run emulators              # Auth :9099, Firestore :8080, UI :4000; nothing 
 | `OC_GROUP_KEY` | Your group's key for the sandbox API (from the course team). Server-side only. |
 | `OC_SANDBOX_API_URL` | Optional override of the sandbox API URL. |
 | `OC_DATA_SOURCE` | `fixture` (default, offline) or `api`. |
-| `STRIPE_SECRET_KEY` | Your own Stripe **test-mode** secret key (`sk_test_...`). |
-| `NEXT_PUBLIC_PRIVY_APP_ID` | Optional. Turns on the Privy example. |
+| `OC_DATA_DIR` | Optional folder of the local JSON store (default `.data`). |
+| `STRIPE_SECRET_KEY` | Not used yet; a live key here is refused on every screen (US-18). |
 
-Never commit `.env.local`. Live Stripe keys are refused at startup.
+Never commit `.env.local`.
 
-## Examples
-
-| Route | Shows |
-|---|---|
-| `/en/examples/api` | A real call to the sandbox API through a server route, with the raw request and response |
-| `/en/examples/ngos` | Provider seam: same feature on fixtures or API (`OC_DATA_SOURCE`) |
-| `/en/examples/stripe` | Stripe Checkout in test mode (card `4242 4242 4242 4242`) |
-| `/en/examples/privy` | Embedded wallet on Ethereum Sepolia (testnet; off unless an app id is set) |
-| `/en/examples/firebase` | Auth + Firestore against the local emulators |
-
-Privy stands in for a licensed custodian wallet, which cannot be offered on a testnet. Sepolia ETH has no value.
+The starter's demo pages (Stripe, Privy, Firebase, API playground) were removed to keep the module lean; they are in the starter commit `6f95319` if a later story needs one. The sandbox API client (`lib/oc-api`), the `/api/sandbox` proxy and the NGO directory provider (`features/ngo-directory`, the reference for the provider seam) stay.
 
 ## Commands
 
-`npm run dev` · `npm run lint` · `npm run typecheck` · `npm test` · `npm run build` · `npm run emulators`
+`npm run dev` · `npm run lint` · `npm run typecheck` · `npm test` · `npm run build`
 
 ## Read next
 

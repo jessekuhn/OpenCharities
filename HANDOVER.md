@@ -23,7 +23,15 @@ The starter's root `app/layout.tsx` has no `<html>`/`<body>` (the locale layout 
 
 Shared plumbing: `lib/store` is the storage seam. `DocumentStore` is the interface; the only implementation today is `createJsonFileStore` (one JSON file per document in `.data/`). Features define their own repository interface on top of it, so a Firestore or OpenCharities store replaces one file.
 
-Routes: module screens live in `app/[locale]/(cockpit)`, the starter's landing page and examples in `app/[locale]/(site)`. URLs of the starter are unchanged.
+Routes: module screens live in `app/[locale]/(cockpit)`, sign-in in `app/[locale]/sign-in`; `/en` and `/nl` redirect to the overview.
+
+### Removed from the starter
+
+The demo pages and their code (Stripe checkout, Privy wallet, Firebase emulator, API playground, landing page) and the packages `stripe`, `@privy-io/react-auth`, `viem`, `firebase`, `firebase-tools`. Restore any of them from the starter commit `6f95319` when a story needs it. Kept: `lib/oc-api`, `app/api/sandbox`, `features/ngo-directory`, and the Stripe guard (US-18).
+
+### Version in the test-mode bar
+
+`next.config.ts` reads git when the server starts (latest tag or `dev`, story from the branch name or the latest `US-xx:` commit, short commit, commit time) and `TestModeBanner` shows it on every screen. Restart `npm run dev` after `git pull` to see the new version.
 
 ## Environment variables
 

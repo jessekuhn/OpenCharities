@@ -44,7 +44,7 @@ Also covers the examiner's check T2-M1.
 
 A. Test-mode marker on every screen
 
-1. Open http://localhost:3001/en, then `/en/overview`, `/en/settings/payments` and `/en/examples/stripe`.
+1. Sign in, then open `/en/overview`, `/en/settings/payments` and the sign-in page `/en/sign-in` (in a private window).
 2. Expected: the yellow "Test mode" bar sits at the top of every page and stays there when you scroll. Switch to NL: "Testmodus".
 3. Open an address that does not exist, for example `/en/nothing-here` and `/favicon.ico`. Expected: a branded "Page not found" page with the test-mode bar, and no Next.js error overlay.
 
@@ -61,7 +61,7 @@ C. Refused when the app starts
 
 1. Stop the dev server. Create `.env.local` with the single line `STRIPE_SECRET_KEY=sk_live_fake2`.
 2. Run `npm run dev` and open any page.
-3. Expected: the server keeps running; under the test-mode bar every page shows "Live payment key refused: STRIPE_SECRET_KEY holds a live payment key …". The terminal prints `[test mode] Refused live payment key(s) in STRIPE_SECRET_KEY`. The Stripe example cannot use the key (its checkout answers with an error).
+3. Expected: the server keeps running; under the test-mode bar every page shows "Live payment key refused: STRIPE_SECRET_KEY holds a live payment key …". The terminal prints `[test mode] Refused live payment key(s) in STRIPE_SECRET_KEY`.
 4. Delete `.env.local` (or replace the value with an `sk_test_` key) and restart. Expected: the red message is gone; the yellow bar stays.
 
 ### US-01: sign in to the fundraiser workspace

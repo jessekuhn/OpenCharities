@@ -1,6 +1,6 @@
 import { Ban, FlaskConical } from "lucide-react";
-import { getTranslations } from "next-intl/server";
-import { getRefusedLiveKeyNames } from "@/lib/config";
+import { getFormatter, getTranslations } from "next-intl/server";
+import { getBuildInfo, getRefusedLiveKeyNames } from "@/lib/config";
 
 /**
  * US-18: the test-mode marker on every screen of the app (rendered by the locale
@@ -11,6 +11,9 @@ import { getRefusedLiveKeyNames } from "@/lib/config";
 export async function TestModeBanner({ locale }: { locale: string }) {
   const t = await getTranslations({ locale, namespace: "TestMode" });
   const refused = getRefusedLiveKeyNames();
+  const format = await getFormatter({ locale });
+  const build = getBuildInfo();
+  const builtAt = build.time ? format.dateTime(new Date(build.time), { dateStyle: "medium", timeStyle: "short" }) : "–";
 
   return (
     <div className="oc-testmode" data-testid="test-mode-banner">
@@ -20,6 +23,9 @@ export async function TestModeBanner({ locale }: { locale: string }) {
           {t("badge")}
         </span>
         <span>{t("text")}</span>
+        <span className="oc-testmode-version" title={t("versionLabel")} data-testid="build-version">
+          {t("version", { version: build.version, story: build.story || "–", commit: build.commit || "–", time: builtAt })}
+        </span>
       </p>
       {refused.length > 0 ? (
         <div role="alert" className="oc-alert oc-testmode-refusal">
