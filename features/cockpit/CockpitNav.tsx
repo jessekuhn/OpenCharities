@@ -1,11 +1,12 @@
 "use client";
 
-import { LayoutDashboard, Settings, type LucideIcon } from "lucide-react";
+import { LayoutDashboard, Settings, Wallet, type LucideIcon } from "lucide-react";
 import { Link, usePathname } from "@/i18n/routing";
 import { isActive, type NavIcon } from "./nav";
 
 const ICONS: Record<NavIcon, LucideIcon> = {
   overview: LayoutDashboard,
+  pot: Wallet,
   settings: Settings,
 };
 
