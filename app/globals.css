@@ -232,3 +232,9 @@ a:hover { color: var(--oc-purple-dark); }
 .oc-table th { text-align: left; font-weight: 600; padding: var(--oc-space-2) var(--oc-space-3); border-bottom: var(--oc-outline-width-sm) solid var(--oc-outline-color); }
 .oc-table td { padding: var(--oc-space-2) var(--oc-space-3); border-bottom: 1px solid var(--oc-border); vertical-align: top; }
 .oc-table th.text-right, .oc-table td.text-right { text-align: right; }
+
+/* Small code sample block (e.g. the CSV format). */
+.oc-code { padding: var(--oc-space-3); background: var(--oc-beige); border: 1px solid var(--oc-border); border-radius: var(--oc-radius-base); white-space: pre-wrap; overflow-wrap: anywhere; }
+/* A form button that reads as a link (row actions such as Remove). */
+.oc-link-button { background: none; border: 0; padding: 0; color: var(--oc-purple); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font: inherit; }
+.oc-link-button:hover { color: var(--oc-purple-dark); }

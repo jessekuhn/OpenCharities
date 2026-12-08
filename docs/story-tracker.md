@@ -31,8 +31,9 @@ US-18 is a standing rule, not a one-off story. Every later story is checked agai
 | --- | --- | --- | --- | --- |
 | Skeleton (frame, store seam) | done | `feature/US-18-test-mode` | `features/cockpit`, `lib/store`, `app/[locale]/(cockpit)` | `lib/store/json-file-store.test.ts`, `features/cockpit/nav.test.ts` |
 | US-18 Test mode, live keys refused (Must) | done | `feature/US-18-test-mode` | `features/test-mode`, `features/payment-settings`, `lib/config/live-keys.ts`, `instrumentation.ts` | `features/payment-settings/check.test.ts`, `features/payment-settings/repository.test.ts`, `lib/config/live-keys.test.ts`, `features/test-mode/fence.test.ts`, `app/messages-parity.test.ts` |
-| US-01 Sign in to the fundraiser workspace (Must) | in review | `feature/US-01-sign-in` | `features/auth`, `app/[locale]/sign-in`, per-fundraiser `features/payment-settings/repository.ts` | `features/auth/auth.test.ts`, `features/auth/guard.test.ts`, `features/payment-settings/repository.test.ts` |
-| US-02 Funded pot and balance (Must) | in review | `feature/US-02-funded-pot` | `features/pot`, `app/[locale]/(cockpit)/pot` | `features/pot/pot.test.ts` |
+| US-01 Sign in to the fundraiser workspace (Must) | done (v0.1) | `feature/US-01-sign-in` | `features/auth`, `app/[locale]/sign-in`, per-fundraiser `features/payment-settings/repository.ts` | `features/auth/auth.test.ts`, `features/auth/guard.test.ts`, `features/payment-settings/repository.test.ts` |
+| US-02 Funded pot and balance (Must) | done (v0.1) | `feature/US-02-funded-pot` | `features/pot`, `app/[locale]/(cockpit)/pot` | `features/pot/pot.test.ts` |
+| US-03 Manage recipients, one by one or by CSV (Must) | in review | `feature/US-03-recipients` | `features/recipients`, `app/[locale]/(cockpit)/recipients` | `features/recipients/recipients.test.ts` |
 
 ## Manual tests
 
@@ -99,6 +100,21 @@ Known gap until US-33: there are no roles yet; every signed-in staff member can 
 4. Add `2,500.50`. Expected: balance €12,500.50, newest movement `TOPUP-0002` on top.
 5. Sign out, sign in as `staff-b@example.org` / `test-pass-b`, open Pot. Expected: €0.00 and no movements (B never sees A's pot).
 6. Optional US-18 check: with `STRIPE_SECRET_KEY=sk_live_fake2` in `.env.local` and a restart, a top-up is refused ("a live payment key is in the environment, so no money moves").
+
+### US-03: manage recipients, one by one or from a CSV file
+
+> Given a CSV with one row missing a country, when I upload it, then valid rows are imported and the faulty row is listed with a plain-language error ("Row 4: country is missing"); nothing is saved for that row. Removing a recipient with past payouts archives them: they leave planning but stay in reports. A change to bank or wallet details is logged with name and time.
+
+Example file: `docs/recipients-example.csv` (four recipients, the third has no country; test IBANs and wallet are published examples, not real accounts).
+
+1. Sign in as A and click **Recipients**. Expected: "No recipients yet."
+2. Under "Import from a CSV file", choose `docs/recipients-example.csv` and click "Import CSV". Expected: "Imported 3 recipients." and "1 row was not imported: Row 4: country is missing". The list shows Amina Yusuf (Kenya, wallet), Hope Shelter (Germany) and Jonas Berger (Austria); Lena Vogel is not there. Accounts are shown shortened (`AT61 …3201`).
+3. Add one by hand: name `Test Person`, country `xx`, IBAN `AT61 1904 3002 3457 3202`. Expected: two plain messages (unknown country, IBAN not valid); your input stays. Fix to `AT` and `AT61 1904 3002 3457 3201`. Expected: "Added Test Person."
+4. Click **Edit** for Jonas Berger, change the IBAN to `DE89 3704 0044 0532 0130 00` and save. Expected: "Saved the changes …"; under "Changes to bank and wallet details" a row with the time, `AT61 …3201` → `DE89 …3000` and "Alex (staff, A)". Changing only the name logs nothing.
+5. Click **Remove Jonas Berger**. Expected: back on the list with "Recipient removed."; two recipients left; the change log keeps the earlier entry.
+6. Sign in as B: the list is empty (B never sees A's recipients).
+
+Archiving: there are no payouts before US-04, so every removal deletes. The archive path ("Recipient archived: they had past payouts …") is covered by `recipients.test.ts` and switches on when US-04 plugs its payout history into `getPayoutHistory`.
 
 ## How to run any version
 

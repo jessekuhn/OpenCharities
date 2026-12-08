@@ -10,7 +10,8 @@
     "navPaymentSettings": "Payment settings",
     "signedInAs": "{name} · {fundraiser}",
     "signOut": "Sign out",
-    "navPot": "Pot"
+    "navPot": "Pot",
+    "navRecipients": "Recipients"
   },
   "NotFound": {
     "title": "Page not found",
@@ -121,5 +122,88 @@
     "kinds": {
       "top-up": "Simulated top-up"
     }
+  },
+  "Recipients": {
+    "_review": "First-pass copy by Group 5, to be reviewed by the team.",
+    "title": "Recipients",
+    "lead": "The people and organizations your fundraiser pays out to. Add them one by one or import a CSV file.",
+    "listTitle": "Active recipients ({count})",
+    "empty": "No recipients yet. Add one below or import a CSV file.",
+    "colName": "Name",
+    "colCountry": "Country",
+    "colMethod": "Payout method",
+    "colAccount": "Account",
+    "colActions": "Actions",
+    "edit": "Edit",
+    "remove": "Remove",
+    "removeLabel": "Remove {name}",
+    "deletedNotice": "Recipient removed.",
+    "archivedNotice": "Recipient archived: they had past payouts, so they leave planning but stay in reports.",
+    "addTitle": "Add a recipient",
+    "nameLabel": "Name",
+    "countryLabel": "Country code",
+    "countryHint": "Two letters, for example AT for Austria or KE for Kenya.",
+    "methodLegend": "Payout method",
+    "methods": {
+      "bank": "Bank account (IBAN)",
+      "wallet": "Wallet (test network)"
+    },
+    "ibanLabel": "IBAN",
+    "ibanHint": "Spaces are fine, for example AT61 1904 3002 3457 3201.",
+    "walletLabel": "Wallet address",
+    "walletHint": "0x followed by 40 characters. Test networks only.",
+    "add": "Add recipient",
+    "saveChanges": "Save changes",
+    "saving": "Saving…",
+    "added": "Added {name}.",
+    "updated": "Saved the changes to {name}.",
+    "problems": {
+      "name_missing": "Please enter a name.",
+      "country_missing": "Please enter a country code.",
+      "country_unknown": "That is not a known two-letter country code (for example AT or KE).",
+      "method_invalid": "Please choose bank account or wallet.",
+      "iban_missing": "Please enter an IBAN.",
+      "iban_invalid": "This IBAN is not valid. Please check it for typos.",
+      "wallet_missing": "Please enter a wallet address.",
+      "wallet_invalid": "A wallet address starts with 0x followed by 40 characters (0-9, a-f)."
+    },
+    "csvTitle": "Import from a CSV file",
+    "csvText": "The first line names the columns. Name, country and method are required; fill in iban for bank or wallet_address for wallet.",
+    "csvLabel": "CSV file",
+    "csvHint": "Up to 1 MB. Faulty rows are listed and skipped; all other rows are imported.",
+    "import": "Import CSV",
+    "importing": "Importing…",
+    "csvImported": "{count, plural, =0 {No rows imported.} one {Imported 1 recipient.} other {Imported # recipients.}}",
+    "csvRowsSkipped": "{count, plural, one {1 row was not imported:} other {# rows were not imported:}}",
+    "csvRowError": "Row {row}: {problems}",
+    "rowProblems": {
+      "name_missing": "name is missing",
+      "country_missing": "country is missing",
+      "country_unknown": "country is not a known two-letter code",
+      "method_invalid": "method must be bank or wallet",
+      "iban_missing": "IBAN is missing",
+      "iban_invalid": "IBAN is not valid",
+      "wallet_missing": "wallet address is missing",
+      "wallet_invalid": "wallet address is not valid"
+    },
+    "csvProblems": {
+      "file_missing": "Please choose a CSV file.",
+      "file_too_large": "The file is larger than 1 MB.",
+      "csv_empty": "The file has no recipients.",
+      "csv_unreadable": "The file could not be read as CSV (a quote is not closed).",
+      "csv_missing_columns": "The first line is missing these columns: {columns}."
+    },
+    "changeLogTitle": "Changes to bank and wallet details",
+    "changeLogText": "Every change to where money goes is logged with who made it and when.",
+    "noChanges": "No changes logged yet.",
+    "colChangedAt": "When",
+    "colFrom": "From",
+    "colTo": "To",
+    "colChangedBy": "Changed by",
+    "back": "← All recipients",
+    "editTitle": "Edit {name}",
+    "removeTitle": "Remove this recipient",
+    "removeText": "A recipient with past payouts is archived instead: they leave planning but stay in reports.",
+    "removeNamed": "Remove {name}"
   }
 }
