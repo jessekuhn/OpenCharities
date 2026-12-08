@@ -40,7 +40,7 @@ The demo pages and their code (Stripe checkout, Privy wallet, Firebase emulator,
 
 ## Secrets
 
-No real key is in the repository or its history (checked 2026-12-08). Real keys go only into `.env.local`, which `.gitignore` excludes (`.env`, `.env.*`; only `.env.example` with names and harmless defaults is committed). The CI secret scan (gitleaks) reads the whole history; `.gitleaks.toml` allows only the eight invented example keys that early test commits contain. Keep new example keys under 10 characters after `sk_test_` / `sk_live_` so the scan never needs another exception.
+No real key is in the repository or its history (checked 2026-12-08). Real keys go only into `.env.local`, which `.gitignore` excludes (`.env`, `.env.*`; only `.env.example` with names and harmless defaults is committed). The CI secret scan (gitleaks) reads the whole history; `.gitleaks.toml` allows only the ten invented example keys that test commits contain (listed there). Keep new example keys under 10 characters after `sk_test_` / `sk_live_` so the scan never needs another exception.
 
 ## Environment variables
 
