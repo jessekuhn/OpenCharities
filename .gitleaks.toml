@@ -1,0 +1,14 @@
+# gitleaks config (read by the CI secret scan). Keeps every default rule and only
+# allows the invented example keys that early test and doc commits contain.
+# They were never real keys; they stay in git history, which the scan reads in full.
+# Never add a real key here. Real keys belong in .env.local (git-ignored).
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Invented example Stripe keys in tests and docs (not real)"
+regexTarget = "match"
+regexes = [
+  '''(sk|pk)_(test|live)_(51Hinvented|51Invented|invented123|invented456|inventedForTheTest|51Abc123xyz9|51DemoKey1234|51SecretValue9876)''',
+]

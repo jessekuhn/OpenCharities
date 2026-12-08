@@ -38,6 +38,10 @@ The demo pages and their code (Stripe checkout, Privy wallet, Firebase emulator,
 
 `next.config.ts` reads git when the server starts (latest tag or `dev`, story from the branch name or the latest `US-xx:` commit, short commit, commit time) and `TestModeBanner` shows it on every screen. Restart `npm run dev` after `git pull` to see the new version.
 
+## Secrets
+
+No real key is in the repository or its history (checked 2026-12-08). Real keys go only into `.env.local`, which `.gitignore` excludes (`.env`, `.env.*`; only `.env.example` with names and harmless defaults is committed). The CI secret scan (gitleaks) reads the whole history; `.gitleaks.toml` allows only the eight invented example keys that early test commits contain. Keep new example keys under 10 characters after `sk_test_` / `sk_live_` so the scan never needs another exception.
+
 ## Environment variables
 
 - `OC_DATA_DIR` (new, optional): folder of the local JSON store, default `.data`.
