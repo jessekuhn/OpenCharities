@@ -14,7 +14,9 @@
     "sectionWorkspace": "Werkruimte",
     "navOverview": "Overzicht",
     "sectionSettings": "Instellingen",
-    "navPaymentSettings": "Betaalinstellingen"
+    "navPaymentSettings": "Betaalinstellingen",
+    "signedInAs": "{name} · {fundraiser}",
+    "signOut": "Uitloggen"
   },
   "NotFound": {
     "title": "Pagina niet gevonden",
@@ -73,11 +75,11 @@
     "savedText": "Uitbetalingsnetwerk: {network}. Betaalsleutel: {key}."
   },
   "Overview": {
-    "eyebrow": "Prototype van Groep 5",
     "title": "Hulpverdeling",
     "lead": "Plan uitbetalingen uit een gevulde pot, volg elke uitbetaling tot de ontvanger haar bevestigt, en rapporteer wat er vertrok en wat er aankwam.",
     "howTitle": "Gebouwd per user story",
-    "howText": "Elk scherm in het menu hoort bij een afgeronde user story. Nieuwe schermen verschijnen zodra de volgende stories gebouwd zijn."
+    "howText": "Elk scherm in het menu hoort bij een afgeronde user story. Nieuwe schermen verschijnen zodra de volgende stories gebouwd zijn.",
+    "workspace": "Werkruimte van {fundraiser}"
   },
   "Home": {
     "moduleTitle": "Module hulpverdeling (Groep 5)",
@@ -100,11 +102,26 @@
     "cardText": "Kaarten hebben een omlijning met een verschoven schaduw. Eén schaduw per cluster."
   },
   "Examples": {
-    "api": { "title": "Sandbox-API", "text": "Roep de nepdata-API aan via een serverroute en zie het echte verzoek en antwoord." },
-    "ngos": { "title": "NGO-overzicht (provider-naad)", "text": "Eén feature, twee databronnen: fixtures of de API, achter één interface." },
-    "stripe": { "title": "Stripe testafrekening", "text": "Een Checkout Session alleen voor betalingen, in testmodus." },
-    "privy": { "title": "Privy-wallet (Sepolia)", "text": "Optionele ingebouwde wallet op een testnetwerk. Uit totdat je een app-id instelt." },
-    "firebase": { "title": "Firebase-emulators", "text": "Auth en Firestore op je eigen machine. Er blijft niets bewaard." }
+    "api": {
+      "title": "Sandbox-API",
+      "text": "Roep de nepdata-API aan via een serverroute en zie het echte verzoek en antwoord."
+    },
+    "ngos": {
+      "title": "NGO-overzicht (provider-naad)",
+      "text": "Eén feature, twee databronnen: fixtures of de API, achter één interface."
+    },
+    "stripe": {
+      "title": "Stripe testafrekening",
+      "text": "Een Checkout Session alleen voor betalingen, in testmodus."
+    },
+    "privy": {
+      "title": "Privy-wallet (Sepolia)",
+      "text": "Optionele ingebouwde wallet op een testnetwerk. Uit totdat je een app-id instelt."
+    },
+    "firebase": {
+      "title": "Firebase-emulators",
+      "text": "Auth en Firestore op je eigen machine. Er blijft niets bewaard."
+    }
   },
   "Api": {
     "title": "Sandbox-API",
@@ -154,5 +171,18 @@
     "read": "Notities lezen",
     "status": "Status",
     "notes": "Notities"
+  },
+  "Auth": {
+    "_review": "Eerste versie door Groep 5, nog te laten nakijken door het team.",
+    "title": "Log in op de werkruimte van je fondsenwerver",
+    "lead": "Alleen medewerkers van je eigen organisatie kunnen haar geld zien en verplaatsen.",
+    "required": "Log in om die pagina te openen.",
+    "emailLabel": "E-mail",
+    "passwordLabel": "Wachtwoord",
+    "signIn": "Inloggen",
+    "signingIn": "Bezig met inloggen…",
+    "refused": "E-mail of wachtwoord klopt niet.",
+    "demoTitle": "Testaccounts",
+    "demoText": "Dit prototype draait in testmodus. Gebruik een van deze accounts:"
   }
 }

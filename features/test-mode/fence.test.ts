@@ -1,5 +1,3 @@
-import { readdirSync, readFileSync } from "node:fs";
-import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   checkFence,
@@ -7,23 +5,13 @@ import {
   liveSettingsOutsideCheck,
   screensOutsideLocale,
   stripComments,
-  type SourceFile,
 } from "./fence";
+import { readSourceTree } from "./source-tree";
 
-const ROOT = process.cwd();
 const SCANNED = ["app", "features", "lib", "components"];
 
-function readTree(dir: string): SourceFile[] {
-  return readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((entry) => {
-    const rel = `${dir}/${entry.name}`;
-    if (entry.isDirectory()) return readTree(rel);
-    if (!/\.(ts|tsx)$/.test(entry.name)) return [];
-    return [{ path: rel, content: readFileSync(path.join(ROOT, rel), "utf8") }];
-  });
-}
-
 describe("US-18 fence: the whole repository", () => {
-  const files = SCANNED.flatMap(readTree);
+  const files = SCANNED.flatMap((dir) => readSourceTree(dir));
 
   it("scans the real source tree", () => {
     expect(files.some((f) => f.path === "app/[locale]/layout.tsx")).toBe(true);

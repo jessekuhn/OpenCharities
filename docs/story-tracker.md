@@ -31,7 +31,7 @@ US-18 is a standing rule, not a one-off story. Every later story is checked agai
 | --- | --- | --- | --- | --- |
 | Skeleton (frame, store seam) | done | `feature/US-18-test-mode` | `features/cockpit`, `lib/store`, `app/[locale]/(cockpit)` | `lib/store/json-file-store.test.ts`, `features/cockpit/nav.test.ts` |
 | US-18 Test mode, live keys refused (Must) | done | `feature/US-18-test-mode` | `features/test-mode`, `features/payment-settings`, `lib/config/live-keys.ts`, `instrumentation.ts` | `features/payment-settings/check.test.ts`, `features/payment-settings/repository.test.ts`, `lib/config/live-keys.test.ts`, `features/test-mode/fence.test.ts`, `app/messages-parity.test.ts` |
-| US-01 Sign in to the fundraiser workspace (Must) | next | | | |
+| US-01 Sign in to the fundraiser workspace (Must) | in review | `feature/US-01-sign-in` | `features/auth`, `app/[locale]/sign-in`, per-fundraiser `features/payment-settings/repository.ts` | `features/auth/auth.test.ts`, `features/auth/guard.test.ts`, `features/payment-settings/repository.test.ts` |
 | US-02 Funded pot and balance (Must) | next | | | |
 
 ## Manual tests
@@ -64,7 +64,30 @@ C. Refused when the app starts
 3. Expected: the server keeps running; under the test-mode bar every page shows "Live payment key refused: STRIPE_SECRET_KEY holds a live payment key …". The terminal prints `[test mode] Refused live payment key(s) in STRIPE_SECRET_KEY`. The Stripe example cannot use the key (its checkout answers with an error).
 4. Delete `.env.local` (or replace the value with an `sk_test_` key) and restart. Expected: the red message is gone; the yellow bar stays.
 
-Known gap until US-01 and US-33: anyone who can open the app can open Payment settings (they can still only save test mode).
+### US-01: sign in to the fundraiser workspace
+
+> Given an unauthenticated user, when they open any planning page or call a payout action, then access is refused and they are sent to sign-in. A user of fundraiser A cannot see or act on fundraiser B's pot.
+
+The test accounts are listed on the sign-in screen: `staff-a@example.org` / `test-pass-a` (Fundraiser A) and `staff-b@example.org` / `test-pass-b` (Fundraiser B).
+
+A. Refused and sent to sign-in
+
+1. In a private browser window, open `/en/overview` and `/en/settings/payments`.
+2. Expected: each one lands on "Sign in to your fundraiser workspace" with "Please sign in to open that page."
+3. Enter `staff-a@example.org` with a wrong password. Expected: "E-mail or password is not correct."; the e-mail stays filled in.
+4. Enter `test-pass-a`. Expected: you land on the page you first asked for, and the top bar shows "Alex (staff, A) · Fundraiser A (demo)".
+
+B. A cannot see or change B's data (the pot follows in US-02; the payment settings show it today)
+
+1. As A, on Payment settings, choose "Base Sepolia (testnet)" and save.
+2. Click "Sign out". Expected: back on sign-in; opening `/en/settings/payments` sends you to sign-in again.
+3. Sign in as `staff-b@example.org` / `test-pass-b`. Expected: Payment settings shows "Simulated rail" and "never", not A's Base Sepolia.
+
+C. Actions refuse without sign-in
+
+Covered by the automated guard: `features/auth/guard.test.ts` fails if any cockpit page or server action skips `requireStaff`. Manual check: sign in, open Payment settings, sign out in a second tab, then click "Save configuration" in the first tab. Expected: you are sent to sign-in and nothing is saved.
+
+Known gap until US-33: there are no roles yet; every signed-in staff member can change their own fundraiser's settings.
 
 ## How to run any version
 

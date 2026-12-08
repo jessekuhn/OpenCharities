@@ -29,6 +29,11 @@ export function getDataDir(): string {
   return process.env.OC_DATA_DIR || ".data";
 }
 
+/** True in a production build: session cookies are then sent over HTTPS only. */
+export function isProductionBuild(): boolean {
+  return process.env.NODE_ENV === "production";
+}
+
 /** Stripe secret key, guaranteed to be a test key. Throws otherwise. */
 export function getStripeSecretKey(): string {
   return assertTestKey(process.env.STRIPE_SECRET_KEY, "STRIPE_SECRET_KEY");

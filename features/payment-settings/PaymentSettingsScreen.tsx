@@ -6,11 +6,11 @@ import { getPaymentConfigRepository } from "./get-repository";
 import { PaymentConfigForm } from "./PaymentConfigForm";
 
 /** US-18: the payment configuration surface. Whatever is tried here, it can only ever show test mode. */
-export async function PaymentSettingsScreen({ locale }: { locale: string }) {
+export async function PaymentSettingsScreen({ locale, fundraiserId }: { locale: string; fundraiserId: string }) {
   await connection(); // read the saved configuration per request, never at build time
   const t = await getTranslations({ locale, namespace: "PaymentSettings" });
   const format = await getFormatter({ locale });
-  const current = await getPaymentConfigRepository().get();
+  const current = await getPaymentConfigRepository(fundraiserId).get();
 
   return (
     <>

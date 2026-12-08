@@ -17,30 +17,40 @@ describe("payment configuration repository", () => {
   });
 
   it("starts with nothing saved", async () => {
-    expect(await createStorePaymentConfigRepository(createJsonFileStore(dir)).get()).toBeNull();
+    expect(await createStorePaymentConfigRepository(createJsonFileStore(dir), "fundraiser-a").get()).toBeNull();
   });
 
   it("stores an accepted configuration with its time, and never the full key", async () => {
     const result = checkPaymentConfig({ key: "sk_test_Secr9876", mode: "test", network: "base-sepolia" });
     if (!result.ok) throw new Error("expected the test configuration to pass");
 
-    const repo = createStorePaymentConfigRepository(createJsonFileStore(dir));
+    const repo = createStorePaymentConfigRepository(createJsonFileStore(dir), "fundraiser-a");
     await repo.save(result.config, new Date("2026-11-29T10:00:00Z"));
 
-    expect(await createStorePaymentConfigRepository(createJsonFileStore(dir)).get()).toEqual({
+    expect(await createStorePaymentConfigRepository(createJsonFileStore(dir), "fundraiser-a").get()).toEqual({
       mode: "test",
       network: "base-sepolia",
       keyHint: "sk_test_…9876",
       savedAt: "2026-11-29T10:00:00.000Z",
     });
-    const onDisk = await readFile(path.join(dir, "payment-config.json"), "utf8");
+    const onDisk = await readFile(path.join(dir, "payment-config-fundraiser-a.json"), "utf8");
     expect(onDisk).not.toContain("Secr9876");
   });
 
   it("refuses to store anything that is not test mode", async () => {
-    const repo = createStorePaymentConfigRepository(createJsonFileStore(dir));
+    const repo = createStorePaymentConfigRepository(createJsonFileStore(dir), "fundraiser-a");
     const live = { mode: "live", network: "simulated", keyHint: null } as unknown as AcceptedPaymentConfig;
     await expect(repo.save(live, new Date())).rejects.toThrow(/test-mode/);
     expect(await repo.get()).toBeNull();
+  });
+
+  it("keeps each fundraiser's configuration apart (US-01)", async () => {
+    const result = checkPaymentConfig({ key: "", mode: "test", network: "base-sepolia" });
+    if (!result.ok) throw new Error("expected the test configuration to pass");
+    const store = createJsonFileStore(dir);
+    await createStorePaymentConfigRepository(store, "fundraiser-a").save(result.config, new Date());
+
+    expect(await createStorePaymentConfigRepository(store, "fundraiser-b").get()).toBeNull();
+    expect((await createStorePaymentConfigRepository(store, "fundraiser-a").get())?.network).toBe("base-sepolia");
   });
 });

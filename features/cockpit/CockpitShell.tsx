@@ -1,5 +1,7 @@
+import { LogOut } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { LanguageSwitcher, Wordmark } from "@/components/brand";
+import { fundraiserName, signOutAction, type StaffSession } from "@/features/auth";
 import { Link } from "@/i18n/routing";
 import { CockpitNav, type NavSectionView } from "./CockpitNav";
 import { NAV_SECTIONS } from "./nav";
@@ -9,7 +11,15 @@ import { NAV_SECTIONS } from "./nav";
  * cockpits: a white sidebar with grouped navigation, a slim top bar, and the
  * screen itself on beige.
  */
-export async function CockpitShell({ locale, children }: { locale: string; children: React.ReactNode }) {
+export async function CockpitShell({
+  locale,
+  staff,
+  children,
+}: {
+  locale: string;
+  staff: StaffSession | null;
+  children: React.ReactNode;
+}) {
   const t = await getTranslations({ locale, namespace: "Cockpit" });
   const sections: NavSectionView[] = NAV_SECTIONS.map((section) => ({
     label: t(section.labelKey),
@@ -32,7 +42,22 @@ export async function CockpitShell({ locale, children }: { locale: string; child
           <Link href="/" className="hidden text-sm md:inline">
             {t("starterHome")}
           </Link>
-          <LanguageSwitcher />
+          <div className="flex flex-wrap items-center gap-3">
+            {staff ? (
+              <>
+                <span className="text-sm" data-testid="signed-in-as">
+                  {t("signedInAs", { name: staff.name, fundraiser: fundraiserName(staff.fundraiserId) })}
+                </span>
+                <form action={signOutAction}>
+                  <button type="submit" className="oc-nav-link text-sm">
+                    <LogOut size={16} aria-hidden="true" />
+                    {t("signOut")}
+                  </button>
+                </form>
+              </>
+            ) : null}
+            <LanguageSwitcher />
+          </div>
         </header>
 
         <div className="oc-topbar px-4 py-3 md:hidden">

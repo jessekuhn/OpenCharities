@@ -13,9 +13,12 @@ export interface PaymentConfigRepository {
   save(config: AcceptedPaymentConfig, savedAt: Date): Promise<StoredPaymentConfig>;
 }
 
-const DOCUMENT = "payment-config";
-
-export function createStorePaymentConfigRepository(store: DocumentStore): PaymentConfigRepository {
+/**
+ * One configuration per fundraiser (US-01): the document key carries the fundraiser,
+ * so staff of fundraiser A never read or overwrite fundraiser B's settings.
+ */
+export function createStorePaymentConfigRepository(store: DocumentStore, fundraiserId: string): PaymentConfigRepository {
+  const DOCUMENT = `payment-config-${fundraiserId}`;
   return {
     async get() {
       return (await store.get<StoredPaymentConfig>(DOCUMENT)) ?? null;

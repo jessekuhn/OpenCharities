@@ -218,6 +218,7 @@ a:hover { color: var(--oc-purple-dark); }
 .oc-alert-icon { flex-shrink: 0; color: var(--oc-red); }
 .oc-alert[data-tone="success"] { border-color: var(--oc-green-strong); }
 .oc-alert[data-tone="success"] .oc-alert-icon { color: var(--oc-green-strong); }
+.oc-alert[data-tone="info"] { border-color: var(--oc-blue-strong); background: var(--oc-blue-tint); margin: 0; }
 /* The startup refusal spans the page under the test-mode bar (after .oc-alert so it wins). */
 .oc-testmode-refusal { justify-content: center; border-radius: 0; border-width: 0 0 var(--oc-outline-width) 0; }
 

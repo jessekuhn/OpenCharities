@@ -8,7 +8,8 @@ Living document, updated with every user story. A payout planning and tracking m
 | --- | --- | --- |
 | `features/cockpit` | Module frame (sidebar, top bar) modelled on the OpenCharities demo cockpits; navigation as data in `nav.ts`; overview screen. | skeleton |
 | `features/test-mode` | Test-mode bar on every screen (locale layout), plus the refusal alert when a live key sits in the environment. `fence.ts` holds structural rules that keep later features inside test mode (screens under `app/[locale]`, no document without the bar, one shared live-key/mainnet rule); `fence.test.ts` runs them over the repository. | US-18 |
-| `features/payment-settings` | Payment configuration surface. `check.ts` refuses live keys, live mode and mainnets (pure, tested); `PaymentConfigRepository` stores only test mode and a masked key hint. | US-18 |
+| `features/payment-settings` | Payment configuration surface. `check.ts` refuses live keys, live mode and mainnets (pure, tested); `PaymentConfigRepository` stores only test mode and a masked key hint, one document per fundraiser. | US-18, US-01 |
+| `features/auth` | Sign-in for fundraiser staff. Test accounts in `accounts.ts` (two fundraisers); server-side sessions (`sessions.ts`, only a hash of the token is stored, 8 h) in an HttpOnly cookie `oc_session`; `requireStaff(locale, path)` guards every cockpit page and server action and sends to `/[locale]/sign-in?next=…`; `guard.test.ts` enforces that. Data is scoped by `staff.fundraiserId`. | US-01 |
 
 ### Deliberate change to the starter (US-18)
 
@@ -35,5 +36,6 @@ None yet.
 ## Known gaps
 
 - Storage is local JSON files: fine for one dev server, not for a hosted multi-instance deployment.
-- Payment settings are open to anyone who can reach the app until sign-in (US-01) and roles (US-33) exist; only test mode can be saved either way.
+- Sign-in uses fixed test accounts, not a real identity provider; replace `features/auth/accounts.ts` (same functions) to plug one in. No roles until US-33, no rate limit on sign-in attempts.
+- Payment settings saved before US-01 (`.data/payment-config.json`) are no longer read; settings now live in `.data/payment-config-<fundraiser>.json`.
 - UI copy (EN and NL) is a first pass for the team to review.

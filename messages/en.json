@@ -14,7 +14,9 @@
     "sectionWorkspace": "Workspace",
     "navOverview": "Overview",
     "sectionSettings": "Settings",
-    "navPaymentSettings": "Payment settings"
+    "navPaymentSettings": "Payment settings",
+    "signedInAs": "{name} · {fundraiser}",
+    "signOut": "Sign out"
   },
   "NotFound": {
     "title": "Page not found",
@@ -73,11 +75,11 @@
     "savedText": "Payout network: {network}. Payment key: {key}."
   },
   "Overview": {
-    "eyebrow": "Group 5 prototype",
     "title": "Aid distribution",
     "lead": "Plan payouts from a funded pot, follow every payout until the recipient confirms it, and report what left and what landed.",
     "howTitle": "Built one user story at a time",
-    "howText": "Each screen in the menu belongs to a finished user story. New screens appear as the next stories are built."
+    "howText": "Each screen in the menu belongs to a finished user story. New screens appear as the next stories are built.",
+    "workspace": "Workspace of {fundraiser}"
   },
   "Home": {
     "moduleTitle": "Aid distribution module (Group 5)",
@@ -100,11 +102,26 @@
     "cardText": "Cards are outlined with an offset shadow. One shadow per cluster."
   },
   "Examples": {
-    "api": { "title": "Sandbox API", "text": "Call the fake-data API through a server route and see the real request and response." },
-    "ngos": { "title": "NGO directory (provider seam)", "text": "One feature, two data sources: fixtures or the API, behind one interface." },
-    "stripe": { "title": "Stripe test checkout", "text": "A payments-only Checkout Session in test mode." },
-    "privy": { "title": "Privy wallet (Sepolia)", "text": "Optional embedded wallet on a test network. Off until you set an app id." },
-    "firebase": { "title": "Firebase emulators", "text": "Auth and Firestore on your own machine. Nothing persists." }
+    "api": {
+      "title": "Sandbox API",
+      "text": "Call the fake-data API through a server route and see the real request and response."
+    },
+    "ngos": {
+      "title": "NGO directory (provider seam)",
+      "text": "One feature, two data sources: fixtures or the API, behind one interface."
+    },
+    "stripe": {
+      "title": "Stripe test checkout",
+      "text": "A payments-only Checkout Session in test mode."
+    },
+    "privy": {
+      "title": "Privy wallet (Sepolia)",
+      "text": "Optional embedded wallet on a test network. Off until you set an app id."
+    },
+    "firebase": {
+      "title": "Firebase emulators",
+      "text": "Auth and Firestore on your own machine. Nothing persists."
+    }
   },
   "Api": {
     "title": "Sandbox API",
@@ -154,5 +171,18 @@
     "read": "Read notes",
     "status": "Status",
     "notes": "Notes"
+  },
+  "Auth": {
+    "_review": "First-pass copy by Group 5, to be reviewed by the team.",
+    "title": "Sign in to your fundraiser workspace",
+    "lead": "Only staff of your organization can see and move its funds.",
+    "required": "Please sign in to open that page.",
+    "emailLabel": "E-mail",
+    "passwordLabel": "Password",
+    "signIn": "Sign in",
+    "signingIn": "Signing in…",
+    "refused": "E-mail or password is not correct.",
+    "demoTitle": "Test accounts",
+    "demoText": "This prototype runs in test mode. Use one of these accounts:"
   }
 }
