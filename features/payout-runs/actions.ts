@@ -21,20 +21,22 @@ export async function createRunAction(_previous: CreateRunState, formData: FormD
   const staff = await requireStaff(locale, "/runs");
   const typed = formData.get("amount");
   const amount = typeof typed === "string" ? typed : "";
+  // Sent back with every refusal, so the form keeps the user's selection.
+  const recipientIds = [...new Set(formData.getAll("recipientId").filter((v): v is string => typeof v === "string"))];
 
-  if (getRefusedLiveKeyNames().length > 0) return { status: "refused", problem: "not_test_mode", amount };
+  if (getRefusedLiveKeyNames().length > 0) return { status: "refused", problem: "not_test_mode", amount, recipientIds };
   const parsed = parseEuroAmount(amount);
-  if (!parsed.ok) return { status: "refused", problem: parsed.problem, amount };
+  if (!parsed.ok) return { status: "refused", problem: parsed.problem, amount, recipientIds };
 
   // Only active recipients of this fundraiser can be planned; anything else in the form is refused.
-  const chosen = new Set(formData.getAll("recipientId").filter((v): v is string => typeof v === "string"));
+  const chosen = new Set(recipientIds);
   const active = await getRecipientRepository(staff.fundraiserId).list();
   const recipients = active.filter((r) => chosen.has(r.id));
-  if (recipients.length !== chosen.size) return { status: "refused", problem: "recipient_unknown", amount };
+  if (recipients.length !== chosen.size) return { status: "refused", problem: "recipient_unknown", amount, recipientIds };
 
   const balance = balanceCents(await getPotRepository(staff.fundraiserId).movements());
   const result = await getPayoutRunRepository(staff.fundraiserId).create(recipients, parsed.cents, balance, staff.accountId, new Date());
-  if (!result.ok) return { status: "refused", problem: result.refusal.reason, amount, detail: result.refusal };
+  if (!result.ok) return { status: "refused", problem: result.refusal.reason, amount, recipientIds, detail: result.refusal };
 
   revalidatePath("/[locale]/(cockpit)", "layout");
   return redirect({ href: `/runs/${result.run.id}`, locale });

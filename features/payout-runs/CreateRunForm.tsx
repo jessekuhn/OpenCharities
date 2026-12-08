@@ -18,6 +18,7 @@ export function CreateRunForm({ recipients }: { recipients: RecipientOption[] })
   const t = useTranslations("Runs");
   const format = useFormatter();
   const [state, formAction, pending] = useActionState(createRunAction, INITIAL_CREATE_RUN_STATE);
+  const chosen = state.status === "refused" ? new Set(state.recipientIds) : null; // null: all ticked
   const euros = (cents: number) => format.number(cents / 100, { style: "currency", currency: "EUR" });
 
   return (
@@ -26,7 +27,13 @@ export function CreateRunForm({ recipients }: { recipients: RecipientOption[] })
         <legend className="mb-1 text-sm font-semibold">{t("recipientsLegend", { count: recipients.length })}</legend>
         {recipients.map((r) => (
           <label key={r.id} className="oc-choice">
-            <input type="checkbox" name="recipientId" value={r.id} defaultChecked />
+            <input
+              key={state.status === "refused" ? `${r.id}-${state.recipientIds.join()}` : r.id}
+              type="checkbox"
+              name="recipientId"
+              value={r.id}
+              defaultChecked={chosen ? chosen.has(r.id) : true}
+            />
             <span>
               {r.name} <span className="oc-muted text-sm">· {r.detail}</span>
             </span>
