@@ -226,3 +226,9 @@ a:hover { color: var(--oc-purple-dark); }
 
 .oc-choice { display: flex; align-items: center; gap: var(--oc-space-3); min-height: 44px; cursor: pointer; }
 .oc-choice input { width: 20px; height: 20px; accent-color: var(--oc-purple); }
+
+/* Data tables (pot movements, later payout runs): ruled rows, left-aligned text, numbers right. */
+.oc-table { width: 100%; border-collapse: collapse; font-size: var(--oc-type-label-size); }
+.oc-table th { text-align: left; font-weight: 600; padding: var(--oc-space-2) var(--oc-space-3); border-bottom: var(--oc-outline-width-sm) solid var(--oc-outline-color); }
+.oc-table td { padding: var(--oc-space-2) var(--oc-space-3); border-bottom: 1px solid var(--oc-border); vertical-align: top; }
+.oc-table th.text-right, .oc-table td.text-right { text-align: right; }

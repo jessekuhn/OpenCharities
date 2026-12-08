@@ -49,6 +49,11 @@ export function findAccount(id: string): StaffAccount | undefined {
   return DEMO_ACCOUNTS.find((a) => a.id === id);
 }
 
+/** Display name of a staff account, for "who did this" columns. */
+export function staffName(id: string): string {
+  return findAccount(id)?.name ?? id;
+}
+
 function digest(value: string): Buffer {
   return createHash("sha256").update(value).digest();
 }

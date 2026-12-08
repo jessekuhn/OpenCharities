@@ -9,7 +9,8 @@
     "sectionSettings": "Settings",
     "navPaymentSettings": "Payment settings",
     "signedInAs": "{name} · {fundraiser}",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "navPot": "Pot"
   },
   "NotFound": {
     "title": "Page not found",
@@ -88,5 +89,37 @@
     "refused": "Email or password is not correct.",
     "demoTitle": "Test accounts",
     "demoText": "This prototype runs in test mode. Use one of these accounts:"
+  },
+  "Pot": {
+    "_review": "First-pass copy by Group 5, to be reviewed by the team.",
+    "title": "Funded pot",
+    "lead": "The money {fundraiser} can distribute. Every movement has a reference, so each euro can be traced.",
+    "balanceTitle": "Balance",
+    "testMode": "Test mode",
+    "balanceNote": "Simulated euros only. No real money is held or moved.",
+    "topUpTitle": "Simulated top-up",
+    "topUpText": "Adds simulated euros to the pot, as a donation payout would in the real system.",
+    "amountLabel": "Amount in euros",
+    "amountHint": "For example 10,000 or 2,500.50 (up to €1,000,000 per top-up).",
+    "topUp": "Add simulated top-up",
+    "toppingUp": "Adding…",
+    "added": "Added {amount} to the pot with reference {reference}.",
+    "problems": {
+      "amount_missing": "Please enter an amount.",
+      "amount_invalid": "Please enter an amount like 10,000 or 2,500.50 (at most two decimals).",
+      "amount_not_positive": "The amount must be more than €0.",
+      "amount_too_large": "A single top-up can be at most €1,000,000.",
+      "not_test_mode": "Refused: a live payment key is in the environment, so no money moves, not even simulated. Remove the key and restart the app."
+    },
+    "movementsTitle": "Movements",
+    "noMovements": "No movements yet. Add a simulated top-up to fund the pot.",
+    "colDate": "Date",
+    "colReference": "Reference",
+    "colType": "Type",
+    "colBy": "By",
+    "colAmount": "Amount",
+    "kinds": {
+      "top-up": "Simulated top-up"
+    }
   }
 }

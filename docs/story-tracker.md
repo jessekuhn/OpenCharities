@@ -32,7 +32,7 @@ US-18 is a standing rule, not a one-off story. Every later story is checked agai
 | Skeleton (frame, store seam) | done | `feature/US-18-test-mode` | `features/cockpit`, `lib/store`, `app/[locale]/(cockpit)` | `lib/store/json-file-store.test.ts`, `features/cockpit/nav.test.ts` |
 | US-18 Test mode, live keys refused (Must) | done | `feature/US-18-test-mode` | `features/test-mode`, `features/payment-settings`, `lib/config/live-keys.ts`, `instrumentation.ts` | `features/payment-settings/check.test.ts`, `features/payment-settings/repository.test.ts`, `lib/config/live-keys.test.ts`, `features/test-mode/fence.test.ts`, `app/messages-parity.test.ts` |
 | US-01 Sign in to the fundraiser workspace (Must) | in review | `feature/US-01-sign-in` | `features/auth`, `app/[locale]/sign-in`, per-fundraiser `features/payment-settings/repository.ts` | `features/auth/auth.test.ts`, `features/auth/guard.test.ts`, `features/payment-settings/repository.test.ts` |
-| US-02 Funded pot and balance (Must) | next | | | |
+| US-02 Funded pot and balance (Must) | in review | `feature/US-02-funded-pot` | `features/pot`, `app/[locale]/(cockpit)/pot` | `features/pot/pot.test.ts` |
 
 ## Manual tests
 
@@ -88,6 +88,17 @@ C. Actions refuse without sign-in
 Covered by the automated guard: `features/auth/guard.test.ts` fails if any cockpit page or server action skips `requireStaff`. Manual check: sign in, open Payment settings, sign out in a second tab, then click "Save configuration" in the first tab. Expected: you are sent to sign-in and nothing is saved.
 
 Known gap until US-33: there are no roles yet; every signed-in staff member can change their own fundraiser's settings.
+
+### US-02: funded pot and balance
+
+> Given a pot funded by a simulated top-up of €10,000, when I open the pot, then I see the balance, every movement with its reference, and a "Test mode" marker.
+
+1. Sign in as `staff-a@example.org` / `test-pass-a` and click **Pot** in the sidebar. Expected: balance €0.00 with a yellow "Test mode" badge; "No movements yet."
+2. Type `10.123` and click "Add simulated top-up". Expected: "Please enter an amount like 10,000 or 2,500.50 …"; the balance stays €0.00.
+3. Enter `10,000` (the prefilled `10000` works too) and click "Add simulated top-up". Expected: "Added €10,000.00 to the pot with reference TOPUP-0001."; the balance shows **€10,000.00**; the Movements table lists the date, `TOPUP-0001`, "Simulated top-up", "Alex (staff, A)" and €10,000.00.
+4. Add `2,500.50`. Expected: balance €12,500.50, newest movement `TOPUP-0002` on top.
+5. Sign out, sign in as `staff-b@example.org` / `test-pass-b`, open Pot. Expected: €0.00 and no movements (B never sees A's pot).
+6. Optional US-18 check: with `STRIPE_SECRET_KEY=sk_live_fake2` in `.env.local` and a restart, a top-up is refused ("a live payment key is in the environment, so no money moves").
 
 ## How to run any version
 

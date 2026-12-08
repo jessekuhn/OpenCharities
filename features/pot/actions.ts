@@ -1,0 +1,27 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { getLocale } from "next-intl/server";
+import { requireStaff } from "@/features/auth";
+import { getRefusedLiveKeyNames } from "@/lib/config";
+import { getPotRepository } from "./get-repository";
+import { parseEuroAmount } from "./ledger";
+import type { TopUpState } from "./state";
+
+/**
+ * US-02: funds the signed-in staff member's pot with a simulated top-up.
+ * Confirms test mode first (US-18): while a live key sits in the environment, no money moves, not even simulated.
+ */
+export async function topUpAction(_previous: TopUpState, formData: FormData): Promise<TopUpState> {
+  const staff = await requireStaff(await getLocale(), "/pot");
+  const typed = formData.get("amount");
+  const amount = typeof typed === "string" ? typed : "";
+
+  if (getRefusedLiveKeyNames().length > 0) return { status: "refused", problem: "not_test_mode", amount };
+  const parsed = parseEuroAmount(amount);
+  if (!parsed.ok) return { status: "refused", problem: parsed.problem, amount };
+
+  const movement = await getPotRepository(staff.fundraiserId).addTopUp(parsed.cents, staff.accountId, new Date());
+  revalidatePath("/[locale]/(cockpit)/pot", "page");
+  return { status: "added", reference: movement.reference, amountCents: movement.amountCents };
+}
