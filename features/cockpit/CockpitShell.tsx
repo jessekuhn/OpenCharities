@@ -1,13 +1,13 @@
 import { LogOut } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { LanguageSwitcher, Wordmark } from "@/components/brand";
+import { Wordmark } from "@/components/brand";
 import { fundraiserName, signOutAction, type StaffSession } from "@/features/auth";
 import { Link } from "@/i18n/routing";
 import { CockpitNav, type NavSectionView } from "./CockpitNav";
 import { NAV_SECTIONS } from "./nav";
 
 /**
- * The frame of the aid distribution module, modelled on the OpenCharities demo
+ * The frame of the aid distribution module, modeled on the OpenCharities demo
  * cockpits: a white sidebar with grouped navigation, a slim top bar, and the
  * screen itself on beige.
  */
@@ -53,7 +53,6 @@ export async function CockpitShell({
                 </form>
               </>
             ) : null}
-            <LanguageSwitcher />
           </div>
         </header>
 

@@ -1,7 +1,7 @@
 import type { HTMLAttributes } from "react";
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
-  /** Status badges always carry a text label; never rely on colour alone. */
+  /** Status badges always carry a text label; never rely on color alone. */
   tone?: "neutral" | "success" | "warning" | "risk" | "info";
 }
 

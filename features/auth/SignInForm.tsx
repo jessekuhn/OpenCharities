@@ -24,7 +24,7 @@ export function SignInForm({ next }: { next: string }) {
         autoComplete="username"
         required
         label={t("emailLabel")}
-        // React clears the form after each attempt; keep the e-mail so only the password is retyped.
+        // React clears the form after each attempt; keep the email so only the password is retyped.
         defaultValue={state.status === "refused" ? state.email : undefined}
       />
       <Input

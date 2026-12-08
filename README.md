@@ -57,6 +57,6 @@ The sandbox API contract is in `docs/sandbox-api.openapi.yaml` (OpenAPI 3.1; pas
 
 Background on OpenCharities: clone the read-only repo `opencharities-innsbruck/oc-knowledge-students` next to this one.
 
-## Licence
+## License
 
 See `LICENSE-NOTICE`.

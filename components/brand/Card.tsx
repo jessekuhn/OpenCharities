@@ -1,7 +1,7 @@
 import type { HTMLAttributes } from "react";
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
-  /** Decorative colour of the offset shadow. Choose it explicitly; never by position. */
+  /** Decorative color of the offset shadow. Choose it explicitly; never by position. */
   accent?: "lavender" | "mint" | "blue" | "yellow";
   /** A card nested in another card is flat: outline only, no shadow. */
   flat?: boolean;

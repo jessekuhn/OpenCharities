@@ -11,12 +11,12 @@ import {
 } from "./sessions";
 
 describe("US-01 credentials", () => {
-  it("accepts the test account, case-insensitive e-mail", () => {
+  it("accepts the test account, case-insensitive email", () => {
     expect(
       verifyCredentials(" Staff-A@example.org ", "test-pass-a")?.fundraiserId,
     ).toBe("fundraiser-a");
   });
-  it("refuses a wrong password, an unknown e-mail and another account's password", () => {
+  it("refuses a wrong password, an unknown email and another account's password", () => {
     expect(verifyCredentials("staff-a@example.org", "wrong")).toBeNull();
     expect(verifyCredentials("nobody@example.org", "test-pass-a")).toBeNull();
     expect(verifyCredentials("staff-a@example.org", "test-pass-b")).toBeNull();

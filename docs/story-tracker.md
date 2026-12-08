@@ -45,7 +45,7 @@ Also covers the examiner's check T2-M1.
 A. Test-mode marker on every screen
 
 1. Sign in, then open `/en/overview`, `/en/settings/payments` and the sign-in page `/en/sign-in` (in a private window).
-2. Expected: the yellow "Test mode" bar sits at the top of every page and stays there when you scroll. Switch to NL: "Testmodus".
+2. Expected: the yellow "Test mode" bar sits at the top of every page and stays there when you scroll.
 3. Open an address that does not exist, for example `/en/nothing-here` and `/favicon.ico`. Expected: a branded "Page not found" page with the test-mode bar, and no Next.js error overlay.
 
 B. Refused when saved (Payment settings)
@@ -74,7 +74,7 @@ A. Refused and sent to sign-in
 
 1. In a private browser window, open `/en/overview` and `/en/settings/payments`.
 2. Expected: each one lands on "Sign in to your fundraiser workspace" with "Please sign in to open that page."
-3. Enter `staff-a@example.org` with a wrong password. Expected: "E-mail or password is not correct."; the e-mail stays filled in.
+3. Enter `staff-a@example.org` with a wrong password. Expected: "Email or password is not correct."; the email stays filled in.
 4. Enter `test-pass-a`. Expected: you land on the page you first asked for, and the top bar shows "Alex (staff, A) · Fundraiser A (demo)".
 
 B. A cannot see or change B's data (the pot follows in US-02; the payment settings show it today)

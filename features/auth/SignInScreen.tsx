@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { Card, LanguageSwitcher, Wordmark } from "@/components/brand";
+import { Card, Wordmark } from "@/components/brand";
 import { DEMO_ACCOUNTS, fundraiserName } from "./accounts";
 import { SignInForm } from "./SignInForm";
 
@@ -16,10 +16,7 @@ export async function SignInScreen({
   const t = await getTranslations({ locale, namespace: "Auth" });
   return (
     <main className="mx-auto grid w-full max-w-md content-start gap-6 px-4 py-12">
-      <div className="flex items-center justify-between gap-3">
-        <Wordmark />
-        <LanguageSwitcher />
-      </div>
+      <Wordmark />
       <section className="grid gap-2">
         <h1>{t("title")}</h1>
         <p className="oc-lead m-0">{t("lead")}</p>

@@ -6,7 +6,7 @@ Living document, updated with every user story. A payout planning and tracking m
 
 | Folder | What it does | Story |
 | --- | --- | --- |
-| `features/cockpit` | Module frame (sidebar, top bar) modelled on the OpenCharities demo cockpits; navigation as data in `nav.ts`; overview screen. | skeleton |
+| `features/cockpit` | Module frame (sidebar, top bar) modeled on the OpenCharities demo cockpits; navigation as data in `nav.ts`; overview screen. | skeleton |
 | `features/test-mode` | Test-mode bar on every screen (locale layout), plus the refusal alert when a live key sits in the environment. `fence.ts` holds structural rules that keep later features inside test mode (screens under `app/[locale]`, no document without the bar, one shared live-key/mainnet rule); `fence.test.ts` runs them over the repository. | US-18 |
 | `features/payment-settings` | Payment configuration surface. `check.ts` refuses live keys, live mode and mainnets (pure, tested); `PaymentConfigRepository` stores only test mode and a masked key hint, one document per fundraiser. | US-18, US-01 |
 | `features/auth` | Sign-in for fundraiser staff. Test accounts in `accounts.ts` (two fundraisers); server-side sessions (`sessions.ts`, only a hash of the token is stored, 8 h) in an HttpOnly cookie `oc_session`; `requireStaff(locale, path)` guards every cockpit page and server action and sends to `/[locale]/sign-in?next=…`; `guard.test.ts` enforces that. Data is scoped by `staff.fundraiserId`. | US-01 |
@@ -23,7 +23,11 @@ The starter's root `app/layout.tsx` has no `<html>`/`<body>` (the locale layout 
 
 Shared plumbing: `lib/store` is the storage seam. `DocumentStore` is the interface; the only implementation today is `createJsonFileStore` (one JSON file per document in `.data/`). Features define their own repository interface on top of it, so a Firestore or OpenCharities store replaces one file.
 
-Routes: module screens live in `app/[locale]/(cockpit)`, sign-in in `app/[locale]/sign-in`; `/en` and `/nl` redirect to the overview.
+Routes: module screens live in `app/[locale]/(cockpit)`, sign-in in `app/[locale]/sign-in`; `/en` redirects to the overview.
+
+### English only (American English)
+
+The team decided to ship English only: `nl` was removed from `i18n/routing.ts`, together with `messages/nl.json` and the language switcher. The starter rules (INTEGRATION.md, CLAUDE.md) still mention `nl.json`; to bring Dutch back, add `"nl"` to the locales and a `messages/nl.json` with the same keys. `app/messages-american.test.ts` keeps the copy in American English. URLs keep the `/en` prefix, so adding a language later changes no links.
 
 ### Removed from the starter
 
@@ -46,4 +50,4 @@ None yet.
 - Storage is local JSON files: fine for one dev server, not for a hosted multi-instance deployment.
 - Sign-in uses fixed test accounts, not a real identity provider; replace `features/auth/accounts.ts` (same functions) to plug one in. No roles until US-33, no rate limit on sign-in attempts.
 - Payment settings saved before US-01 (`.data/payment-config.json`) are no longer read; settings now live in `.data/payment-config-<fundraiser>.json`.
-- UI copy (EN and NL) is a first pass for the team to review.
+- UI copy (American English) is a first pass for the team to review.

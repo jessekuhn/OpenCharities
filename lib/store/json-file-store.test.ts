@@ -23,7 +23,7 @@ describe("json file store", () => {
     expect(await createJsonFileStore(dir).get("pots")).toEqual({ balanceCents: 1000 });
   });
 
-  it("serialises concurrent updates so none is lost", async () => {
+  it("serializes concurrent updates so none is lost", async () => {
     const store = createJsonFileStore(dir);
     await Promise.all(
       Array.from({ length: 20 }, () => store.update<number>("counter", (n) => (n ?? 0) + 1)),

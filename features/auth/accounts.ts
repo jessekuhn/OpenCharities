@@ -53,7 +53,7 @@ function digest(value: string): Buffer {
   return createHash("sha256").update(value).digest();
 }
 
-/** The account for these credentials, or null. Compares in constant time; the e-mail is case-insensitive. */
+/** The account for these credentials, or null. Compares in constant time; the email is case-insensitive. */
 export function verifyCredentials(
   email: string,
   password: string,

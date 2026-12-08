@@ -81,11 +81,11 @@
     "title": "Sign in to your fundraiser workspace",
     "lead": "Only staff of your organization can see and move its funds.",
     "required": "Please sign in to open that page.",
-    "emailLabel": "E-mail",
+    "emailLabel": "Email",
     "passwordLabel": "Password",
     "signIn": "Sign in",
     "signingIn": "Signing in…",
-    "refused": "E-mail or password is not correct.",
+    "refused": "Email or password is not correct.",
     "demoTitle": "Test accounts",
     "demoText": "This prototype runs in test mode. Use one of these accounts:"
   }

@@ -24,7 +24,7 @@ export async function signInAction(
     field(formData, "email"),
     field(formData, "password"),
   );
-  // One message for unknown e-mail and wrong password, so accounts cannot be guessed.
+  // One message for unknown email and wrong password, so accounts cannot be guessed.
   if (!account) return { status: "refused", email: field(formData, "email") };
 
   const token = await getSessionRepository().create(account.id, new Date());
