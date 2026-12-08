@@ -18,6 +18,10 @@ Tracks: aid distribution, employee-driven giving, offchain impact proof.
 
 ## Getting started (under 10 minutes)
 
+**Start the app (Windows):** double-click `start.cmd` in the repository folder, or run `.\scripts\start.ps1`. It always works from the right folder, gets the newest code of the current branch (`git pull`), runs `npm ci` only when `package-lock.json` changed since the last install, refuses to start if another server already holds port 3001, then starts the dev server and opens http://localhost:3001/en/overview. Stop it with Ctrl+C.
+
+The manual way:
+
 Requirements: Node 24 (`nvm use` reads `.nvmrc`), npm 11.
 
 ```bash
