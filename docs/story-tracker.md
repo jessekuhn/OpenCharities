@@ -111,6 +111,7 @@ Example file: `docs/recipients-example.csv` (four recipients, the third has no c
 2. Under "Import from a CSV file", choose `docs/recipients-example.csv` and click "Import CSV". Expected: "Imported 3 recipients." and "1 row was not imported: Row 4: country is missing". The list shows Amina Yusuf (Kenya, wallet), Hope Shelter (Germany) and Jonas Berger (Austria); Lena Vogel is not there. Accounts are shown shortened (`AT61 …3201`).
 3. Add one by hand: name `Test Person`, country `xx`, IBAN `AT61 1904 3002 3457 3202`. Expected: two plain messages (unknown country, IBAN not valid); your input stays. Fix to `AT` and `AT61 1904 3002 3457 3201`. Expected: "Added Test Person."
 4. Click **Edit** for Jonas Berger, change the IBAN to `DE89 3704 0044 0532 0130 00` and save. Expected: "Saved the changes …"; under "Changes to bank and wallet details" a row with the time, `AT61 …3201` → `DE89 …3000` and "Alex (staff, A)". Changing only the name logs nothing.
+4b. Import `docs/recipients-example.csv` again. Expected: nothing is saved yet; a yellow box lists the rows that look like existing recipients (for example "Row 2: Jonas Berger (already in your list)") with three choices: "Import only the new recipients", "Import all rows anyway", "Cancel". Cancel leaves the list unchanged.
 5. Click **Remove Jonas Berger**. Expected: back on the list with "Recipient removed."; two recipients left; the change log keeps the earlier entry.
 6. Sign in as B: the list is empty (B never sees A's recipients).
 

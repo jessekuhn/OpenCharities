@@ -5,6 +5,7 @@ import { getLocale } from "next-intl/server";
 import { requireStaff } from "@/features/auth";
 import { redirect } from "@/i18n/routing";
 import { importRecipientsCsv } from "./csv";
+import { findDuplicates } from "./duplicates";
 import { getPayoutHistory, getRecipientRepository } from "./get-repository";
 import { validateRecipient, type RawRecipient } from "./recipient";
 import type { CsvImportState, RecipientFormState } from "./state";
@@ -66,19 +67,39 @@ export async function removeRecipientAction(formData: FormData): Promise<void> {
   redirect({ href: { pathname: "/recipients", query: result === "not_found" ? {} : { notice: result } }, locale });
 }
 
-/** US-03: imports a CSV; valid rows are saved, faulty rows are reported and nothing is saved for them. */
+/**
+ * US-03: imports a CSV; valid rows are saved, faulty rows are reported and nothing is saved for them.
+ * When rows look like recipients already in the list (or repeat within the file), nothing is saved
+ * at first: the user confirms to import only the new rows, all rows, or cancels. The confirmation
+ * sends the file text back and everything is checked again on the server.
+ */
 export async function importCsvAction(_previous: CsvImportState, formData: FormData): Promise<CsvImportState> {
   const staff = await requireStaff(await getLocale(), "/recipients");
-  const file = formData.get("file");
-  if (!(file instanceof File) || file.size === 0) return { status: "failed", problem: "file_missing" };
-  if (file.size > MAX_CSV_BYTES) return { status: "failed", problem: "file_too_large" };
+  const intent = text(formData, "intent") || "upload";
+  if (intent === "cancel") return { status: "idle" };
 
-  const result = importRecipientsCsv(await file.text());
+  let csvText: string;
+  if (intent === "upload") {
+    const file = formData.get("file");
+    if (!(file instanceof File) || file.size === 0) return { status: "failed", problem: "file_missing" };
+    if (file.size > MAX_CSV_BYTES) return { status: "failed", problem: "file_too_large" };
+    csvText = await file.text();
+  } else {
+    csvText = text(formData, "csvText");
+    if (csvText.length > MAX_CSV_BYTES) return { status: "failed", problem: "file_too_large" };
+  }
+
+  const result = importRecipientsCsv(csvText);
   if (!result.ok) return { status: "failed", problem: result.problem, missingColumns: result.missingColumns };
-  await getRecipientRepository(staff.fundraiserId).add(
-    result.valid.map((v) => v.recipient),
-    new Date(),
-  );
+  const repository = getRecipientRepository(staff.fundraiserId);
+  const duplicates = findDuplicates(result.valid, await repository.list());
+
+  if (intent === "upload" && duplicates.length > 0) {
+    return { status: "confirm", csvText, newCount: result.valid.length - duplicates.length, duplicates, errors: result.errors };
+  }
+  const duplicateRows = new Set(duplicates.map((d) => d.row));
+  const rows = intent === "import_new" ? result.valid.filter((v) => !duplicateRows.has(v.row)) : result.valid;
+  if (rows.length > 0) await repository.add(rows.map((v) => v.recipient), new Date());
   refresh();
-  return { status: "imported", imported: result.valid.length, errors: result.errors };
+  return { status: "imported", imported: rows.length, skipped: result.valid.length - rows.length, errors: result.errors };
 }

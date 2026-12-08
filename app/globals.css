@@ -219,6 +219,8 @@ a:hover { color: var(--oc-purple-dark); }
 .oc-alert[data-tone="success"] { border-color: var(--oc-green-strong); }
 .oc-alert[data-tone="success"] .oc-alert-icon { color: var(--oc-green-strong); }
 .oc-alert[data-tone="info"] { border-color: var(--oc-blue-strong); background: var(--oc-blue-tint); margin: 0; }
+.oc-alert[data-tone="warning"] { border-color: var(--oc-yellow-dark); background: var(--oc-yellow-tint); }
+.oc-alert[data-tone="warning"] .oc-alert-icon { color: var(--oc-yellow-dark); }
 /* The startup refusal spans the page under the test-mode bar (after .oc-alert so it wins). */
 /* Version line (story, commit, time) sits at the right end of the bar. */
 .oc-testmode-version { margin-left: auto; font-variant-numeric: tabular-nums; opacity: 0.8; }

@@ -204,6 +204,19 @@
     "editTitle": "Edit {name}",
     "removeTitle": "Remove this recipient",
     "removeText": "A recipient with past payouts is archived instead: they leave planning but stay in reports.",
-    "removeNamed": "Remove {name}"
+    "removeNamed": "Remove {name}",
+    "duplicatesTitle": "{count, plural, one {1 row looks like a recipient you already have:} other {# rows look like recipients you already have:}}",
+    "duplicateRow": "Row {row}: {name} ({reason})",
+    "duplicateReasons": {
+      "same_name_and_account": "already in your list",
+      "same_account": "same bank or wallet account as an existing recipient",
+      "same_name": "same name as an existing recipient, different account",
+      "repeated_in_file": "appears twice in this file"
+    },
+    "duplicatesNothingSaved": "Nothing has been saved yet. Choose how to go on:",
+    "importNewOnly": "{count, plural, =0 {No new recipients to import} one {Import only the new recipient} other {Import only the # new recipients}}",
+    "importAll": "{count, plural, one {Import the row anyway} other {Import all # rows anyway}}",
+    "cancelImport": "Cancel",
+    "csvSkippedDuplicates": "{count, plural, one {Skipped 1 duplicate.} other {Skipped # duplicates.}}"
   }
 }

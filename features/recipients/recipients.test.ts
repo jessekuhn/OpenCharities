@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import en from "@/messages/en.json";
 import { createJsonFileStore } from "@/lib/store/json-file-store";
 import { importRecipientsCsv, parseCsv } from "./csv";
+import { findDuplicates } from "./duplicates";
 import { isValidIban, maskAccount, validateRecipient } from "./recipient";
 import { createStoreRecipientRepository } from "./repository";
 
@@ -113,5 +114,34 @@ describe("US-03 recipient repository", () => {
     expect(await b.list()).toEqual([]);
     expect(await b.get(added.id)).toBeNull();
     expect(await b.remove(added.id, false, new Date())).toBe("not_found");
+  });
+});
+
+describe("US-03 duplicates on import", () => {
+  const existing = [{ name: "Jonas Berger", country: "AT", method: "bank" as const, iban: IBAN_AT }];
+  const row = (n: number, name: string, iban: string) => ({ row: n, recipient: { name, country: "AT", method: "bank" as const, iban } });
+
+  it("names why a row looks like an existing recipient, or a row above it in the file", () => {
+    expect(
+      findDuplicates(
+        [
+          row(2, "jonas  berger", IBAN_AT),
+          row(3, "J. Berger", IBAN_AT),
+          row(4, "Jonas Berger", IBAN_DE),
+          row(5, "Lena Vogel", "AT483200000012345864"),
+          row(6, "Lena Vogel", "AT483200000012345864"),
+          row(7, "New Person", "CH9300762011623852957"),
+        ],
+        existing,
+      ),
+    ).toEqual([
+      { row: 2, name: "jonas  berger", reason: "same_name_and_account" },
+      { row: 3, name: "J. Berger", reason: "same_account" },
+      { row: 4, name: "Jonas Berger", reason: "same_name" },
+      { row: 6, name: "Lena Vogel", reason: "repeated_in_file" },
+    ]);
+  });
+  it("finds nothing in a file of new recipients", () => {
+    expect(findDuplicates([row(2, "New Person", "CH9300762011623852957")], existing)).toEqual([]);
   });
 });
