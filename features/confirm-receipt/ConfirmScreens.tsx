@@ -39,7 +39,7 @@ export async function ConfirmLinkScreen({ locale, token }: { locale: string; tok
   }
   const { payout, receipt } = found;
   return (
-    <RecipientFrame title={t("title")} lead={t("lead")}>
+    <RecipientFrame title={t("title")} lead={payout.state === "confirmed" ? t("leadDone") : t("lead")}>
       <Card accent="mint" className="grid gap-4" data-testid="confirm-payment">
         <p className="m-0 text-3xl font-semibold tabular-nums">{format.number(payout.amountCents / 100, { style: "currency", currency: "EUR" })}</p>
         <p className="m-0">{t("from", { fundraiser: receipt.fundraiser, reference: receipt.reference })}</p>

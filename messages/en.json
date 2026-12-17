@@ -297,6 +297,7 @@
     "_review": "First-pass copy by Group 5, to be reviewed by the team.",
     "title": "Confirm your payment",
     "lead": "You received this payment. Please confirm that it arrived. No app or account is needed.",
+    "leadDone": "This payment is already confirmed.",
     "leadCode": "Enter the code from your SMS to confirm that the payment arrived. No app or account is needed.",
     "leadUnknown": "We could not find a payment for this link.",
     "from": "From {fundraiser}, reference {reference}.",
