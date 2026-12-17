@@ -42,7 +42,7 @@ describe("US-13 recipient confirms a payout", () => {
     if (!created.ok) throw new Error("expected a run");
     const index = createStoreConfirmationIndex(store);
     const secrets = await index.issue(created.run.payouts.map((p) => ({ fundraiserId: "fundraiser-a", runId: created.run.id, payoutId: p.id })));
-    const paid = await runs.payOut(created.run.id, secrets, new Date("2026-12-08T11:00:00Z"));
+    const { paid } = await runs.payOut(created.run.id, secrets, new Date("2026-12-08T11:00:00Z"));
     await pot.addPayouts(paid, "staff-a", new Date("2026-12-08T11:00:00Z"));
     return { store, pot, runs, index, run: (await runs.get(created.run.id))!, paid };
   }
@@ -67,7 +67,7 @@ describe("US-13 recipient confirms a payout", () => {
     expect(reservedCents(await runs.list())).toBe(0); // paid out, no longer reserved
 
     // Paying out again changes nothing and books nothing twice.
-    expect(await runs.payOut(run.id, new Map(), new Date())).toEqual([]);
+    expect((await runs.payOut(run.id, new Map(), new Date())).paid).toEqual([]);
     await pot.addPayouts(paid, "staff-a", new Date());
     expect(balanceCents(await pot.movements())).toBe(850_000);
   });

@@ -6,6 +6,7 @@ import { requireStaff } from "@/features/auth";
 import { getPotRepository } from "@/features/pot/get-repository";
 import { balanceCents, parseEuroAmount } from "@/features/pot/ledger";
 import { getRecipientRepository } from "@/features/recipients/get-repository";
+import { getRestrictionCheck } from "@/features/restrictions/get-repository";
 import { redirect } from "@/i18n/routing";
 import { getRefusedLiveKeyNames } from "@/lib/config";
 import { getConfirmationIndex, getPayoutRunRepository } from "./get-repository";
@@ -35,7 +36,9 @@ export async function createRunAction(_previous: CreateRunState, formData: FormD
   if (recipients.length !== chosen.size) return { status: "refused", problem: "recipient_unknown", amount, recipientIds };
 
   const balance = balanceCents(await getPotRepository(staff.fundraiserId).movements());
-  const result = await getPayoutRunRepository(staff.fundraiserId).create(recipients, parsed.cents, balance, staff.accountId, new Date());
+  // US-05: unverified or restricted recipients get a blocked payout with the reasons; the rest is planned.
+  const check = await getRestrictionCheck(staff.fundraiserId);
+  const result = await getPayoutRunRepository(staff.fundraiserId).create(recipients, parsed.cents, balance, staff.accountId, new Date(), check);
   if (!result.ok) return { status: "refused", problem: result.refusal.reason, amount, recipientIds, detail: result.refusal };
 
   revalidatePath("/[locale]/(cockpit)", "layout");
@@ -59,11 +62,23 @@ export async function payOutRunAction(runId: string): Promise<void> {
   const planned = run.payouts.filter((p) => p.state === "planned");
   if (planned.length === 0) return back("nothing_to_pay");
 
+  // US-05: check every list again now; lists or verification may have changed since planning.
+  const check = await getRestrictionCheck(staff.fundraiserId);
+  const recipients = new Map((await getRecipientRepository(staff.fundraiserId).list({ includeArchived: true })).map((r) => [r.id, r]));
+  const blocksNow = new Map(
+    planned.map((p) => {
+      const recipient = recipients.get(p.recipientId);
+      return [p.id, recipient ? check(recipient) : [{ source: "verification" as const, match: "", reason: "The recipient no longer exists." }]];
+    }),
+  );
+  const payable = planned.filter((p) => blocksNow.get(p.id)!.length === 0);
+
   const at = new Date();
-  const secrets = await getConfirmationIndex().issue(planned.map((p) => ({ fundraiserId: staff.fundraiserId, runId, payoutId: p.id })));
-  const paid = await runs.payOut(runId, secrets, at);
-  await getPotRepository(staff.fundraiserId).addPayouts(paid, staff.accountId, at);
+  const secrets = await getConfirmationIndex().issue(payable.map((p) => ({ fundraiserId: staff.fundraiserId, runId, payoutId: p.id })));
+  const { paid, blocked } = await runs.payOut(runId, secrets, at, blocksNow);
+  if (paid.length > 0) await getPotRepository(staff.fundraiserId).addPayouts(paid, staff.accountId, at);
 
   revalidatePath("/[locale]/(cockpit)", "layout");
+  if (blocked.length > 0) return back(paid.length > 0 ? "paid_out_some_blocked" : "all_blocked_now");
   return back(paid.length > 0 ? "paid_out" : "nothing_to_pay");
 }

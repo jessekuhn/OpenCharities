@@ -3,6 +3,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Card } from "@/components/brand";
 import { getRecipientRepository } from "@/features/recipients/get-repository";
 import { countryName, maskAccount } from "@/features/recipients/recipient";
+import { getRestrictionCheck } from "@/features/restrictions/get-repository";
 import { Link } from "@/i18n/routing";
 import { CreateRunForm } from "./CreateRunForm";
 import { getPayoutRunRepository } from "./get-repository";
@@ -14,7 +15,14 @@ export async function RunsScreen({ locale, fundraiserId }: { locale: string; fun
   await connection();
   const t = await getTranslations({ locale, namespace: "Runs" });
   const format = await getFormatter({ locale });
-  const [recipients, runs] = await Promise.all([getRecipientRepository(fundraiserId).list(), getPayoutRunRepository(fundraiserId).list()]);
+  const [recipients, runs, check] = await Promise.all([
+    getRecipientRepository(fundraiserId).list(),
+    getPayoutRunRepository(fundraiserId).list(),
+    getRestrictionCheck(fundraiserId),
+  ]);
+  const tr = await getTranslations({ locale, namespace: "Restrictions" });
+  // US-05: say up front which payouts would be blocked, and by which list.
+  const blockedBy = (r: (typeof recipients)[number]) => [...new Set(check(r).map((b) => tr(`sources.${b.source}`)))].join(", ");
   const euros = (cents: number) => format.number(cents / 100, { style: "currency", currency: "EUR" });
 
   return (
@@ -37,7 +45,12 @@ export async function RunsScreen({ locale, fundraiserId }: { locale: string; fun
             </p>
           ) : (
             <CreateRunForm
-              recipients={recipients.map((r) => ({ id: r.id, name: r.name, detail: `${countryName(r.country)}, ${maskAccount(r)}` }))}
+              recipients={recipients.map((r) => ({
+                id: r.id,
+                name: r.name,
+                detail: `${countryName(r.country)}${r.region ? ` (${r.region})` : ""}, ${maskAccount(r)}`,
+                blockedBy: blockedBy(r),
+              }))}
             />
           )}
         </Card>
@@ -74,7 +87,10 @@ export async function RunsScreen({ locale, fundraiserId }: { locale: string; fun
                     <td>
                       {run.payouts.some((p) => p.state === "planned")
                         ? t("states.planned")
-                        : t("confirmedCount", { confirmed: run.payouts.filter((p) => p.state === "confirmed").length, count: run.payouts.length })}
+                        : t("confirmedCount", {
+                            confirmed: run.payouts.filter((p) => p.state === "confirmed").length,
+                            count: run.payouts.filter((p) => p.state !== "blocked").length,
+                          })}
                     </td>
                     <td className="text-right tabular-nums">{euros(runTotalCents(run))}</td>
                   </tr>

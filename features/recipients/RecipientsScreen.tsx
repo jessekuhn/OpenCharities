@@ -1,9 +1,13 @@
 import { CircleCheck } from "lucide-react";
 import { connection } from "next/server";
+import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Card } from "@/components/brand";
+import { BlockList } from "@/features/restrictions/BlockList";
+import { getRestrictionCheck } from "@/features/restrictions/get-repository";
+import type { Block } from "@/features/restrictions/lists";
 import { Link } from "@/i18n/routing";
-import { removeRecipientAction } from "./actions";
+import { removeRecipientAction, verifyRecipientAction } from "./actions";
 import { ChangeLog } from "./ChangeLog";
 import { CsvImportForm } from "./CsvImportForm";
 import { getRecipientRepository } from "./get-repository";
@@ -11,11 +15,22 @@ import { countryName, maskAccount } from "./recipient";
 import { RecipientForm } from "./RecipientForm";
 
 /** US-03: the recipient list of a fundraiser: add one, import a CSV, edit, remove, and the account change log. */
-export async function RecipientsScreen({ locale, fundraiserId, notice }: { locale: string; fundraiserId: string; notice?: string }) {
+export async function RecipientsScreen({
+  locale,
+  fundraiserId,
+  notice,
+  canVerify,
+}: {
+  locale: string;
+  fundraiserId: string;
+  notice?: string;
+  /** US-05: approvers and administrators can mark recipients as verified. */
+  canVerify: boolean;
+}) {
   await connection();
   const t = await getTranslations({ locale, namespace: "Recipients" });
   const repository = getRecipientRepository(fundraiserId);
-  const [recipients, changes] = await Promise.all([repository.list(), repository.changes()]);
+  const [recipients, changes, check] = await Promise.all([repository.list(), repository.changes(), getRestrictionCheck(fundraiserId)]);
 
   return (
     <>
@@ -24,10 +39,10 @@ export async function RecipientsScreen({ locale, fundraiserId, notice }: { local
         <p className="oc-lead m-0">{t("lead")}</p>
       </section>
 
-      {notice === "deleted" || notice === "archived" ? (
+      {notice === "deleted" || notice === "archived" || notice === "verified" ? (
         <p role="status" className="oc-alert" data-tone="success" data-testid="remove-notice">
           <CircleCheck size={20} aria-hidden="true" className="oc-alert-icon" />
-          {t(notice === "archived" ? "archivedNotice" : "deletedNotice")}
+          {t(`${notice}Notice`)}
         </p>
       ) : null}
 
@@ -44,6 +59,7 @@ export async function RecipientsScreen({ locale, fundraiserId, notice }: { local
                   <th scope="col">{t("colCountry")}</th>
                   <th scope="col">{t("colMethod")}</th>
                   <th scope="col">{t("colAccount")}</th>
+                  <th scope="col">{t("colChecks")}</th>
                   <th scope="col">
                     <span className="sr-only">{t("colActions")}</span>
                   </th>
@@ -53,13 +69,27 @@ export async function RecipientsScreen({ locale, fundraiserId, notice }: { local
                 {recipients.map((r) => (
                   <tr key={r.id}>
                     <td>{r.name}</td>
-                    <td>{countryName(r.country)}</td>
+                    <td>
+                      {countryName(r.country)}
+                      {r.region ? <span className="oc-muted text-sm"> · {r.region}</span> : null}
+                    </td>
                     <td>{t(`methods.${r.method}`)}</td>
                     <td>
                       <code>{maskAccount(r)}</code>
                     </td>
+                    <td data-testid={`checks-${r.name}`}>
+                      <RecipientChecks blocks={check(r)} />
+                    </td>
                     <td>
                       <div className="flex flex-wrap items-center gap-3">
+                        {!r.verifiedAt && canVerify ? (
+                          <form action={verifyRecipientAction}>
+                            <input type="hidden" name="id" value={r.id} />
+                            <button type="submit" className="oc-link-button" aria-label={t("verifyLabel", { name: r.name })}>
+                              {t("verify")}
+                            </button>
+                          </form>
+                        ) : null}
                         <Link href={`/recipients/${r.id}`}>{t("edit")}</Link>
                         <form action={removeRecipientAction}>
                           <input type="hidden" name="id" value={r.id} />
@@ -85,7 +115,7 @@ export async function RecipientsScreen({ locale, fundraiserId, notice }: { local
         <Card accent="lavender" className="grid content-start gap-3">
           <h2>{t("csvTitle")}</h2>
           <p className="m-0 text-sm">{t("csvText")}</p>
-          <pre className="oc-code m-0 text-sm">{"name,country,method,iban,wallet_address\nAmina Yusuf,KE,wallet,,0x…\nJonas Berger,AT,bank,AT61 1904 3002 3457 3201,"}</pre>
+          <pre className="oc-code m-0 text-sm">{"name,country,region,method,iban,wallet_address\nAmina Yusuf,KE,,wallet,,0x…\nJonas Berger,AT,Tyrol,bank,AT61 1904 3002 3457 3201,"}</pre>
           <CsvImportForm />
         </Card>
       </div>
@@ -96,5 +126,25 @@ export async function RecipientsScreen({ locale, fundraiserId, notice }: { local
         <ChangeLog locale={locale} fundraiserId={fundraiserId} changes={changes} showRecipient />
       </Card>
     </>
+  );
+}
+
+/** US-05: "Clear", or "Blocked" with every list and reason. */
+function RecipientChecks({ blocks }: { blocks: readonly Block[] }) {
+  const t = useTranslations("Recipients");
+  if (blocks.length === 0) {
+    return (
+      <span className="oc-badge" data-tone="success">
+        {t("checksClear")}
+      </span>
+    );
+  }
+  return (
+    <div className="grid gap-1">
+      <span className="oc-badge justify-self-start" data-tone="risk">
+        {t("checksBlocked")}
+      </span>
+      <BlockList blocks={blocks} />
+    </div>
   );
 }

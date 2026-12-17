@@ -37,6 +37,7 @@ US-18 is a standing rule, not a one-off story. Every later story is checked agai
 | US-04 Create a payout run (Must) | in review | `feature/US-04-payout-runs` | `features/payout-runs`, `app/[locale]/(cockpit)/runs`, reserved/available on `features/pot/PotScreen.tsx` | `features/payout-runs/payout-runs.test.ts` |
 | US-13 Recipient confirms receipt in one step (Must) | in review | `feature/US-13-recipient-confirms` | `features/confirm-receipt`, `app/[locale]/confirm`, pay-out in `features/payout-runs` | `features/payout-runs/confirm.test.ts`, `features/auth/guard.test.ts` |
 | US-33 Invite staff, assign roles, remove access (Must) | in review | `feature/US-33-team-roles` | `features/auth/roles.ts`, `features/auth/team.ts`, `features/team`, `app/[locale]/(cockpit)/team`, `app/[locale]/invite` | `features/auth/team.test.ts`, `features/auth/auth.test.ts`, `features/auth/guard.test.ts` |
+| US-05 Block unverified or restricted recipients, countries, regions (Must) | in review | `feature/US-05-restrictions` | `features/restrictions`, `features/recipients` (verified, region), `features/payout-runs` (blocked state), `app/[locale]/(cockpit)/restrictions` | `features/restrictions/restrictions.test.ts`, `features/payout-runs/*.test.ts` |
 
 ## Manual tests
 
@@ -160,6 +161,18 @@ Roles (decided Dec 17, 2026): **Administrator** (everything, including Team and 
 6. As Alex, click **Remove access** for Pat. As Pat, click anything: Pat is sent to sign-in and can no longer sign in.
 7. As Alex, try **Remove access** on yourself or set yourself to Planner. Expected: "Refused: the team needs at least one administrator …".
 8. The Changes table lists every step with who and when. Sign in as B: B's Team shows only Bo, and none of A's changes.
+
+### US-05: block unverified or restricted recipients, countries and regions
+
+Lists: legal and OC policy (fixed, simulated example data) and our own list (administrators edit it on **Restrictions**). Unverified recipients are blocked too.
+
+1. Sign in as `staff-a@example.org` / `test-pass-a`. Add three recipients: Jonas Berger (AT, bank `AT61 1904 3002 3457 3201`), Olena Shevchenko (country `UA`, region `Crimea`, any valid IBAN or wallet), Lena Vogel (AT, bank). Each shows **Blocked · Not verified**.
+2. Click **Mark verified** for Jonas and Olena. Jonas shows **Clear**; Olena still shows **Blocked · Legal list · Region Crimea, Ukraine** with the reason. Lena stays unverified.
+3. Top up the pot if needed, open **Payout runs**: Olena and Lena show "Will be blocked: …". Create a run with all three at €500.
+4. Expected: PO for Jonas **Planned**; Olena and Lena **Blocked**, each with list and reason in plain language; the run total and the reserved amount are €500 (only Jonas); the pay-out button pays 1 payout.
+5. On **Restrictions**, add to our own list: a name "Jonas Berger", reason "Test". Back on the run, click **Pay out**: nothing is paid, Jonas's payout is now **Blocked · Our own list** (checked again at pay-out). Remove the entry again afterwards.
+6. As a Planner (US-33): **Mark verified** is not shown and the own list has no add or remove; `/restrictions` is still readable.
+7. Edit Jonas's bank details to a wallet: he is **Not verified** again until someone checks.
 
 ## How to run any version
 

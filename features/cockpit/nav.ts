@@ -4,7 +4,7 @@
  */
 import type { Permission } from "@/features/auth/roles";
 
-export type NavIcon = "overview" | "pot" | "recipients" | "runs" | "team" | "settings";
+export type NavIcon = "overview" | "pot" | "recipients" | "runs" | "team" | "restrictions" | "settings";
 
 export interface NavItem {
   href: string;
@@ -27,6 +27,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { href: "/pot", labelKey: "navPot", icon: "pot" },
       { href: "/recipients", labelKey: "navRecipients", icon: "recipients" },
       { href: "/runs", labelKey: "navRuns", icon: "runs" },
+      { href: "/restrictions", labelKey: "navRestrictions", icon: "restrictions" },
     ],
   },
   {

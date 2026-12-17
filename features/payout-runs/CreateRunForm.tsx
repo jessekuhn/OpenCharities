@@ -11,6 +11,8 @@ export interface RecipientOption {
   id: string;
   name: string;
   detail: string;
+  /** US-05: lists that would block this payout, e.g. "Not verified, Legal list"; empty when clear. */
+  blockedBy: string;
 }
 
 /** US-04: choose recipients and an amount each; one click plans all payouts. */
@@ -36,6 +38,11 @@ export function CreateRunForm({ recipients }: { recipients: RecipientOption[] })
             />
             <span>
               {r.name} <span className="oc-muted text-sm">· {r.detail}</span>
+              {r.blockedBy ? (
+                <span className="oc-badge ml-2" data-tone="risk" data-testid={`will-block-${r.name}`}>
+                  {t("willBeBlocked", { lists: r.blockedBy })}
+                </span>
+              ) : null}
             </span>
           </label>
         ))}

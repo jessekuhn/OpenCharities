@@ -30,6 +30,8 @@ export interface RecipientRepository {
   add(inputs: readonly RecipientInput[], at: Date): Promise<Recipient[]>;
   /** Saves the edit; logs a change when the bank or wallet details differ. Returns null if not found or archived. */
   update(id: string, input: RecipientInput, changedBy: string, at: Date): Promise<Recipient | null>;
+  /** US-05: marks an active recipient as verified by this staff member. Returns false if not found. */
+  verify(id: string, verifiedBy: string, at: Date): Promise<boolean>;
   /** Deletes, or archives when the recipient has past payouts, so reports keep them. */
   remove(id: string, hasPastPayouts: boolean, at: Date): Promise<RemoveResult>;
   /** Logged account changes, newest first; for one recipient or all. */
@@ -68,15 +70,17 @@ export function createStoreRecipientRepository(store: DocumentStore, fundraiserI
         const doc = current ?? EMPTY;
         const before = doc.recipients.find((r) => r.id === id && r.status === "active");
         if (!before) return doc;
+        const changed = accountKey(before) !== accountKey(input);
         const after: Recipient = {
           id,
           status: before.status,
           createdAt: before.createdAt,
           updatedAt: at.toISOString(),
+          // US-05: new bank or wallet details must be verified again before anyone is paid.
+          ...(!changed && before.verifiedAt ? { verifiedAt: before.verifiedAt, verifiedBy: before.verifiedBy } : {}),
           ...input,
         };
         saved = after;
-        const changed = accountKey(before) !== accountKey(after);
         const log: AccountChange[] = changed
           ? [
               {
@@ -93,6 +97,21 @@ export function createStoreRecipientRepository(store: DocumentStore, fundraiserI
         return { recipients: doc.recipients.map((r) => (r.id === id ? after : r)), changes: [...doc.changes, ...log] };
       });
       return saved;
+    },
+    async verify(id, verifiedBy, at) {
+      let found = false;
+      await store.update<RecipientsDocument>(DOCUMENT, (current) => {
+        const doc = current ?? EMPTY;
+        return {
+          ...doc,
+          recipients: doc.recipients.map((r) => {
+            if (r.id !== id || r.status !== "active") return r;
+            found = true;
+            return { ...r, verifiedAt: at.toISOString(), verifiedBy };
+          }),
+        };
+      });
+      return found;
     },
     async remove(id, hasPastPayouts, at) {
       let result: RemoveResult = "not_found";

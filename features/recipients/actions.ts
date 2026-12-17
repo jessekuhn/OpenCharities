@@ -22,6 +22,7 @@ function rawRecipient(formData: FormData): RawRecipient {
   return {
     name: text(formData, "name"),
     country: text(formData, "country"),
+    region: text(formData, "region"),
     method: text(formData, "method"),
     iban: text(formData, "iban"),
     walletAddress: text(formData, "walletAddress"),
@@ -54,6 +55,17 @@ export async function updateRecipientAction(_previous: RecipientFormState, formD
   if (!saved) return redirect({ href: "/recipients", locale: await getLocale() });
   refresh();
   return { status: "saved", name: saved.name };
+}
+
+/** US-05: marks a recipient as verified (approvers and administrators), logged with name and time on the recipient. */
+export async function verifyRecipientAction(formData: FormData): Promise<void> {
+  const locale = await getLocale();
+  const id = text(formData, "id");
+  const back = text(formData, "back") === "edit" ? `/recipients/${id}` : "/recipients";
+  const staff = await requireStaff(locale, back, "verify_recipients");
+  const found = await getRecipientRepository(staff.fundraiserId).verify(id, staff.accountId, new Date());
+  refresh();
+  redirect({ href: { pathname: back, query: found ? { notice: "verified" } : {} }, locale });
 }
 
 /** US-03: removes a recipient; one with past payouts is archived instead, so reports keep them. */

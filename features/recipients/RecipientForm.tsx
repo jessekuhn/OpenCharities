@@ -32,6 +32,7 @@ export function RecipientForm({ recipient }: { recipient?: RecipientInput & { id
         defaultValue={values?.country ?? ""}
         className="uppercase"
       />
+      <Input id="r-region" name="region" label={t("regionLabel")} hint={t("regionHint")} defaultValue={values?.region ?? ""} />
       <fieldset className="m-0 grid gap-1 border-0 p-0">
         <legend className="mb-1 text-sm font-semibold">{t("methodLegend")}</legend>
         {(["bank", "wallet"] as const).map((m) => (
