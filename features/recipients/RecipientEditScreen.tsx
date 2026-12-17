@@ -40,7 +40,7 @@ export async function RecipientEditScreen({ locale, fundraiserId, id }: { locale
       </Card>
       <Card className="grid gap-4">
         <h2>{t("changeLogTitle")}</h2>
-        <ChangeLog locale={locale} changes={changes} showRecipient={false} />
+        <ChangeLog locale={locale} fundraiserId={fundraiserId} changes={changes} showRecipient={false} />
       </Card>
       <Card accent="yellow" className="grid gap-3">
         <h2>{t("removeTitle")}</h2>

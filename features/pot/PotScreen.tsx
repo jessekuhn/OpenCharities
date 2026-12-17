@@ -2,7 +2,7 @@ import { FlaskConical } from "lucide-react";
 import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Card } from "@/components/brand";
-import { fundraiserName, staffName } from "@/features/auth";
+import { fundraiserName, getStaffNames } from "@/features/auth";
 import { getPayoutRunRepository } from "@/features/payout-runs/get-repository";
 import { reservedCents } from "@/features/payout-runs/run";
 import { getPotRepository } from "./get-repository";
@@ -16,6 +16,7 @@ export async function PotScreen({ locale, fundraiserId }: { locale: string; fund
   const format = await getFormatter({ locale });
   const [movements, runs] = await Promise.all([getPotRepository(fundraiserId).movements(), getPayoutRunRepository(fundraiserId).list()]);
   const reserved = reservedCents(runs);
+  const staffName = await getStaffNames(fundraiserId);
   const euros = (cents: number) => format.number(cents / 100, { style: "currency", currency: "EUR" });
 
   return (

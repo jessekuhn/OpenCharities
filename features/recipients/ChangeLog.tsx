@@ -1,11 +1,12 @@
 import { getFormatter, getTranslations } from "next-intl/server";
-import { staffName } from "@/features/auth";
+import { getStaffNames } from "@/features/auth";
 import type { AccountChange } from "./repository";
 
 /** US-03: logged changes to bank or wallet details, with who changed them and when. */
-export async function ChangeLog({ locale, changes, showRecipient }: { locale: string; changes: AccountChange[]; showRecipient: boolean }) {
+export async function ChangeLog({ locale, fundraiserId, changes, showRecipient }: { locale: string; fundraiserId: string; changes: AccountChange[]; showRecipient: boolean }) {
   const t = await getTranslations({ locale, namespace: "Recipients" });
   const format = await getFormatter({ locale });
+  const staffName = await getStaffNames(fundraiserId);
   if (changes.length === 0) return <p className="oc-muted m-0">{t("noChanges")}</p>;
   return (
     <div className="overflow-x-auto">

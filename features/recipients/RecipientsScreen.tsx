@@ -93,7 +93,7 @@ export async function RecipientsScreen({ locale, fundraiserId, notice }: { local
       <Card className="grid gap-4">
         <h2>{t("changeLogTitle")}</h2>
         <p className="m-0 text-sm">{t("changeLogText")}</p>
-        <ChangeLog locale={locale} changes={changes} showRecipient />
+        <ChangeLog locale={locale} fundraiserId={fundraiserId} changes={changes} showRecipient />
       </Card>
     </>
   );

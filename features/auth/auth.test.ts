@@ -3,7 +3,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createJsonFileStore } from "@/lib/store/json-file-store";
-import { canAccessFundraiser, verifyCredentials } from "./accounts";
+import { canAccessFundraiser } from "./accounts";
+import { createStoreTeamRepository } from "./team";
 import {
   createStoreSessionRepository,
   safeNextPath,
@@ -11,15 +12,22 @@ import {
 } from "./sessions";
 
 describe("US-01 credentials", () => {
-  it("accepts the test account, case-insensitive email", () => {
-    expect(
-      verifyCredentials(" Staff-A@example.org ", "test-pass-a")?.fundraiserId,
-    ).toBe("fundraiser-a");
+  let dir: string;
+  beforeEach(async () => {
+    dir = await mkdtemp(path.join(tmpdir(), "oc-credentials-"));
   });
-  it("refuses a wrong password, an unknown email and another account's password", () => {
-    expect(verifyCredentials("staff-a@example.org", "wrong")).toBeNull();
-    expect(verifyCredentials("nobody@example.org", "test-pass-a")).toBeNull();
-    expect(verifyCredentials("staff-a@example.org", "test-pass-b")).toBeNull();
+  afterEach(async () => {
+    await rm(dir, { recursive: true, force: true });
+  });
+  it("accepts the test account, case-insensitive email", async () => {
+    const team = createStoreTeamRepository(createJsonFileStore(dir));
+    expect((await team.verify(" Staff-A@example.org ", "test-pass-a"))?.fundraiserId).toBe("fundraiser-a");
+  });
+  it("refuses a wrong password, an unknown email and another account's password", async () => {
+    const team = createStoreTeamRepository(createJsonFileStore(dir));
+    expect(await team.verify("staff-a@example.org", "wrong")).toBeNull();
+    expect(await team.verify("nobody@example.org", "test-pass-a")).toBeNull();
+    expect(await team.verify("staff-a@example.org", "test-pass-b")).toBeNull();
   });
   it("lets staff act only on their own fundraiser", () => {
     expect(

@@ -3,8 +3,9 @@ import { stripComments, type SourceFile } from "@/features/test-mode/fence";
 /**
  * Server actions that are public by design, each with its reason. Keep this list short.
  * - US-13: recipients confirm receipt without an account; a secret link token or SMS code is their proof.
+ * - US-33: an invited person accepts before they have an account; the secret invitation link is their proof.
  */
-export const PUBLIC_ACTION_FILES: readonly string[] = ["features/confirm-receipt/actions.ts"];
+export const PUBLIC_ACTION_FILES: readonly string[] = ["features/confirm-receipt/actions.ts", "features/team/accept-actions.ts"];
 
 /**
  * US-01 guard rules: every planning page and every server action outside
