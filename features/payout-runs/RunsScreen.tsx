@@ -87,7 +87,9 @@ export async function RunsScreen({ locale, fundraiserId }: { locale: string; fun
                     <td>
                       {run.payouts.some((p) => p.state === "planned")
                         ? t("states.planned")
-                        : t("confirmedCount", {
+                        : run.payouts.every((p) => p.state === "blocked")
+                          ? t("states.blocked")
+                          : t("confirmedCount", {
                             confirmed: run.payouts.filter((p) => p.state === "confirmed").length,
                             count: run.payouts.filter((p) => p.state !== "blocked").length,
                           })}

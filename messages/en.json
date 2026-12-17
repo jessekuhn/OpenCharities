@@ -326,7 +326,8 @@
     "smsCodePage": "Page for entering a code:",
     "payOutNotAllowed": "{count, plural, one {# payout is} other {# payouts are}} waiting to be paid out. Only an approver or administrator can pay out; your role can plan runs.",
     "willBeBlocked": "Will be blocked: {lists}",
-    "blockedSummary": "{count, plural, one {# payout is blocked and will not be paid. The reason is shown next to it; the rest of the run goes ahead.} other {# payouts are blocked and will not be paid. The reasons are shown next to them; the rest of the run goes ahead.}}"
+    "blockedSummary": "{count, plural, one {# payout is blocked and will not be paid. The reason is shown next to it; the rest of the run goes ahead.} other {# payouts are blocked and will not be paid. The reasons are shown next to them; the rest of the run goes ahead.}}",
+    "allBlocked": "Every payout in this run is blocked, so there is nothing to pay out."
   },
   "Confirm": {
     "_review": "First-pass copy by Group 5, to be reviewed by the team.",

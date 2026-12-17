@@ -93,6 +93,10 @@ export async function RunDetailScreen({
               <Button type="submit">{t("payOut", { count: planned })}</Button>
             </div>
           </form>
+        ) : blocked === run.payouts.length ? (
+          <p className="m-0 text-sm" data-testid="run-all-blocked">
+            {t("allBlocked")}
+          </p>
         ) : (
           <p className="m-0 text-sm" data-testid="run-confirmed-count">
             {t("confirmedCount", { confirmed, count: run.payouts.length - blocked })}
