@@ -3,6 +3,8 @@ import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Card } from "@/components/brand";
 import { fundraiserName, staffName } from "@/features/auth";
+import { getPayoutRunRepository } from "@/features/payout-runs/get-repository";
+import { reservedCents } from "@/features/payout-runs/run";
 import { getPotRepository } from "./get-repository";
 import { balanceCents } from "./ledger";
 import { TopUpForm } from "./TopUpForm";
@@ -12,7 +14,8 @@ export async function PotScreen({ locale, fundraiserId }: { locale: string; fund
   await connection(); // read the pot per request, never at build time
   const t = await getTranslations({ locale, namespace: "Pot" });
   const format = await getFormatter({ locale });
-  const movements = await getPotRepository(fundraiserId).movements();
+  const [movements, runs] = await Promise.all([getPotRepository(fundraiserId).movements(), getPayoutRunRepository(fundraiserId).list()]);
+  const reserved = reservedCents(runs);
   const euros = (cents: number) => format.number(cents / 100, { style: "currency", currency: "EUR" });
 
   return (
@@ -33,6 +36,11 @@ export async function PotScreen({ locale, fundraiserId }: { locale: string; fund
           </div>
           <p className="m-0 text-4xl font-semibold" data-testid="pot-balance-amount">
             {euros(balanceCents(movements))}
+          </p>
+          <p className="m-0 text-sm" data-testid="pot-reserved">
+            {t("reserved", { amount: euros(reserved) })}
+            <br />
+            {t("available", { amount: euros(balanceCents(movements) - reserved) })}
           </p>
           <p className="oc-muted m-0 text-sm">{t("balanceNote")}</p>
         </Card>

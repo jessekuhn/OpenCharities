@@ -34,6 +34,7 @@ US-18 is a standing rule, not a one-off story. Every later story is checked agai
 | US-01 Sign in to the fundraiser workspace (Must) | done (v0.1) | `feature/US-01-sign-in` | `features/auth`, `app/[locale]/sign-in`, per-fundraiser `features/payment-settings/repository.ts` | `features/auth/auth.test.ts`, `features/auth/guard.test.ts`, `features/payment-settings/repository.test.ts` |
 | US-02 Funded pot and balance (Must) | done (v0.1) | `feature/US-02-funded-pot` | `features/pot`, `app/[locale]/(cockpit)/pot` | `features/pot/pot.test.ts` |
 | US-03 Manage recipients, one by one or by CSV (Must) | in review | `feature/US-03-recipients` | `features/recipients`, `app/[locale]/(cockpit)/recipients` | `features/recipients/recipients.test.ts` |
+| US-04 Create a payout run (Must) | in review | `feature/US-04-payout-runs` | `features/payout-runs`, `app/[locale]/(cockpit)/runs`, reserved/available on `features/pot/PotScreen.tsx` | `features/payout-runs/payout-runs.test.ts` |
 
 ## Manual tests
 
@@ -115,7 +116,21 @@ Example file: `docs/recipients-example.csv` (four recipients, the third has no c
 5. Click **Remove Jonas Berger**. Expected: back on the list with "Recipient removed."; two recipients left; the change log keeps the earlier entry.
 6. Sign in as B: the list is empty (B never sees A's recipients).
 
-Archiving: there are no payouts before US-04, so every removal deletes. The archive path ("Recipient archived: they had past payouts …") is covered by `recipients.test.ts` and switches on when US-04 plugs its payout history into `getPayoutHistory`.
+Archiving: since US-04, a recipient who appears in any payout run is archived instead of deleted ("Recipient archived: they had past payouts …"); see step 6 of US-04.
+
+### US-04: create a payout run
+
+> Given a pot of €10,000 and three verified recipients, when I create a run of €500 each, then the run lists three payouts, each with a unique reference, recipient ID, amount, route and state "planned"; the pot shows €1,500 reserved. A run above the balance is refused with an explanation.
+
+"Verified" here means an active recipient whose IBAN or wallet passed the US-03 checks; a separate verification step comes with later stories. Nothing is paid out: payouts stay "planned" until US-05.
+
+1. Sign in as B (`staff-b@example.org` / `test-pass-b`, a clean fundraiser). **Pot**: add a simulated top-up of `10,000`. **Recipients**: import `docs/recipients-example.csv` (3 recipients).
+2. Click **Payout runs**. Expected: Pot card shows Balance €10,000.00, Reserved €0.00, Available €10,000.00; all three recipients are ticked; amount `500`.
+3. Click "Create payout run". Expected: page "Payout run RUN-0001" with three payouts `PO-0001` … `PO-0003`, each with recipient, recipient ID, €500.00, route (SEPA for bank, wallet testnet for Amina) and state "Planned". Pot card: Reserved €1,500.00, Available €8,500.00.
+4. **Pot** screen: under the balance "Reserved for planned payouts: €1,500.00" and "Available for new runs: €8,500.00". The balance itself stays €10,000.00 (nothing paid out yet).
+5. Back on **Payout runs**, enter `4,000` (3 × €4,000 = €12,000) and create. Expected: refused, "this run needs €12,000.00, but only €8,500.00 is available (balance €10,000.00 minus €1,500.00 already reserved …)". No run is added. Untick all recipients and create: "Choose at least one recipient."
+6. **Recipients**: remove one of the three. Expected: "Recipient archived …" (they are in RUN-0001), not deleted; the run still shows their payout.
+7. Sign in as A: B's run is not listed, and opening B's run address shows "Page not found".
 
 ## How to run any version
 

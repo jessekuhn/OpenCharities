@@ -2,7 +2,7 @@
  * The module's navigation as data. Each user story that adds a screen adds one
  * item here; labels are message keys in the "Cockpit" namespace.
  */
-export type NavIcon = "overview" | "pot" | "recipients" | "settings";
+export type NavIcon = "overview" | "pot" | "recipients" | "runs" | "settings";
 
 export interface NavItem {
   href: string;
@@ -22,6 +22,7 @@ export const NAV_SECTIONS: NavSection[] = [
       { href: "/overview", labelKey: "navOverview", icon: "overview" },
       { href: "/pot", labelKey: "navPot", icon: "pot" },
       { href: "/recipients", labelKey: "navRecipients", icon: "recipients" },
+      { href: "/runs", labelKey: "navRuns", icon: "runs" },
     ],
   },
   {
