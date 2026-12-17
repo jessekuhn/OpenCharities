@@ -1,6 +1,8 @@
 import { cookies } from "next/headers";
 import { redirect } from "@/i18n/routing";
 import { getStore } from "@/lib/store";
+import { can, type Permission } from "./roles";
+import { createStoreTeamRepository, type TeamRepository } from "./team";
 import {
   createStoreSessionRepository,
   type SessionRepository,
@@ -12,7 +14,19 @@ export const SESSION_COOKIE = "oc_session";
 
 /** The session repository the app uses (server-side only). Swap the store here, nowhere else. */
 export function getSessionRepository(): SessionRepository {
-  return createStoreSessionRepository(getStore());
+  return createStoreSessionRepository(getStore(), getTeamRepository());
+}
+
+/** US-33: staff accounts, roles and invitations (server-side only). */
+export function getTeamRepository(): TeamRepository {
+  return createStoreTeamRepository(getStore());
+}
+
+/** Display names of a fundraiser's staff, removed ones included, for "who did this" columns. */
+export async function getStaffNames(fundraiserId: string): Promise<(id: string) => string> {
+  const members = await getTeamRepository().members(fundraiserId, { includeRemoved: true });
+  const names = new Map(members.map((m) => [m.id, m.name]));
+  return (id) => names.get(id) ?? id;
 }
 
 /** The signed-in staff member, or null. */
@@ -29,11 +43,18 @@ export async function getCurrentStaff(): Promise<StaffSession | null> {
 export async function requireStaff(
   locale: string,
   path: string,
+  permission?: Permission,
 ): Promise<StaffSession> {
   const staff = await getCurrentStaff();
   if (!staff)
     return redirect({
       href: { pathname: "/sign-in", query: { next: path } },
+      locale,
+    });
+  // US-33: a role without the permission is sent to the overview with a plain explanation.
+  if (permission && !can(staff.role, permission))
+    return redirect({
+      href: { pathname: "/overview", query: { denied: permission } },
       locale,
     });
   return staff;

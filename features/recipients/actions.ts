@@ -34,7 +34,7 @@ function refresh() {
 
 /** US-03: adds one recipient. */
 export async function addRecipientAction(_previous: RecipientFormState, formData: FormData): Promise<RecipientFormState> {
-  const staff = await requireStaff(await getLocale(), "/recipients");
+  const staff = await requireStaff(await getLocale(), "/recipients", "plan");
   const values = rawRecipient(formData);
   const result = validateRecipient(values);
   if (!result.ok) return { status: "invalid", problems: result.problems, values };
@@ -46,7 +46,7 @@ export async function addRecipientAction(_previous: RecipientFormState, formData
 /** US-03: edits a recipient; a change of bank or wallet details is logged with name and time. */
 export async function updateRecipientAction(_previous: RecipientFormState, formData: FormData): Promise<RecipientFormState> {
   const id = text(formData, "id");
-  const staff = await requireStaff(await getLocale(), `/recipients/${id}`);
+  const staff = await requireStaff(await getLocale(), `/recipients/${id}`, "plan");
   const values = rawRecipient(formData);
   const result = validateRecipient(values);
   if (!result.ok) return { status: "invalid", problems: result.problems, values };
@@ -60,7 +60,7 @@ export async function updateRecipientAction(_previous: RecipientFormState, formD
 export async function removeRecipientAction(formData: FormData): Promise<void> {
   const locale = await getLocale();
   const id = text(formData, "id");
-  const staff = await requireStaff(locale, `/recipients/${id}`);
+  const staff = await requireStaff(locale, `/recipients/${id}`, "plan");
   const hasPastPayouts = await getPayoutHistory(staff.fundraiserId).hasPastPayouts(id);
   const result = await getRecipientRepository(staff.fundraiserId).remove(id, hasPastPayouts, new Date());
   refresh();
@@ -74,7 +74,7 @@ export async function removeRecipientAction(formData: FormData): Promise<void> {
  * sends the file text back and everything is checked again on the server.
  */
 export async function importCsvAction(_previous: CsvImportState, formData: FormData): Promise<CsvImportState> {
-  const staff = await requireStaff(await getLocale(), "/recipients");
+  const staff = await requireStaff(await getLocale(), "/recipients", "plan");
   const intent = text(formData, "intent") || "upload";
   if (intent === "cancel") return { status: "idle" };
 

@@ -13,7 +13,7 @@ import type { TopUpState } from "./state";
  * Confirms test mode first (US-18): while a live key sits in the environment, no money moves, not even simulated.
  */
 export async function topUpAction(_previous: TopUpState, formData: FormData): Promise<TopUpState> {
-  const staff = await requireStaff(await getLocale(), "/pot");
+  const staff = await requireStaff(await getLocale(), "/pot", "plan");
   const typed = formData.get("amount");
   const amount = typeof typed === "string" ? typed : "";
 

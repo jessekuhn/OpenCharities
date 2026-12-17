@@ -18,7 +18,7 @@ function field(formData: FormData, name: string): string {
  * US-01: only signed-in staff, and only for their own fundraiser. Roles follow with US-33.
  */
 export async function savePaymentConfigAction(_previous: SaveConfigState, formData: FormData): Promise<SaveConfigState> {
-  const staff = await requireStaff(await getLocale(), "/settings/payments");
+  const staff = await requireStaff(await getLocale(), "/settings/payments", "manage_payment_settings");
   const result = checkPaymentConfig({
     key: field(formData, "key"),
     mode: field(formData, "mode"),

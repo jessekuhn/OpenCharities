@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { DocumentStore } from "@/lib/store";
-import { findAccount } from "./accounts";
+import type { Role } from "./roles";
+import { createStoreTeamRepository, type TeamRepository } from "./team";
 
 /** How long a sign-in lasts. */
 export const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
@@ -11,6 +12,8 @@ export interface StaffSession {
   email: string;
   name: string;
   fundraiserId: string;
+  /** US-33: read from the account store on every request, so changes apply at once. */
+  role: Role;
 }
 
 interface StoredSession {
@@ -30,13 +33,17 @@ function hashToken(token: string): string {
 export interface SessionRepository {
   /** Starts a session and returns the token for the cookie. */
   create(accountId: string, now: Date): Promise<string>;
-  /** The signed-in staff member, or null for an unknown or expired token. */
+  /**
+   * The signed-in staff member, or null for an unknown or expired token, or a
+   * member who was removed (US-33: they lose access at their next request).
+   */
   find(token: string, now: Date): Promise<StaffSession | null>;
   remove(token: string): Promise<void>;
 }
 
 export function createStoreSessionRepository(
   store: DocumentStore,
+  team: TeamRepository = createStoreTeamRepository(store),
 ): SessionRepository {
   return {
     async create(accountId, now) {
@@ -59,13 +66,14 @@ export function createStoreSessionRepository(
         hashToken(token)
       ];
       if (!stored || new Date(stored.expiresAt) <= now) return null;
-      const account = findAccount(stored.accountId);
-      if (!account) return null;
+      const member = await team.get(stored.accountId);
+      if (!member || member.status !== "active") return null;
       return {
-        accountId: account.id,
-        email: account.email,
-        name: account.name,
-        fundraiserId: account.fundraiserId,
+        accountId: member.id,
+        email: member.email,
+        name: member.name,
+        fundraiserId: member.fundraiserId,
+        role: member.role,
       };
     },
     async remove(token) {

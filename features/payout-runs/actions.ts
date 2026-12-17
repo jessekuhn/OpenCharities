@@ -18,7 +18,7 @@ import type { CreateRunState } from "./state";
  */
 export async function createRunAction(_previous: CreateRunState, formData: FormData): Promise<CreateRunState> {
   const locale = await getLocale();
-  const staff = await requireStaff(locale, "/runs");
+  const staff = await requireStaff(locale, "/runs", "plan");
   const typed = formData.get("amount");
   const amount = typeof typed === "string" ? typed : "";
   // Sent back with every refusal, so the form keeps the user's selection.
@@ -49,7 +49,7 @@ export async function createRunAction(_previous: CreateRunState, formData: FormD
  */
 export async function payOutRunAction(runId: string): Promise<void> {
   const locale = await getLocale();
-  const staff = await requireStaff(locale, `/runs/${runId}`);
+  const staff = await requireStaff(locale, `/runs/${runId}`, "pay_out");
   const back = (notice: string) => redirect({ href: { pathname: `/runs/${runId}`, query: { notice } }, locale });
   if (getRefusedLiveKeyNames().length > 0) return back("not_test_mode");
 

@@ -1,7 +1,7 @@
 import { LogOut } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Wordmark } from "@/components/brand";
-import { fundraiserName, signOutAction, type StaffSession } from "@/features/auth";
+import { can, fundraiserName, signOutAction, type StaffSession } from "@/features/auth";
 import { Link } from "@/i18n/routing";
 import { CockpitNav, type NavSectionView } from "./CockpitNav";
 import { NAV_SECTIONS } from "./nav";
@@ -21,10 +21,13 @@ export async function CockpitShell({
   children: React.ReactNode;
 }) {
   const t = await getTranslations({ locale, namespace: "Cockpit" });
+  // US-33: each role sees only the screens it may use (the pages check again on the server).
   const sections: NavSectionView[] = NAV_SECTIONS.map((section) => ({
     label: t(section.labelKey),
-    items: section.items.map((item) => ({ href: item.href, label: t(item.labelKey), icon: item.icon })),
-  }));
+    items: section.items
+      .filter((item) => !item.permission || (staff && can(staff.role, item.permission)))
+      .map((item) => ({ href: item.href, label: t(item.labelKey), icon: item.icon })),
+  })).filter((section) => section.items.length > 0);
 
   return (
     <div className="flex min-h-screen">
@@ -43,7 +46,7 @@ export async function CockpitShell({
             {staff ? (
               <>
                 <span className="text-sm" data-testid="signed-in-as">
-                  {t("signedInAs", { name: staff.name, fundraiser: fundraiserName(staff.fundraiserId) })}
+                  {t("signedInAs", { name: staff.name, fundraiser: fundraiserName(staff.fundraiserId), role: t(`roles.${staff.role}`) })}
                 </span>
                 <form action={signOutAction}>
                   <button type="submit" className="oc-nav-link text-sm">

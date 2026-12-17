@@ -2,12 +2,16 @@
  * The module's navigation as data. Each user story that adds a screen adds one
  * item here; labels are message keys in the "Cockpit" namespace.
  */
-export type NavIcon = "overview" | "pot" | "recipients" | "runs" | "settings";
+import type { Permission } from "@/features/auth/roles";
+
+export type NavIcon = "overview" | "pot" | "recipients" | "runs" | "team" | "settings";
 
 export interface NavItem {
   href: string;
   labelKey: string;
   icon: NavIcon;
+  /** US-33: shown only to roles with this permission. */
+  permission?: Permission;
 }
 
 export interface NavSection {
@@ -27,7 +31,10 @@ export const NAV_SECTIONS: NavSection[] = [
   },
   {
     labelKey: "sectionSettings",
-    items: [{ href: "/settings/payments", labelKey: "navPaymentSettings", icon: "settings" }],
+    items: [
+      { href: "/team", labelKey: "navTeam", icon: "team", permission: "manage_team" },
+      { href: "/settings/payments", labelKey: "navPaymentSettings", icon: "settings", permission: "manage_payment_settings" },
+    ],
   },
 ];
 

@@ -36,6 +36,7 @@ US-18 is a standing rule, not a one-off story. Every later story is checked agai
 | US-03 Manage recipients, one by one or by CSV (Must) | in review | `feature/US-03-recipients` | `features/recipients`, `app/[locale]/(cockpit)/recipients` | `features/recipients/recipients.test.ts` |
 | US-04 Create a payout run (Must) | in review | `feature/US-04-payout-runs` | `features/payout-runs`, `app/[locale]/(cockpit)/runs`, reserved/available on `features/pot/PotScreen.tsx` | `features/payout-runs/payout-runs.test.ts` |
 | US-13 Recipient confirms receipt in one step (Must) | in review | `feature/US-13-recipient-confirms` | `features/confirm-receipt`, `app/[locale]/confirm`, pay-out in `features/payout-runs` | `features/payout-runs/confirm.test.ts`, `features/auth/guard.test.ts` |
+| US-33 Invite staff, assign roles, remove access (Must) | in review | `feature/US-33-team-roles` | `features/auth/roles.ts`, `features/auth/team.ts`, `features/team`, `app/[locale]/(cockpit)/team`, `app/[locale]/invite` | `features/auth/team.test.ts`, `features/auth/auth.test.ts`, `features/auth/guard.test.ts` |
 
 ## Manual tests
 
@@ -144,6 +145,21 @@ The "paid out (simulated)" step comes with this story (build plan, happy path: "
 3. Open the same link again. Expected: "This payment … was already confirmed on <same time>. There is nothing more to do." No button.
 4. Open the code page (link at the bottom of the SMS card, `/en/confirm`), type the second code in lowercase without the dash. Expected: confirmed. Enter `AAAAAA`: "We could not find a payment for this code …".
 5. Back on the run (reload): PO-0001 and PO-0002 **Confirmed** with times, PO-0003 still paid out; "Paid out · 2 of 3 confirmed"; the run list shows the same.
+
+### US-33: invite staff, assign and change roles, remove access
+
+> Given an invited user, when they accept, then they get only the role I assigned; when I remove them, they lose access at their next request; every change is logged with name and time; the last administrator cannot be removed.
+
+Roles (decided Dec 17, 2026): **Administrator** (everything, including Team and Payment settings), **Approver** (plans and pays out runs), **Planner** (pot, recipients, runs, but no paying out). The two demo accounts are administrators. No real email is sent: the invitation is shown on screen.
+
+1. Sign in as A (`staff-a@example.org` / `test-pass-a`). The top bar reads "Alex (staff, A) · Fundraiser A (demo) · Administrator". Click **Team** (under Settings).
+2. Invite name `Pat Planner`, email `pat@example.org`, role **Planner**. Expected: "Invited Pat Planner as Planner" with a simulated email and a link; Pat is listed as **Invited**; under Changes: "Alex (staff, A) invited Pat Planner as Planner" with the time.
+3. Open the link in a private window (Ctrl+Shift+N). Expected: "Join Fundraiser A (demo) · Pat Planner, you were invited as Planner". Choose a password (10+ characters), type it again, click "Accept and sign in". Expected: Pat lands on the overview; top bar ends in "· Planner"; no **Team** or **Payment settings** in the menu. Opening `/en/team` shows "Only administrators can manage the team." The link no longer works a second time.
+4. As Pat, open a planned payout run: instead of the pay-out button it says only an approver or administrator can pay out. (Pat can still create runs.)
+5. Back as Alex: change Pat to **Approver**, click "Save role". As Pat, reload the run: the pay-out button is there now.
+6. As Alex, click **Remove access** for Pat. As Pat, click anything: Pat is sent to sign-in and can no longer sign in.
+7. As Alex, try **Remove access** on yourself or set yourself to Planner. Expected: "Refused: the team needs at least one administrator …".
+8. The Changes table lists every step with who and when. Sign in as B: B's Team shows only Bo, and none of A's changes.
 
 ## How to run any version
 

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Button, Card } from "@/components/brand";
-import { staffName } from "@/features/auth";
+import { getStaffNames } from "@/features/auth";
 import { Link } from "@/i18n/routing";
 import { payOutRunAction } from "./actions";
 import { getPayoutRunRepository } from "./get-repository";
@@ -19,12 +19,26 @@ const NOTICES = ["paid_out", "nothing_to_pay", "not_test_mode"] as const;
  * US-13: pay the run out (simulated); each payout then shows the simulated SMS with
  * the recipient's confirmation link and code, and turns "confirmed" when they confirm.
  */
-export async function RunDetailScreen({ locale, fundraiserId, id, notice }: { locale: string; fundraiserId: string; id: string; notice?: string }) {
+export async function RunDetailScreen({
+  locale,
+  fundraiserId,
+  id,
+  notice,
+  canPayOut,
+}: {
+  locale: string;
+  fundraiserId: string;
+  id: string;
+  notice?: string;
+  /** US-33: only approvers and administrators pay out. */
+  canPayOut: boolean;
+}) {
   await connection();
   const t = await getTranslations({ locale, namespace: "Runs" });
   const format = await getFormatter({ locale });
   const run = await getPayoutRunRepository(fundraiserId).get(id);
   if (!run) notFound(); // also for another fundraiser's run (US-01)
+  const staffName = await getStaffNames(fundraiserId);
   const euros = (cents: number) => format.number(cents / 100, { style: "currency", currency: "EUR" });
   const when = (iso?: string) => (iso ? format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" }) : "–");
   const h = await headers();
@@ -60,7 +74,11 @@ export async function RunDetailScreen({ locale, fundraiserId, id, notice }: { lo
 
       <Card accent="blue" className="grid gap-3" data-testid="run-pay-out">
         <h2>{t("payOutTitle")}</h2>
-        {planned > 0 ? (
+        {planned > 0 && !canPayOut ? (
+          <p className="m-0 text-sm" data-testid="run-pay-out-not-allowed">
+            {t("payOutNotAllowed", { count: planned })}
+          </p>
+        ) : planned > 0 ? (
           <form action={payOutRunAction.bind(null, run.id)} className="grid gap-3">
             <p className="m-0 text-sm">{t("payOutText", { count: planned, total: euros(planned * run.amountEachCents) })}</p>
             <div>

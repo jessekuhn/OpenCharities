@@ -4,8 +4,7 @@ import { cookies } from "next/headers";
 import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/routing";
 import { isProductionBuild } from "@/lib/config";
-import { verifyCredentials } from "./accounts";
-import { getSessionRepository, SESSION_COOKIE } from "./server";
+import { getSessionRepository, getTeamRepository, SESSION_COOKIE } from "./server";
 import { safeNextPath, SESSION_TTL_MS } from "./sessions";
 import type { SignInState } from "./state";
 
@@ -20,7 +19,7 @@ export async function signInAction(
   formData: FormData,
 ): Promise<SignInState> {
   const locale = await getLocale();
-  const account = verifyCredentials(
+  const account = await getTeamRepository().verify(
     field(formData, "email"),
     field(formData, "password"),
   );

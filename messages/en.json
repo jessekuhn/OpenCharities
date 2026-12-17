@@ -8,11 +8,17 @@
     "navOverview": "Overview",
     "sectionSettings": "Settings",
     "navPaymentSettings": "Payment settings",
-    "signedInAs": "{name} · {fundraiser}",
+    "signedInAs": "{name} · {fundraiser} · {role}",
     "signOut": "Sign out",
     "navPot": "Pot",
     "navRecipients": "Recipients",
-    "navRuns": "Payout runs"
+    "navRuns": "Payout runs",
+    "navTeam": "Team",
+    "roles": {
+      "administrator": "Administrator",
+      "approver": "Approver",
+      "planner": "Planner"
+    }
   },
   "NotFound": {
     "title": "Page not found",
@@ -77,7 +83,13 @@
     "lead": "Plan payouts from a funded pot, follow every payout until the recipient confirms it, and report what left and what landed.",
     "howTitle": "Built one user story at a time",
     "howText": "Each screen in the menu belongs to a finished user story. New screens appear as the next stories are built.",
-    "workspace": "Workspace of {fundraiser}"
+    "workspace": "Workspace of {fundraiser}",
+    "denied": {
+      "plan": "Your role cannot plan payouts. Ask an administrator for a different role.",
+      "pay_out": "Only approvers and administrators can pay out a run. Ask an administrator if you need this.",
+      "manage_payment_settings": "Only administrators can change payment settings.",
+      "manage_team": "Only administrators can manage the team."
+    }
   },
   "Auth": {
     "_review": "First-pass copy by Group 5, to be reviewed by the team.",
@@ -291,7 +303,8 @@
     "smsText": "No real SMS is sent. In the real system each recipient would get this message. Open a link (or enter a code) to act as the recipient.",
     "smsTo": "To {name} ({reference})",
     "smsBody": "OpenCharities: you received {amount} (ref. {reference}). Confirm receipt with your code {code} or open:",
-    "smsCodePage": "Page for entering a code:"
+    "smsCodePage": "Page for entering a code:",
+    "payOutNotAllowed": "{count, plural, one {# payout is} other {# payouts are}} waiting to be paid out. Only an approver or administrator can pay out; your role can plan runs."
   },
   "Confirm": {
     "_review": "First-pass copy by Group 5, to be reviewed by the team.",
@@ -311,5 +324,93 @@
     "alreadyConfirmed": "This payment ({amount} from {fundraiser}, ref. {reference}) was already confirmed on {at}. There is nothing more to do. Thank you!",
     "useCodeInstead": "Enter a code instead",
     "noApp": "Test mode: this is a simulated payment. No real money was sent."
+  },
+  "Team": {
+    "_review": "First-pass copy by Group 5, to be reviewed by the team.",
+    "title": "Team",
+    "lead": "Invite staff, give each person a role, and remove access. Every change is logged with name and time.",
+    "roles": {
+      "administrator": "Administrator",
+      "approver": "Approver",
+      "planner": "Planner"
+    },
+    "roleDescriptions": {
+      "administrator": "Administrators can do everything, including managing the team and payment settings.",
+      "approver": "Approvers plan payouts and pay out runs.",
+      "planner": "Planners manage the pot, recipients and payout runs, but cannot pay out."
+    },
+    "rolesExplained": "Administrator: everything, including team and payment settings. Approver: plans and pays out runs. Planner: pot, recipients and runs, but no paying out. There is always at least one administrator.",
+    "membersTitle": "People with access",
+    "colName": "Name",
+    "colStatus": "Status",
+    "colRole": "Role",
+    "colAccess": "Access",
+    "you": "(you)",
+    "statusActive": "Active",
+    "statusInvited": "Invited",
+    "expires": "Link valid until {at}",
+    "roleFor": "Role of {name}",
+    "saveRole": "Save role",
+    "remove": "Remove access",
+    "withdraw": "Withdraw invitation",
+    "removeFor": "Remove access for {name}",
+    "newLink": "Make a new invitation link",
+    "inviteTitle": "Invite someone",
+    "nameLabel": "Name",
+    "emailLabel": "Email",
+    "roleLabel": "Role",
+    "roleHint": "They get exactly this role when they accept. You can change it later.",
+    "invite": "Send invitation",
+    "inviting": "Inviting…",
+    "invited": "Invited {name} as {role}.",
+    "emailSimulated": "No real email is sent. In the real system {email} would get this message:",
+    "emailBody": "You were invited to the OpenCharities aid distribution workspace as {role}. Accept within 7 days:",
+    "refusals": {
+      "name_missing": "Please enter a name.",
+      "email_invalid": "Please enter an email address like name@example.org.",
+      "email_taken": "This email already has access or a pending invitation.",
+      "not_found": "This person is no longer on the team.",
+      "last_administrator": "Refused: this is the last administrator.",
+      "invite_invalid": "This invitation is no longer valid.",
+      "password_too_short": "Please choose a longer password.",
+      "passwords_differ": "The passwords do not match."
+    },
+    "notices": {
+      "role_changed": "Role saved. It applies from their next click.",
+      "removed": "Access removed. They are signed out at their next click.",
+      "last_administrator": "Refused: the team needs at least one administrator. Make someone else an administrator first.",
+      "not_found": "This person is no longer on the team."
+    },
+    "logTitle": "Changes",
+    "noChanges": "No changes yet.",
+    "colWhen": "When",
+    "colChange": "Change",
+    "log": {
+      "invited": "{by} invited {name} as {to}",
+      "invite_renewed": "{by} made a new invitation link for {name}",
+      "invite_withdrawn": "{by} withdrew the invitation for {name}",
+      "accepted": "{name} accepted the invitation as {to}",
+      "role_changed": "{by} changed {name} from {from} to {to}",
+      "removed": "{by} removed access for {name}"
+    }
+  },
+  "Invite": {
+    "_review": "First-pass copy by Group 5, to be reviewed by the team.",
+    "title": "Join {fundraiser}",
+    "lead": "{name}, you were invited as {role}.",
+    "signInWith": "You will sign in with {email}. Choose a password to accept.",
+    "passwordLabel": "Choose a password",
+    "passwordHint": "At least 10 characters.",
+    "passwordAgainLabel": "Type the password again",
+    "accept": "Accept and sign in",
+    "accepting": "Accepting…",
+    "refusals": {
+      "password_too_short": "Please choose a password with at least 10 characters.",
+      "passwords_differ": "The two passwords do not match. Please type them again.",
+      "invite_invalid": "This invitation is no longer valid. Ask your administrator for a new link."
+    },
+    "invalidTitle": "Invitation not valid",
+    "invalidText": "This invitation link was already used, withdrawn or has expired. Ask your administrator for a new link.",
+    "toSignIn": "Go to sign-in"
   }
 }
