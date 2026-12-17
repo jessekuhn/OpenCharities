@@ -35,6 +35,7 @@ US-18 is a standing rule, not a one-off story. Every later story is checked agai
 | US-02 Funded pot and balance (Must) | done (v0.1) | `feature/US-02-funded-pot` | `features/pot`, `app/[locale]/(cockpit)/pot` | `features/pot/pot.test.ts` |
 | US-03 Manage recipients, one by one or by CSV (Must) | in review | `feature/US-03-recipients` | `features/recipients`, `app/[locale]/(cockpit)/recipients` | `features/recipients/recipients.test.ts` |
 | US-04 Create a payout run (Must) | in review | `feature/US-04-payout-runs` | `features/payout-runs`, `app/[locale]/(cockpit)/runs`, reserved/available on `features/pot/PotScreen.tsx` | `features/payout-runs/payout-runs.test.ts` |
+| US-13 Recipient confirms receipt in one step (Must) | in review | `feature/US-13-recipient-confirms` | `features/confirm-receipt`, `app/[locale]/confirm`, pay-out in `features/payout-runs` | `features/payout-runs/confirm.test.ts`, `features/auth/guard.test.ts` |
 
 ## Manual tests
 
@@ -122,7 +123,7 @@ Archiving: since US-04, a recipient who appears in any payout run is archived in
 
 > Given a pot of €10,000 and three verified recipients, when I create a run of €500 each, then the run lists three payouts, each with a unique reference, recipient ID, amount, route and state "planned"; the pot shows €1,500 reserved. A run above the balance is refused with an explanation.
 
-"Verified" here means an active recipient whose IBAN or wallet passed the US-03 checks; a separate verification step comes with later stories. Nothing is paid out: payouts stay "planned" until US-05.
+"Verified" here means an active recipient whose IBAN or wallet passed the US-03 checks; a separate verification step comes with later stories. Nothing is paid out in US-04: payouts stay "planned" until they are paid out (simulated) in US-13.
 
 1. Sign in as B (`staff-b@example.org` / `test-pass-b`, a clean fundraiser). **Pot**: add a simulated top-up of `10,000`. **Recipients**: import `docs/recipients-example.csv` (3 recipients).
 2. Click **Payout runs**. Expected: Pot card shows Balance €10,000.00, Reserved €0.00, Available €10,000.00; all three recipients are ticked; amount `500`.
@@ -131,6 +132,18 @@ Archiving: since US-04, a recipient who appears in any payout run is archived in
 5. Back on **Payout runs**, enter `4,000` (3 × €4,000 = €12,000) and create. Expected: refused, "this run needs €12,000.00, but only €8,500.00 is available (balance €10,000.00 minus €1,500.00 already reserved …)". No run is added. Untick all recipients and create: "Choose at least one recipient."
 6. **Recipients**: remove one of the three. Expected: "Recipient archived …" (they are in RUN-0001), not deleted; the run still shows their payout.
 7. Sign in as A: B's run is not listed, and opening B's run address shows "Page not found".
+
+### US-13: recipient confirms receipt in one step
+
+> Given a payout marked "paid out (simulated)", when the recipient opens the confirmation link or enters the code from the simulated SMS, then the payout becomes "confirmed" with a timestamp; a second confirmation is rejected politely.
+
+The "paid out (simulated)" step comes with this story (build plan, happy path: "payout run created and paid out, recipient accepts"). No real SMS is sent: the run page shows each message. The link page asks for one tap ("Yes, I received it") instead of confirming on opening, so a phone's link preview cannot confirm by itself.
+
+1. As B, with a run from US-04 (RUN-0001, three planned payouts), open the run. Click "Pay out 3 payouts (simulated)". Expected: "Paid out (simulated) …"; every payout shows **Paid out (simulated)** with a time; Pot card: Reserved €0, balance €8,500 (the **Pot** screen lists `PO-0001` … `PO-0003` as "Payout (simulated)", −€500.00 each). A yellow card "Simulated SMS to recipients" shows one message per recipient with a code like `K7M-4Q2` and a link.
+2. Open the first link in a private window (no sign-in). Expected: €500.00 from Fundraiser B (demo), ref. PO-0001, and one button "Yes, I received it". Click it. Expected: "Thank you! You confirmed €500.00 … on <date, time>."
+3. Open the same link again. Expected: "This payment … was already confirmed on <same time>. There is nothing more to do." No button.
+4. Open the code page (link at the bottom of the SMS card, `/en/confirm`), type the second code in lowercase without the dash. Expected: confirmed. Enter `AAAAAA`: "We could not find a payment for this code …".
+5. Back on the run (reload): PO-0001 and PO-0002 **Confirmed** with times, PO-0003 still paid out; "Paid out · 2 of 3 confirmed"; the run list shows the same.
 
 ## How to run any version
 

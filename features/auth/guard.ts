@@ -1,6 +1,12 @@
 import { stripComments, type SourceFile } from "@/features/test-mode/fence";
 
 /**
+ * Server actions that are public by design, each with its reason. Keep this list short.
+ * - US-13: recipients confirm receipt without an account; a secret link token or SMS code is their proof.
+ */
+export const PUBLIC_ACTION_FILES: readonly string[] = ["features/confirm-receipt/actions.ts"];
+
+/**
  * US-01 guard rules: every planning page and every server action outside
  * features/auth checks the session with `requireStaff` before doing anything.
  */
@@ -14,7 +20,8 @@ export function unguardedFiles(files: readonly SourceFile[]): string[] {
       );
       const isServerAction =
         /^\s*["']use server["']/m.test(code) &&
-        !f.path.startsWith("features/auth/");
+        !f.path.startsWith("features/auth/") &&
+        !PUBLIC_ACTION_FILES.includes(f.path);
       return (
         (isCockpitPage || isServerAction) && !/\brequireStaff\(/.test(code)
       );

@@ -3,7 +3,8 @@
  * always the sum of the movements, so every euro on screen can be traced to a
  * movement with its reference. Amounts are integer euro cents (no floating-point money).
  */
-export type MovementKind = "top-up";
+/** "payout" (US-13): money leaving the pot when a run is paid out (simulated); negative amount, reference of the payout. */
+export type MovementKind = "top-up" | "payout";
 
 export interface Movement {
   id: string;
@@ -47,8 +48,8 @@ export function parseEuroAmount(input: string): { ok: true; cents: number } | { 
   return { ok: true, cents };
 }
 
-/** Next reference of a kind, counting the movements of that kind already in the pot: TOPUP-0001, TOPUP-0002, ... */
-export function nextReference(movements: readonly Movement[], kind: MovementKind): string {
+/** Next top-up reference, counting the top-ups already in the pot: TOPUP-0001, TOPUP-0002, ... (payouts carry their own PO- reference). */
+export function nextReference(movements: readonly Movement[], kind: "top-up"): string {
   const count = movements.filter((m) => m.kind === kind).length + 1;
   return `TOPUP-${String(count).padStart(4, "0")}`;
 }
