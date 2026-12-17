@@ -55,6 +55,7 @@ export async function RunsScreen({ locale, fundraiserId }: { locale: string; fun
                   <th scope="col">{t("colRun")}</th>
                   <th scope="col">{t("colCreated")}</th>
                   <th scope="col">{t("colPayouts")}</th>
+                  <th scope="col">{t("colStatus")}</th>
                   <th scope="col" className="text-right">
                     {t("colTotal")}
                   </th>
@@ -70,6 +71,11 @@ export async function RunsScreen({ locale, fundraiserId }: { locale: string; fun
                     </td>
                     <td>{format.dateTime(new Date(run.createdAt), { dateStyle: "medium", timeStyle: "short" })}</td>
                     <td>{t("payoutCount", { count: run.payouts.length })}</td>
+                    <td>
+                      {run.payouts.some((p) => p.state === "planned")
+                        ? t("states.planned")
+                        : t("confirmedCount", { confirmed: run.payouts.filter((p) => p.state === "confirmed").length, count: run.payouts.length })}
+                    </td>
                     <td className="text-right tabular-nums">{euros(runTotalCents(run))}</td>
                   </tr>
                 ))}

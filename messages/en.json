@@ -121,7 +121,8 @@
     "colBy": "By",
     "colAmount": "Amount",
     "kinds": {
-      "top-up": "Simulated top-up"
+      "top-up": "Simulated top-up",
+      "payout": "Payout (simulated)"
     },
     "reserved": "Reserved for planned payouts: {amount}",
     "available": "Available for new runs: {amount}"
@@ -225,7 +226,7 @@
   "Runs": {
     "_review": "First-pass copy by Group 5, to be reviewed by the team.",
     "title": "Payout runs",
-    "lead": "Plan payouts to many recipients in one step. A run reserves money in the pot; nothing is paid out yet.",
+    "lead": "Plan payouts to many recipients in one step. A run reserves money in the pot until you pay it out (simulated).",
     "potTitle": "Pot",
     "balance": "Balance",
     "reserved": "Reserved",
@@ -270,7 +271,44 @@
       "wallet-testnet-simulated": "Wallet, testnet (simulated)"
     },
     "states": {
-      "planned": "Planned"
-    }
+      "planned": "Planned",
+      "paid_out": "Paid out (simulated)",
+      "confirmed": "Confirmed"
+    },
+    "colStatus": "Status",
+    "colPaidOut": "Paid out",
+    "colConfirmed": "Confirmed",
+    "payOutTitle": "Pay out",
+    "payOutText": "Sends {count, plural, one {# planned payout} other {# planned payouts}} ({total}) as simulated transfers. Each recipient gets a simulated SMS with a link and a code to confirm receipt.",
+    "payOut": "Pay out {count, plural, one {# payout} other {# payouts}} (simulated)",
+    "confirmedCount": "Paid out · {confirmed} of {count} confirmed",
+    "notices": {
+      "paid_out": "Paid out (simulated). The money left the pot, and each recipient got a simulated SMS (below).",
+      "nothing_to_pay": "Nothing to pay out: every payout of this run is already paid out.",
+      "not_test_mode": "Refused: a live payment key is in the environment, so no money moves, not even simulated. Remove the key and restart the app."
+    },
+    "smsTitle": "Simulated SMS to recipients",
+    "smsText": "No real SMS is sent. In the real system each recipient would get this message. Open a link (or enter a code) to act as the recipient.",
+    "smsTo": "To {name} ({reference})",
+    "smsBody": "OpenCharities: you received {amount} (ref. {reference}). Confirm receipt with your code {code} or open:",
+    "smsCodePage": "Page for entering a code:"
+  },
+  "Confirm": {
+    "_review": "First-pass copy by Group 5, to be reviewed by the team.",
+    "title": "Confirm your payment",
+    "lead": "You received this payment. Please confirm that it arrived. No app or account is needed.",
+    "leadCode": "Enter the code from your SMS to confirm that the payment arrived. No app or account is needed.",
+    "leadUnknown": "We could not find a payment for this link.",
+    "from": "From {fundraiser}, reference {reference}.",
+    "confirm": "Yes, I received it",
+    "confirming": "Confirming…",
+    "codeLabel": "Code from your SMS",
+    "codeHint": "Six letters and numbers, for example K7M-4Q2.",
+    "codeMissing": "Please enter the code from your SMS.",
+    "notFound": "We could not find a payment for this code or link. Please check the code and try again, or contact the organization that sent you the money.",
+    "confirmed": "Thank you! You confirmed {amount} from {fundraiser} (ref. {reference}) on {at}.",
+    "alreadyConfirmed": "This payment ({amount} from {fundraiser}, ref. {reference}) was already confirmed on {at}. There is nothing more to do. Thank you!",
+    "useCodeInstead": "Enter a code instead",
+    "noApp": "Test mode: this is a simulated payment. No real money was sent."
   }
 }

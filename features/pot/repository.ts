@@ -12,6 +12,8 @@ export interface PotRepository {
   movements(): Promise<Movement[]>;
   /** Adds a simulated top-up and returns the stored movement (with its new reference). */
   addTopUp(amountCents: number, createdBy: string, at: Date): Promise<Movement>;
+  /** US-13: one negative movement per paid-out payout, with the payout's reference (PO-0001). */
+  addPayouts(payouts: readonly { reference: string; amountCents: number }[], createdBy: string, at: Date): Promise<void>;
 }
 
 /**
@@ -43,6 +45,25 @@ export function createStorePotRepository(store: DocumentStore, fundraiserId: str
         return { movements: [...movements, added] };
       });
       return added!;
+    },
+    async addPayouts(payouts, createdBy, at) {
+      if (payouts.length === 0) return;
+      await store.update<PotDocument>(DOCUMENT, (current) => {
+        const movements = current?.movements ?? [];
+        const known = new Set(movements.map((m) => m.reference));
+        const added: Movement[] = payouts
+          .filter((p) => !known.has(p.reference)) // never book the same payout twice
+          .map((p) => ({
+            id: randomUUID(),
+            kind: "payout",
+            amountCents: -Math.abs(p.amountCents),
+            reference: p.reference,
+            createdAt: at.toISOString(),
+            createdBy,
+            simulated: true,
+          }));
+        return { movements: [...movements, ...added] };
+      });
     },
   };
 }

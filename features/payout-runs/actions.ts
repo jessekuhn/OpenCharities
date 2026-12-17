@@ -8,7 +8,7 @@ import { balanceCents, parseEuroAmount } from "@/features/pot/ledger";
 import { getRecipientRepository } from "@/features/recipients/get-repository";
 import { redirect } from "@/i18n/routing";
 import { getRefusedLiveKeyNames } from "@/lib/config";
-import { getPayoutRunRepository } from "./get-repository";
+import { getConfirmationIndex, getPayoutRunRepository } from "./get-repository";
 import type { CreateRunState } from "./state";
 
 /**
@@ -40,4 +40,30 @@ export async function createRunAction(_previous: CreateRunState, formData: FormD
 
   revalidatePath("/[locale]/(cockpit)", "layout");
   return redirect({ href: `/runs/${result.run.id}`, locale });
+}
+
+/**
+ * US-13: pays out a run (simulated). Each planned payout gets its confirmation
+ * link and code (shown as a simulated SMS), and leaves the pot as a movement with
+ * the payout's reference. Refused while a live key is set (US-18).
+ */
+export async function payOutRunAction(runId: string): Promise<void> {
+  const locale = await getLocale();
+  const staff = await requireStaff(locale, `/runs/${runId}`);
+  const back = (notice: string) => redirect({ href: { pathname: `/runs/${runId}`, query: { notice } }, locale });
+  if (getRefusedLiveKeyNames().length > 0) return back("not_test_mode");
+
+  const runs = getPayoutRunRepository(staff.fundraiserId);
+  const run = await runs.get(runId);
+  if (!run) return redirect({ href: "/runs", locale });
+  const planned = run.payouts.filter((p) => p.state === "planned");
+  if (planned.length === 0) return back("nothing_to_pay");
+
+  const at = new Date();
+  const secrets = await getConfirmationIndex().issue(planned.map((p) => ({ fundraiserId: staff.fundraiserId, runId, payoutId: p.id })));
+  const paid = await runs.payOut(runId, secrets, at);
+  await getPotRepository(staff.fundraiserId).addPayouts(paid, staff.accountId, at);
+
+  revalidatePath("/[locale]/(cockpit)", "layout");
+  return back(paid.length > 0 ? "paid_out" : "nothing_to_pay");
 }

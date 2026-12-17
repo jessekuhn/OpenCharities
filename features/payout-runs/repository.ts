@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Recipient } from "@/features/recipients";
 import type { DocumentStore } from "@/lib/store";
-import { planRun, type PayoutRun, type RunRefusal } from "./run";
+import { confirmPayout, payOutRun, planRun, type ConfirmationSecret, type ConfirmOutcome, type Payout, type PayoutRun, type RunRefusal } from "./run";
 
 interface RunsDocument {
   runs: PayoutRun[];
@@ -25,6 +25,13 @@ export interface PayoutRunRepository {
   ): Promise<{ ok: true; run: PayoutRun } | { ok: false; refusal: RunRefusal }>;
   /** True when the recipient appears in any run (US-03 then archives instead of deleting). */
   hasPayoutsFor(recipientId: string): Promise<boolean>;
+  /** US-13: pays out the run's planned payouts (simulated); returns the ones paid now. */
+  payOut(runId: string, secrets: ReadonlyMap<string, ConfirmationSecret>, at: Date): Promise<Payout[]>;
+  /**
+   * US-13: the recipient confirms. `matches` checks the link token or code against
+   * the payout, so an outdated or wrong secret confirms nothing.
+   */
+  confirm(runId: string, payoutId: string, matches: (p: Payout) => boolean, at: Date): Promise<ConfirmOutcome | null>;
 }
 
 /** One document per fundraiser (US-01). */
@@ -44,6 +51,41 @@ export function createStorePayoutRunRepository(store: DocumentStore, fundraiserI
         const existingRuns = current?.runs ?? [];
         outcome = planRun({ recipients, amountEachCents, balanceCents, existingRuns }, { runId: randomUUID(), payoutId: randomUUID }, createdBy, at);
         return outcome.ok ? { runs: [...existingRuns, outcome.run] } : { runs: existingRuns };
+      });
+      return outcome;
+    },
+    async payOut(runId, secrets, at) {
+      let paid: Payout[] = [];
+      await store.update<RunsDocument>(DOCUMENT, (current) => {
+        const all = current?.runs ?? [];
+        return {
+          runs: all.map((run) => {
+            if (run.id !== runId) return run;
+            const result = payOutRun(run, secrets, at);
+            paid = result.paid;
+            return result.run;
+          }),
+        };
+      });
+      return paid;
+    },
+    async confirm(runId, payoutId, matches, at) {
+      let outcome: ConfirmOutcome | null = null;
+      await store.update<RunsDocument>(DOCUMENT, (current) => {
+        const all = current?.runs ?? [];
+        return {
+          runs: all.map((run) => {
+            if (run.id !== runId) return run;
+            return {
+              ...run,
+              payouts: run.payouts.map((p) => {
+                if (p.id !== payoutId || !matches(p)) return p;
+                outcome = confirmPayout(p, at);
+                return outcome.ok ? outcome.payout : p;
+              }),
+            };
+          }),
+        };
       });
       return outcome;
     },

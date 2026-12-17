@@ -1,21 +1,37 @@
-import { connection } from "next/server";
+import { Ban, CircleCheck, MessageSquareText } from "lucide-react";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { Card } from "@/components/brand";
+import { Button, Card } from "@/components/brand";
 import { staffName } from "@/features/auth";
 import { Link } from "@/i18n/routing";
+import { payOutRunAction } from "./actions";
 import { getPayoutRunRepository } from "./get-repository";
 import { PotSummary } from "./PotSummary";
-import { runTotalCents } from "./run";
+import { formatCode, runTotalCents, type PayoutState } from "./run";
 
-/** US-04: one run: every payout with reference, recipient ID, amount, route and state. */
-export async function RunDetailScreen({ locale, fundraiserId, id }: { locale: string; fundraiserId: string; id: string }) {
+const STATE_TONE: Record<PayoutState, string> = { planned: "info", paid_out: "warning", confirmed: "success" };
+const NOTICES = ["paid_out", "nothing_to_pay", "not_test_mode"] as const;
+
+/**
+ * US-04: one run: every payout with reference, recipient ID, amount, route and state.
+ * US-13: pay the run out (simulated); each payout then shows the simulated SMS with
+ * the recipient's confirmation link and code, and turns "confirmed" when they confirm.
+ */
+export async function RunDetailScreen({ locale, fundraiserId, id, notice }: { locale: string; fundraiserId: string; id: string; notice?: string }) {
   await connection();
   const t = await getTranslations({ locale, namespace: "Runs" });
   const format = await getFormatter({ locale });
   const run = await getPayoutRunRepository(fundraiserId).get(id);
   if (!run) notFound(); // also for another fundraiser's run (US-01)
   const euros = (cents: number) => format.number(cents / 100, { style: "currency", currency: "EUR" });
+  const when = (iso?: string) => (iso ? format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" }) : "–");
+  const h = await headers();
+  const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host") ?? "localhost:3001"}`;
+  const planned = run.payouts.filter((p) => p.state === "planned").length;
+  const confirmed = run.payouts.filter((p) => p.state === "confirmed").length;
+  const shownNotice = NOTICES.find((n) => n === notice);
 
   return (
     <>
@@ -30,10 +46,33 @@ export async function RunDetailScreen({ locale, fundraiserId, id }: { locale: st
             each: euros(run.amountEachCents),
             total: euros(runTotalCents(run)),
             by: staffName(run.createdBy),
-            at: format.dateTime(new Date(run.createdAt), { dateStyle: "medium", timeStyle: "short" }),
+            at: when(run.createdAt),
           })}
         </p>
       </section>
+
+      {shownNotice ? (
+        <div role="status" className="oc-alert" data-tone={shownNotice === "paid_out" ? "success" : undefined} data-testid="run-notice">
+          {shownNotice === "paid_out" ? <CircleCheck size={20} aria-hidden="true" className="oc-alert-icon" /> : <Ban size={20} aria-hidden="true" className="oc-alert-icon" />}
+          <span>{t(`notices.${shownNotice}`)}</span>
+        </div>
+      ) : null}
+
+      <Card accent="blue" className="grid gap-3" data-testid="run-pay-out">
+        <h2>{t("payOutTitle")}</h2>
+        {planned > 0 ? (
+          <form action={payOutRunAction.bind(null, run.id)} className="grid gap-3">
+            <p className="m-0 text-sm">{t("payOutText", { count: planned, total: euros(planned * run.amountEachCents) })}</p>
+            <div>
+              <Button type="submit">{t("payOut", { count: planned })}</Button>
+            </div>
+          </form>
+        ) : (
+          <p className="m-0 text-sm" data-testid="run-confirmed-count">
+            {t("confirmedCount", { confirmed, count: run.payouts.length })}
+          </p>
+        )}
+      </Card>
 
       <Card className="grid gap-4" data-testid="run-payouts">
         <h2>{t("payoutsTitle")}</h2>
@@ -49,6 +88,8 @@ export async function RunDetailScreen({ locale, fundraiserId, id }: { locale: st
                 </th>
                 <th scope="col">{t("colRoute")}</th>
                 <th scope="col">{t("colState")}</th>
+                <th scope="col">{t("colPaidOut")}</th>
+                <th scope="col">{t("colConfirmed")}</th>
               </tr>
             </thead>
             <tbody>
@@ -64,16 +105,47 @@ export async function RunDetailScreen({ locale, fundraiserId, id }: { locale: st
                   <td className="text-right tabular-nums">{euros(p.amountCents)}</td>
                   <td>{t(`routes.${p.route}`)}</td>
                   <td>
-                    <span className="oc-badge" data-tone="info">
+                    <span className="oc-badge" data-tone={STATE_TONE[p.state]} data-testid={`state-${p.reference}`}>
                       {t(`states.${p.state}`)}
                     </span>
                   </td>
+                  <td>{when(p.paidOutAt)}</td>
+                  <td>{when(p.confirmedAt)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </Card>
+
+      {run.payouts.some((p) => p.confirmToken) ? (
+        <Card accent="yellow" className="grid gap-3" data-testid="run-sms">
+          <h2>{t("smsTitle")}</h2>
+          <p className="m-0 text-sm">{t("smsText")}</p>
+          <ul className="m-0 grid list-none gap-3 p-0">
+            {run.payouts
+              .filter((p) => p.confirmToken && p.confirmCode)
+              .map((p) => {
+                const link = `${origin}/${locale}/confirm/${p.confirmToken}`;
+                return (
+                  <li key={p.id} className="grid gap-1" data-testid={`sms-${p.reference}`}>
+                    <strong className="flex items-center gap-2 text-sm">
+                      <MessageSquareText size={16} aria-hidden="true" />
+                      {t("smsTo", { name: p.recipientName, reference: p.reference })}
+                    </strong>
+                    <p className="oc-code m-0 text-sm">
+                      {t("smsBody", { amount: euros(p.amountCents), reference: p.reference, code: formatCode(p.confirmCode!) })}{" "}
+                      <a href={link}>{link}</a>
+                    </p>
+                  </li>
+                );
+              })}
+          </ul>
+          <p className="m-0 text-sm">
+            {t("smsCodePage")} <a href={`${origin}/${locale}/confirm`}>{`${origin}/${locale}/confirm`}</a>
+          </p>
+        </Card>
+      ) : null}
 
       <Card accent="yellow" className="grid gap-3">
         <h2>{t("potTitle")}</h2>

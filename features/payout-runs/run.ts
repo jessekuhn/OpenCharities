@@ -2,9 +2,10 @@ import type { Recipient } from "@/features/recipients";
 
 /**
  * US-04: a payout run turns a pot and a list of recipients into planned payouts.
+ * US-13: a run is paid out (simulated), and each recipient confirms receipt.
  * Pure rules; amounts are integer euro cents.
  */
-export type PayoutState = "planned";
+export type PayoutState = "planned" | "paid_out" | "confirmed";
 
 /** How the money would travel. Both are simulated in this prototype (US-18). */
 export type PayoutRoute = "sepa-simulated" | "wallet-testnet-simulated";
@@ -19,6 +20,14 @@ export interface Payout {
   amountCents: number;
   route: PayoutRoute;
   state: PayoutState;
+  /** Set when paid out (simulated), US-13. */
+  paidOutAt?: string;
+  /** Secret part of the confirmation link sent to the recipient (simulated SMS). */
+  confirmToken?: string;
+  /** Short code in the same SMS, for recipients who cannot open links. */
+  confirmCode?: string;
+  /** Set once, when the recipient confirms. */
+  confirmedAt?: string;
 }
 
 export interface PayoutRun {
@@ -104,4 +113,55 @@ export function planRun(
       })),
     },
   };
+}
+
+export interface ConfirmationSecret {
+  token: string;
+  code: string;
+}
+
+/**
+ * US-13: pays out every planned payout of the run (simulated) and gives each one
+ * its confirmation link and code. Payouts already paid out are left as they are.
+ */
+export function payOutRun(
+  run: PayoutRun,
+  secrets: ReadonlyMap<string, ConfirmationSecret>,
+  at: Date,
+): { run: PayoutRun; paid: Payout[] } {
+  const paid: Payout[] = [];
+  const payouts = run.payouts.map((p) => {
+    const secret = secrets.get(p.id);
+    if (p.state !== "planned" || !secret) return p;
+    const next: Payout = { ...p, state: "paid_out", paidOutAt: at.toISOString(), confirmToken: secret.token, confirmCode: secret.code };
+    paid.push(next);
+    return next;
+  });
+  return { run: { ...run, payouts }, paid };
+}
+
+export type ConfirmOutcome =
+  | { ok: true; payout: Payout }
+  | { ok: false; reason: "already_confirmed"; payout: Payout }
+  | { ok: false; reason: "not_paid_out" };
+
+/** US-13: the recipient's one step. A second confirmation is refused and names the first. */
+export function confirmPayout(payout: Payout, at: Date): ConfirmOutcome {
+  if (payout.state === "confirmed") return { ok: false, reason: "already_confirmed", payout };
+  if (payout.state !== "paid_out") return { ok: false, reason: "not_paid_out" };
+  return { ok: true, payout: { ...payout, state: "confirmed", confirmedAt: at.toISOString() } };
+}
+
+/** Letters and digits that cannot be mixed up when read from a phone (no 0/O, 1/I/L). */
+export const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+export const CODE_LENGTH = 6;
+
+/** Normalizes what a recipient typed: "k7m-4q2" and "K7M 4Q2" both become "K7M4Q2". */
+export function normalizeCode(input: string): string {
+  return input.toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+
+/** Shows a code in two halves, easier to read and type: K7M-4Q2. */
+export function formatCode(code: string): string {
+  return `${code.slice(0, 3)}-${code.slice(3)}`;
 }

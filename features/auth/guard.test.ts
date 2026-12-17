@@ -11,7 +11,7 @@ describe("US-01 guard: planning pages and actions require sign-in", () => {
     expect(unguardedFiles(files)).toEqual([]);
   });
 
-  it("flags an unguarded page and action, but not the sign-in actions", () => {
+  it("flags an unguarded page and action, but not the sign-in actions or the listed public ones (US-13)", () => {
     const files = [
       {
         path: "app/[locale]/(cockpit)/runs/page.tsx",
@@ -24,6 +24,10 @@ describe("US-01 guard: planning pages and actions require sign-in", () => {
       {
         path: "features/payouts/actions.ts",
         content: '"use server";\nexport async function pay() {}',
+      },
+      {
+        path: "features/confirm-receipt/actions.ts",
+        content: '"use server";\nexport async function confirmByCodeAction() {}',
       },
       {
         path: "features/auth/actions.ts",
