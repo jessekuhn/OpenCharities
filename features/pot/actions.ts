@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 import { requireStaff } from "@/features/auth";
+import { isAccountActive } from "@/features/review/get-repository";
 import { getRefusedLiveKeyNames } from "@/lib/config";
 import { getPotRepository } from "./get-repository";
 import { parseEuroAmount } from "./ledger";
@@ -18,6 +19,8 @@ export async function topUpAction(_previous: TopUpState, formData: FormData): Pr
   const amount = typeof typed === "string" ? typed : "";
 
   if (getRefusedLiveKeyNames().length > 0) return { status: "refused", problem: "not_test_mode", amount };
+  // US-19: an inactive account cannot fund its pot.
+  if (!(await isAccountActive(staff.fundraiserId))) return { status: "refused", problem: "account_inactive", amount };
   const parsed = parseEuroAmount(amount);
   if (!parsed.ok) return { status: "refused", problem: parsed.problem, amount };
 

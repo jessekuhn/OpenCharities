@@ -7,6 +7,7 @@ import { getPotRepository } from "@/features/pot/get-repository";
 import { balanceCents, parseEuroAmount } from "@/features/pot/ledger";
 import { getRecipientRepository } from "@/features/recipients/get-repository";
 import { getRestrictionCheck } from "@/features/restrictions/get-repository";
+import { isAccountActive } from "@/features/review/get-repository";
 import { redirect } from "@/i18n/routing";
 import { getRefusedLiveKeyNames } from "@/lib/config";
 import { getConfirmationIndex, getPayoutRunRepository } from "./get-repository";
@@ -26,6 +27,8 @@ export async function createRunAction(_previous: CreateRunState, formData: FormD
   const recipientIds = [...new Set(formData.getAll("recipientId").filter((v): v is string => typeof v === "string"))];
 
   if (getRefusedLiveKeyNames().length > 0) return { status: "refused", problem: "not_test_mode", amount, recipientIds };
+  // US-19: an inactive account cannot create a run.
+  if (!(await isAccountActive(staff.fundraiserId))) return { status: "refused", problem: "account_inactive", amount, recipientIds };
   const parsed = parseEuroAmount(amount);
   if (!parsed.ok) return { status: "refused", problem: parsed.problem, amount, recipientIds };
 
@@ -55,6 +58,7 @@ export async function payOutRunAction(runId: string): Promise<void> {
   const staff = await requireStaff(locale, `/runs/${runId}`, "pay_out");
   const back = (notice: string) => redirect({ href: { pathname: `/runs/${runId}`, query: { notice } }, locale });
   if (getRefusedLiveKeyNames().length > 0) return back("not_test_mode");
+  if (!(await isAccountActive(staff.fundraiserId))) return back("account_inactive");
 
   const runs = getPayoutRunRepository(staff.fundraiserId);
   const run = await runs.get(runId);

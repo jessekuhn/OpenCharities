@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "@/i18n/routing";
 import { getStore } from "@/lib/store";
+import { isOcAdmin } from "./accounts";
 import { can, type Permission } from "./roles";
 import { createStoreTeamRepository, type TeamRepository } from "./team";
 import {
@@ -51,10 +52,31 @@ export async function requireStaff(
       href: { pathname: "/sign-in", query: { next: path } },
       locale,
     });
+  // US-19: OC admins do not work on a fundraiser's funds; their place is the review queue.
+  if (isOcAdmin(staff)) return redirect({ href: "/review", locale });
   // US-33: a role without the permission is sent to the overview with a plain explanation.
   if (permission && !can(staff.role, permission))
     return redirect({
       href: { pathname: "/overview", query: { denied: permission } },
+      locale,
+    });
+  return staff;
+}
+
+/**
+ * US-19: the review queue and its decisions are for OC admins only. Staff of a
+ * fundraiser are sent to their overview with a plain explanation.
+ */
+export async function requireOcAdmin(locale: string, path: string): Promise<StaffSession> {
+  const staff = await getCurrentStaff();
+  if (!staff)
+    return redirect({
+      href: { pathname: "/sign-in", query: { next: path } },
+      locale,
+    });
+  if (!isOcAdmin(staff))
+    return redirect({
+      href: { pathname: "/overview", query: { denied: "oc_admin" } },
       locale,
     });
   return staff;
