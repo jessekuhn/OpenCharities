@@ -27,7 +27,8 @@
       "review": "Your account is not active yet: the payment provider holds it for review. Provider's reason: {reason} You cannot fund the pot or create or pay out runs until it is cleared.",
       "approved": "Your account is not active. You cannot fund the pot or create or pay out runs. Please contact OpenCharities."
     },
-    "accountClosed": "This account was closed by OpenCharities. You can still read your data, but you cannot fund the pot or create or pay out runs."
+    "accountClosed": "This account was closed by OpenCharities. You can still read your data, but you cannot fund the pot or create or pay out runs.",
+    "navPolicy": "Global lists and exceptions"
   },
   "NotFound": {
     "title": "Page not found",
@@ -352,7 +353,8 @@
     "proofTitle": "Proof link for donors",
     "proofText": "A read-only page you can share with donors: every payout of this run with reference, amount and state. Sensitive recipients appear only with their recipient ID and country; blocked payouts are left out.",
     "proofCreate": "Create proof link",
-    "proofNone": "No proof link yet. Someone who can plan runs can create one."
+    "proofNone": "No proof link yet. Someone who can plan runs can create one.",
+    "passedByException": "Passed by OC policy exception {ids}"
   },
   "Confirm": {
     "_review": "First-pass copy by Group 5, to be reviewed by the team.",
@@ -600,5 +602,43 @@
       "activated": "Activated the account",
       "closed": "Closed the account"
     }
+  },
+  "Policy": {
+    "title": "Global restriction lists",
+    "lead": "Two lists apply to every fundraiser. The legal list can never be overridden. For the OC policy list, you can open one entry for one named fundraiser, with a reason and an end date; their payouts then pass, each marked with the exception ID.",
+    "legalTitle": "Legal sanctions list (no exceptions)",
+    "legalText": "No setting lets a payout through. Simulated example data for this prototype.",
+    "policyTitle": "OC policy list",
+    "grantTitle": "Grant an exception",
+    "choose": "Choose …",
+    "entryLabel": "OC policy entry",
+    "fundraiserLabel": "Fundraiser",
+    "reasonLabel": "Reason",
+    "reasonHint": "For example: trusted NGO with a verified local partner.",
+    "endsLabel": "Ends on",
+    "endsHint": "The exception ends automatically at 00:00 UTC on this day.",
+    "grant": "Grant exception",
+    "granted": "Exception {id} granted. It applies to new runs of this fundraiser until its end date.",
+    "problems": {
+      "entry_not_policy": "Choose an entry of the OC policy list. Legal list entries cannot have exceptions.",
+      "fundraiser_unknown": "Choose a fundraiser.",
+      "reason_missing": "Enter a reason.",
+      "end_date_invalid": "Enter a valid end date.",
+      "end_date_past": "The end date must be in the future."
+    },
+    "listTitle": "Exceptions",
+    "empty": "No exceptions yet.",
+    "colId": "ID",
+    "colEntry": "Entry",
+    "colFundraiser": "Fundraiser",
+    "colReason": "Reason",
+    "colEnds": "Ends on",
+    "colStatus": "Status",
+    "colGranted": "Granted by",
+    "active": "Active",
+    "expired": "Ended on its date",
+    "endedEarly": "Ended early by {name}",
+    "endNow": "End now",
+    "endedNotice": "Exception ended. Payouts of this fundraiser are blocked by the OC policy entry again."
   }
 }

@@ -93,16 +93,47 @@ export function describeEntry(entry: Pick<RestrictionEntry, "kind" | "country" |
   return entry.country ? `Name ${entry.name}, ${countryName(entry.country)}` : `Name ${entry.name}`;
 }
 
-/** Every reason this recipient must not be paid; empty when the payout may go ahead. */
-export function findBlocks(r: CheckedRecipient, entries: readonly RestrictionEntry[], countryName: (code: string) => string): Block[] {
+/** An exception in force for this fundraiser (US-30): which OC policy entry it opens. */
+export interface OpenedEntry {
+  id: string;
+  entryId: string;
+}
+
+/**
+ * Every reason this recipient must not be paid (empty when the payout may go
+ * ahead), and the US-30 exceptions that let it pass an OC policy entry. Only OC
+ * policy entries can be opened: legal entries always block.
+ */
+export function checkRecipient(
+  r: CheckedRecipient,
+  entries: readonly RestrictionEntry[],
+  countryName: (code: string) => string,
+  opened: readonly OpenedEntry[] = [],
+): { blocks: Block[]; exceptionIds: string[] } {
   const blocks: Block[] = [];
+  const exceptionIds: string[] = [];
   if (!r.verifiedAt) blocks.push({ source: "verification", match: "", reason: "The recipient has not been verified yet." });
   for (const entry of entries) {
     if (!matches(entry, r)) continue;
+    const exception = entry.list === "oc_policy" ? opened.find((o) => o.entryId === entry.id) : undefined;
+    if (exception) {
+      exceptionIds.push(exception.id);
+      continue;
+    }
     const block: Block = { source: entry.list, match: describeEntry(entry, countryName), reason: entry.reason };
     blocks.push(entry.list === "own" ? { ...block, category: entry.category ?? "other" } : block);
   }
-  return blocks;
+  return { blocks, exceptionIds };
+}
+
+/** Every reason this recipient must not be paid; empty when the payout may go ahead. */
+export function findBlocks(
+  r: CheckedRecipient,
+  entries: readonly RestrictionEntry[],
+  countryName: (code: string) => string,
+  opened: readonly OpenedEntry[] = [],
+): Block[] {
+  return checkRecipient(r, entries, countryName, opened).blocks;
 }
 
 export type EntryProblem = "kind_invalid" | "country_missing" | "country_unknown" | "region_missing" | "name_missing" | "category_missing";

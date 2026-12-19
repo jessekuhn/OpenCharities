@@ -6,7 +6,7 @@ import { requireStaff } from "@/features/auth";
 import { getPotRepository } from "@/features/pot/get-repository";
 import { balanceCents, parseEuroAmount } from "@/features/pot/ledger";
 import { getRecipientRepository } from "@/features/recipients/get-repository";
-import { getRestrictionCheck } from "@/features/restrictions/get-repository";
+import { getExceptionMarks, getRestrictionCheck } from "@/features/restrictions/get-repository";
 import { isAccountActive } from "@/features/review/get-repository";
 import { redirect } from "@/i18n/routing";
 import { getRefusedLiveKeyNames } from "@/lib/config";
@@ -40,8 +40,9 @@ export async function createRunAction(_previous: CreateRunState, formData: FormD
 
   const balance = balanceCents(await getPotRepository(staff.fundraiserId).movements());
   // US-05: unverified or restricted recipients get a blocked payout with the reasons; the rest is planned.
-  const check = await getRestrictionCheck(staff.fundraiserId);
-  const result = await getPayoutRunRepository(staff.fundraiserId).create(recipients, parsed.cents, balance, staff.accountId, new Date(), check);
+  // US-30: a payout let through by an OC policy exception carries the exception's ID.
+  const [check, marks] = await Promise.all([getRestrictionCheck(staff.fundraiserId), getExceptionMarks(staff.fundraiserId)]);
+  const result = await getPayoutRunRepository(staff.fundraiserId).create(recipients, parsed.cents, balance, staff.accountId, new Date(), check, marks);
   if (!result.ok) return { status: "refused", problem: result.refusal.reason, amount, recipientIds, detail: result.refusal };
 
   revalidatePath("/[locale]/(cockpit)", "layout");

@@ -145,6 +145,11 @@ export async function RunDetailScreen({
                       {t(`states.${p.state}`)}
                     </span>
                     {p.blocks ? <BlockList blocks={p.blocks} testId={`blocks-${p.reference}`} /> : null}
+                    {p.exceptionIds?.length ? (
+                      <span className="oc-muted block text-sm" data-testid={`exception-${p.reference}`}>
+                        {t("passedByException", { ids: p.exceptionIds.join(", ") })}
+                      </span>
+                    ) : null}
                   </td>
                   <td>{when(p.paidOutAt)}</td>
                   <td>{when(p.confirmedAt)}</td>

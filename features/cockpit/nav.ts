@@ -24,7 +24,10 @@ export interface NavSection {
 export const NAV_SECTIONS: NavSection[] = [
   {
     labelKey: "sectionOc",
-    items: [{ href: "/review", labelKey: "navReview", icon: "review", audience: "oc" }],
+    items: [
+      { href: "/review", labelKey: "navReview", icon: "review", audience: "oc" },
+      { href: "/policy", labelKey: "navPolicy", icon: "restrictions", audience: "oc" },
+    ],
   },
   {
     labelKey: "sectionWorkspace",
