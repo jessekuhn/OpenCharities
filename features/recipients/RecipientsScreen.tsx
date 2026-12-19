@@ -68,7 +68,14 @@ export async function RecipientsScreen({
               <tbody>
                 {recipients.map((r) => (
                   <tr key={r.id}>
-                    <td>{r.name}</td>
+                    <td>
+                      {r.name}
+                      {r.sensitive ? (
+                        <span className="oc-badge ml-2" data-tone="warning" data-testid={`sensitive-${r.name}`}>
+                          {t("sensitiveBadge")}
+                        </span>
+                      ) : null}
+                    </td>
                     <td>
                       {countryName(r.country)}
                       {r.region ? <span className="oc-muted text-sm"> · {r.region}</span> : null}
@@ -115,7 +122,7 @@ export async function RecipientsScreen({
         <Card accent="lavender" className="grid content-start gap-3">
           <h2>{t("csvTitle")}</h2>
           <p className="m-0 text-sm">{t("csvText")}</p>
-          <pre className="oc-code m-0 text-sm">{"name,country,region,method,iban,wallet_address\nAmina Yusuf,KE,,wallet,,0x…\nJonas Berger,AT,Tyrol,bank,AT61 1904 3002 3457 3201,"}</pre>
+          <pre className="oc-code m-0 text-sm">{"name,country,region,sensitive,method,iban,wallet_address\nAmina Yusuf,KE,,yes,wallet,,0x…\nJonas Berger,AT,Tyrol,no,bank,AT61 1904 3002 3457 3201,"}</pre>
           <CsvImportForm />
         </Card>
       </div>

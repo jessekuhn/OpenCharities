@@ -23,6 +23,7 @@ function rawRecipient(formData: FormData): RawRecipient {
     name: text(formData, "name"),
     country: text(formData, "country"),
     region: text(formData, "region"),
+    sensitive: text(formData, "sensitive"),
     method: text(formData, "method"),
     iban: text(formData, "iban"),
     walletAddress: text(formData, "walletAddress"),

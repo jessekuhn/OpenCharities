@@ -5,6 +5,8 @@ import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Button, Card } from "@/components/brand";
 import { getStaffNames } from "@/features/auth";
+import { createProofLinkAction } from "@/features/proof/actions";
+import { getProofLinkIndex } from "@/features/proof/load";
 import { BlockList } from "@/features/restrictions/BlockList";
 import { Link } from "@/i18n/routing";
 import { payOutRunAction } from "./actions";
@@ -26,6 +28,7 @@ export async function RunDetailScreen({
   id,
   notice,
   canPayOut,
+  canPlan,
 }: {
   locale: string;
   fundraiserId: string;
@@ -33,6 +36,8 @@ export async function RunDetailScreen({
   notice?: string;
   /** US-33: only approvers and administrators pay out. */
   canPayOut: boolean;
+  /** US-14: staff who can plan create the donor proof link. */
+  canPlan: boolean;
 }) {
   await connection();
   const t = await getTranslations({ locale, namespace: "Runs" });
@@ -48,6 +53,7 @@ export async function RunDetailScreen({
   const confirmed = run.payouts.filter((p) => p.state === "confirmed").length;
   const blocked = run.payouts.filter((p) => p.state === "blocked").length;
   const shownNotice = NOTICES.find((n) => n === notice);
+  const proofToken = await getProofLinkIndex().existing({ fundraiserId, runId: run.id });
 
   return (
     <>
@@ -177,6 +183,24 @@ export async function RunDetailScreen({
           </p>
         </Card>
       ) : null}
+
+      <Card accent="mint" className="grid gap-3" data-testid="run-proof">
+        <h2>{t("proofTitle")}</h2>
+        <p className="m-0 text-sm">{t("proofText")}</p>
+        {proofToken ? (
+          <p className="m-0 text-sm">
+            <a href={`${origin}/${locale}/proof/${proofToken}`} data-testid="proof-link">{`${origin}/${locale}/proof/${proofToken}`}</a>
+          </p>
+        ) : canPlan ? (
+          <form action={createProofLinkAction.bind(null, run.id)}>
+            <button type="submit" className="oc-btn" data-variant="secondary">
+              {t("proofCreate")}
+            </button>
+          </form>
+        ) : (
+          <p className="oc-muted m-0 text-sm">{t("proofNone")}</p>
+        )}
+      </Card>
 
       <Card accent="yellow" className="grid gap-3">
         <h2>{t("potTitle")}</h2>

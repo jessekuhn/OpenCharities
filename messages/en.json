@@ -249,7 +249,10 @@
     "checksTitle": "Checks before payout",
     "verifiedBy": "Verified by {name} on {at}.",
     "notVerified": "Not verified yet. Payouts are blocked until an approver or administrator checks who this is and marks them as verified. New bank or wallet details need a new check.",
-    "checksClearText": "No restriction list applies. Payouts can go ahead."
+    "checksClearText": "No restriction list applies. Payouts can go ahead.",
+    "sensitiveLabel": "Sensitive recipient",
+    "sensitiveHint": "Donors and public proof links show only the recipient ID and country, never the name or region. Staff still see everything.",
+    "sensitiveBadge": "Sensitive"
   },
   "Runs": {
     "_review": "First-pass copy by Group 5, to be reviewed by the team.",
@@ -327,7 +330,11 @@
     "payOutNotAllowed": "{count, plural, one {# payout is} other {# payouts are}} waiting to be paid out. Only an approver or administrator can pay out; your role can plan runs.",
     "willBeBlocked": "Will be blocked: {lists}",
     "blockedSummary": "{count, plural, one {# payout is blocked and will not be paid. The reason is shown next to it; the rest of the run goes ahead.} other {# payouts are blocked and will not be paid. The reasons are shown next to them; the rest of the run goes ahead.}}",
-    "allBlocked": "Every payout in this run is blocked, so there is nothing to pay out."
+    "allBlocked": "Every payout in this run is blocked, so there is nothing to pay out.",
+    "proofTitle": "Proof link for donors",
+    "proofText": "A read-only page you can share with donors: every payout of this run with reference, amount and state. Sensitive recipients appear only with their recipient ID and country; blocked payouts are left out.",
+    "proofCreate": "Create proof link",
+    "proofNone": "No proof link yet. Someone who can plan runs can create one."
   },
   "Confirm": {
     "_review": "First-pass copy by Group 5, to be reviewed by the team.",
@@ -482,5 +489,23 @@
       "name_missing": "Enter the recipient name.",
       "reason_missing": "Enter a reason, so staff know why a payout is stopped."
     }
+  },
+  "Proof": {
+    "title": "Payout proof",
+    "unknown": "This proof link is not known. Please check the link you were given.",
+    "runTitle": "{fundraiser}: payout run {reference}",
+    "lead": "{count, plural, one {# payout} other {# payouts}}, {total} in total, planned on {at}. All payments are simulated in this prototype.",
+    "colReference": "Reference",
+    "colRecipient": "Recipient",
+    "colCountry": "Country",
+    "colAmount": "Amount",
+    "colState": "State",
+    "protected": "Protected recipient · ID {id}",
+    "states": {
+      "planned": "Planned",
+      "paid_out": "Paid out (simulated)",
+      "confirmed": "Confirmed by recipient"
+    },
+    "privacyNote": "To protect people at risk, some recipients are shown only with their recipient ID and country."
   }
 }

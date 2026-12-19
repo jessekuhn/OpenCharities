@@ -12,6 +12,8 @@ export interface RecipientInput {
   /** US-05: optional region within the country, e.g. "Crimea", checked against restriction lists. */
   region?: string;
   method: PayoutMethod;
+  /** US-14: donors and public proof see only the recipient ID and country, never name or region. */
+  sensitive?: boolean;
   /** Set when method is "bank". Stored without spaces, upper case. */
   iban?: string;
   /** Set when method is "wallet". */
@@ -74,6 +76,8 @@ export interface RawRecipient {
   country?: string;
   region?: string;
   method?: string;
+  /** US-14: "on", "yes", "true", "1" or "y" mark the recipient as sensitive. */
+  sensitive?: string;
   iban?: string;
   walletAddress?: string;
 }
@@ -102,7 +106,8 @@ export function validateRecipient(raw: RawRecipient): { ok: true; recipient: Rec
   }
 
   if (problems.length > 0) return { ok: false, problems };
-  const place = region ? { name, country, region } : { name, country };
+  const sensitive = ["on", "yes", "true", "1", "y"].includes((raw.sensitive ?? "").trim().toLowerCase());
+  const place = { name, country, ...(region ? { region } : {}), ...(sensitive ? { sensitive } : {}) };
   return {
     ok: true,
     recipient: method === "bank" ? { ...place, method: "bank", iban } : { ...place, method: "wallet", walletAddress },
