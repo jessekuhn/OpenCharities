@@ -1,6 +1,6 @@
 "use client";
 
-import { HandCoins, LayoutDashboard, Settings, UserCog, Users, Wallet, type LucideIcon } from "lucide-react";
+import { HandCoins, LayoutDashboard, Settings, ShieldAlert, UserCog, Users, Wallet, type LucideIcon } from "lucide-react";
 import { Link, usePathname } from "@/i18n/routing";
 import { isActive, type NavIcon } from "./nav";
 
@@ -10,6 +10,7 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   recipients: Users,
   runs: HandCoins,
   team: UserCog,
+  restrictions: ShieldAlert,
   settings: Settings,
 };
 

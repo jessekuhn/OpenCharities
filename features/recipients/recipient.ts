@@ -9,6 +9,8 @@ export interface RecipientInput {
   name: string;
   /** ISO 3166 two-letter country code, e.g. AT. */
   country: string;
+  /** US-05: optional region within the country, e.g. "Crimea", checked against restriction lists. */
+  region?: string;
   method: PayoutMethod;
   /** Set when method is "bank". Stored without spaces, upper case. */
   iban?: string;
@@ -20,6 +22,10 @@ export interface Recipient extends RecipientInput {
   id: string;
   /** Active recipients can be planned; archived ones only appear in reports (US-03). */
   status: "active" | "archived";
+  /** US-05: set when a staff member checked who the recipient is; cleared when the bank or wallet details change. */
+  verifiedAt?: string;
+  /** US-05: staff account id of whoever verified. */
+  verifiedBy?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -42,7 +48,7 @@ export function countryName(code: string): string {
   return REGIONS.of(code) ?? code;
 }
 
-function isKnownCountry(code: string): boolean {
+export function isKnownCountry(code: string): boolean {
   if (!/^[A-Z]{2}$/.test(code)) return false;
   const name = REGIONS.of(code);
   return Boolean(name) && name !== code && name !== "Unknown Region";
@@ -66,6 +72,7 @@ export function isValidWalletAddress(address: string): boolean {
 export interface RawRecipient {
   name?: string;
   country?: string;
+  region?: string;
   method?: string;
   iban?: string;
   walletAddress?: string;
@@ -76,6 +83,7 @@ export function validateRecipient(raw: RawRecipient): { ok: true; recipient: Rec
   const problems: FieldProblem[] = [];
   const name = (raw.name ?? "").trim().replace(/\s+/g, " ");
   const country = (raw.country ?? "").trim().toUpperCase();
+  const region = (raw.region ?? "").trim().replace(/\s+/g, " ");
   const method = (raw.method ?? "").trim().toLowerCase();
   const iban = (raw.iban ?? "").replace(/\s+/g, "").toUpperCase();
   const walletAddress = (raw.walletAddress ?? "").trim();
@@ -94,12 +102,10 @@ export function validateRecipient(raw: RawRecipient): { ok: true; recipient: Rec
   }
 
   if (problems.length > 0) return { ok: false, problems };
+  const place = region ? { name, country, region } : { name, country };
   return {
     ok: true,
-    recipient:
-      method === "bank"
-        ? { name, country, method: "bank", iban }
-        : { name, country, method: "wallet", walletAddress },
+    recipient: method === "bank" ? { ...place, method: "bank", iban } : { ...place, method: "wallet", walletAddress },
   };
 }
 

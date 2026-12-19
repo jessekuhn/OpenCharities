@@ -1,11 +1,14 @@
 import type { Recipient } from "@/features/recipients";
+import type { Block } from "@/features/restrictions/lists";
 
 /**
  * US-04: a payout run turns a pot and a list of recipients into planned payouts.
  * US-13: a run is paid out (simulated), and each recipient confirms receipt.
+ * US-05: a payout to an unverified or restricted recipient is "blocked" with the
+ * reasons, holds no money and is never paid; the rest of the run goes ahead.
  * Pure rules; amounts are integer euro cents.
  */
-export type PayoutState = "planned" | "paid_out" | "confirmed";
+export type PayoutState = "planned" | "blocked" | "paid_out" | "confirmed";
 
 /** How the money would travel. Both are simulated in this prototype (US-18). */
 export type PayoutRoute = "sepa-simulated" | "wallet-testnet-simulated";
@@ -28,6 +31,10 @@ export interface Payout {
   confirmCode?: string;
   /** Set once, when the recipient confirms. */
   confirmedAt?: string;
+  /** US-05: why the payout is blocked (state "blocked"); every list and reason. */
+  blocks?: Block[];
+  /** US-05: when it was blocked (at planning or when the run was paid out). */
+  blockedAt?: string;
 }
 
 export interface PayoutRun {
@@ -44,8 +51,9 @@ export function routeFor(recipient: Pick<Recipient, "method">): PayoutRoute {
   return recipient.method === "bank" ? "sepa-simulated" : "wallet-testnet-simulated";
 }
 
+/** What the run pays: blocked payouts hold no money. */
 export function runTotalCents(run: Pick<PayoutRun, "payouts">): number {
-  return run.payouts.reduce((sum, p) => sum + p.amountCents, 0);
+  return run.payouts.filter((p) => p.state !== "blocked").reduce((sum, p) => sum + p.amountCents, 0);
 }
 
 /** Money held for payouts that are planned but not paid out yet. */
@@ -60,6 +68,7 @@ function sequence(prefix: string, n: number): string {
 export type RunRefusal =
   | { reason: "no_recipients" }
   | { reason: "amount_not_positive" }
+  | { reason: "all_blocked" }
   | { reason: "above_available"; neededCents: number; availableCents: number; balanceCents: number; reservedCents: number };
 
 export interface PlanInput {
@@ -67,6 +76,8 @@ export interface PlanInput {
   amountEachCents: number;
   balanceCents: number;
   existingRuns: readonly PayoutRun[];
+  /** US-05: why each recipient must not be paid; empty or missing means the payout may go ahead. */
+  blocksFor?: (recipient: Recipient) => Block[];
 }
 
 /**
@@ -82,10 +93,13 @@ export function planRun(
   const { recipients, amountEachCents, balanceCents, existingRuns } = input;
   if (recipients.length === 0) return { ok: false, refusal: { reason: "no_recipients" } };
   if (!Number.isInteger(amountEachCents) || amountEachCents <= 0) return { ok: false, refusal: { reason: "amount_not_positive" } };
+  const blocks = new Map(recipients.map((r) => [r.id, input.blocksFor?.(r) ?? []]));
+  const allowed = recipients.filter((r) => blocks.get(r.id)!.length === 0);
+  if (allowed.length === 0) return { ok: false, refusal: { reason: "all_blocked" } };
 
   const reserved = reservedCents(existingRuns);
   const available = balanceCents - reserved;
-  const needed = amountEachCents * recipients.length;
+  const needed = amountEachCents * allowed.length;
   if (needed > available) {
     return {
       ok: false,
@@ -102,15 +116,19 @@ export function planRun(
       amountEachCents,
       createdAt: at.toISOString(),
       createdBy,
-      payouts: recipients.map((r, i) => ({
-        id: ids.payoutId(),
-        reference: sequence("PO", payoutsSoFar + i + 1),
-        recipientId: r.id,
-        recipientName: r.name,
-        amountCents: amountEachCents,
-        route: routeFor(r),
-        state: "planned",
-      })),
+      payouts: recipients.map((r, i): Payout => {
+        const payout: Payout = {
+          id: ids.payoutId(),
+          reference: sequence("PO", payoutsSoFar + i + 1),
+          recipientId: r.id,
+          recipientName: r.name,
+          amountCents: amountEachCents,
+          route: routeFor(r),
+          state: "planned",
+        };
+        const reasons = blocks.get(r.id)!;
+        return reasons.length > 0 ? { ...payout, state: "blocked", blocks: reasons, blockedAt: at.toISOString() } : payout;
+      }),
     },
   };
 }
@@ -123,21 +141,31 @@ export interface ConfirmationSecret {
 /**
  * US-13: pays out every planned payout of the run (simulated) and gives each one
  * its confirmation link and code. Payouts already paid out are left as they are.
+ * US-05: lists are checked again at this moment; a planned payout whose recipient
+ * is now unverified or restricted is blocked instead of paid.
  */
 export function payOutRun(
   run: PayoutRun,
   secrets: ReadonlyMap<string, ConfirmationSecret>,
   at: Date,
-): { run: PayoutRun; paid: Payout[] } {
+  blocksNow: ReadonlyMap<string, Block[]> = new Map(),
+): { run: PayoutRun; paid: Payout[]; blocked: Payout[] } {
   const paid: Payout[] = [];
+  const blocked: Payout[] = [];
   const payouts = run.payouts.map((p) => {
+    const reasons = blocksNow.get(p.id) ?? [];
+    if (p.state === "planned" && reasons.length > 0) {
+      const next: Payout = { ...p, state: "blocked", blocks: reasons, blockedAt: at.toISOString() };
+      blocked.push(next);
+      return next;
+    }
     const secret = secrets.get(p.id);
     if (p.state !== "planned" || !secret) return p;
     const next: Payout = { ...p, state: "paid_out", paidOutAt: at.toISOString(), confirmToken: secret.token, confirmCode: secret.code };
     paid.push(next);
     return next;
   });
-  return { run: { ...run, payouts }, paid };
+  return { run: { ...run, payouts }, paid, blocked };
 }
 
 export type ConfirmOutcome =

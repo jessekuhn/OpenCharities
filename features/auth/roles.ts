@@ -13,12 +13,16 @@ export type Permission =
   | "pay_out"
   /** Payment settings (US-18 surface). */
   | "manage_payment_settings"
+  /** US-05: marking recipients as verified (a check before money moves). */
+  | "verify_recipients"
+  /** US-05: editing the fundraiser's own restriction list. */
+  | "manage_restrictions"
   /** Inviting staff, changing roles, removing access. */
   | "manage_team";
 
 const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
-  administrator: ["plan", "pay_out", "manage_payment_settings", "manage_team"],
-  approver: ["plan", "pay_out"],
+  administrator: ["plan", "pay_out", "verify_recipients", "manage_restrictions", "manage_payment_settings", "manage_team"],
+  approver: ["plan", "pay_out", "verify_recipients"],
   planner: ["plan"],
 };
 

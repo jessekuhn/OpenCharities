@@ -5,14 +5,15 @@ import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Button, Card } from "@/components/brand";
 import { getStaffNames } from "@/features/auth";
+import { BlockList } from "@/features/restrictions/BlockList";
 import { Link } from "@/i18n/routing";
 import { payOutRunAction } from "./actions";
 import { getPayoutRunRepository } from "./get-repository";
 import { PotSummary } from "./PotSummary";
 import { formatCode, runTotalCents, type PayoutState } from "./run";
 
-const STATE_TONE: Record<PayoutState, string> = { planned: "info", paid_out: "warning", confirmed: "success" };
-const NOTICES = ["paid_out", "nothing_to_pay", "not_test_mode"] as const;
+const STATE_TONE: Record<PayoutState, string> = { planned: "info", blocked: "risk", paid_out: "warning", confirmed: "success" };
+const NOTICES = ["paid_out", "paid_out_some_blocked", "all_blocked_now", "nothing_to_pay", "not_test_mode"] as const;
 
 /**
  * US-04: one run: every payout with reference, recipient ID, amount, route and state.
@@ -45,6 +46,7 @@ export async function RunDetailScreen({
   const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host") ?? "localhost:3001"}`;
   const planned = run.payouts.filter((p) => p.state === "planned").length;
   const confirmed = run.payouts.filter((p) => p.state === "confirmed").length;
+  const blocked = run.payouts.filter((p) => p.state === "blocked").length;
   const shownNotice = NOTICES.find((n) => n === notice);
 
   return (
@@ -63,11 +65,17 @@ export async function RunDetailScreen({
             at: when(run.createdAt),
           })}
         </p>
+        {blocked > 0 ? (
+          <div role="status" className="oc-alert" data-tone="warning" data-testid="run-blocked">
+            <Ban size={20} aria-hidden="true" className="oc-alert-icon" />
+            <span>{t("blockedSummary", { count: blocked })}</span>
+          </div>
+        ) : null}
       </section>
 
       {shownNotice ? (
-        <div role="status" className="oc-alert" data-tone={shownNotice === "paid_out" ? "success" : undefined} data-testid="run-notice">
-          {shownNotice === "paid_out" ? <CircleCheck size={20} aria-hidden="true" className="oc-alert-icon" /> : <Ban size={20} aria-hidden="true" className="oc-alert-icon" />}
+        <div role="status" className="oc-alert" data-tone={shownNotice.startsWith("paid_out") ? "success" : undefined} data-testid="run-notice">
+          {shownNotice.startsWith("paid_out") ? <CircleCheck size={20} aria-hidden="true" className="oc-alert-icon" /> : <Ban size={20} aria-hidden="true" className="oc-alert-icon" />}
           <span>{t(`notices.${shownNotice}`)}</span>
         </div>
       ) : null}
@@ -85,9 +93,13 @@ export async function RunDetailScreen({
               <Button type="submit">{t("payOut", { count: planned })}</Button>
             </div>
           </form>
+        ) : blocked === run.payouts.length ? (
+          <p className="m-0 text-sm" data-testid="run-all-blocked">
+            {t("allBlocked")}
+          </p>
         ) : (
           <p className="m-0 text-sm" data-testid="run-confirmed-count">
-            {t("confirmedCount", { confirmed, count: run.payouts.length })}
+            {t("confirmedCount", { confirmed, count: run.payouts.length - blocked })}
           </p>
         )}
       </Card>
@@ -120,12 +132,13 @@ export async function RunDetailScreen({
                   <td>
                     <code title={p.recipientId}>{p.recipientId.slice(0, 8)}</code>
                   </td>
-                  <td className="text-right tabular-nums">{euros(p.amountCents)}</td>
+                  <td className="text-right tabular-nums">{p.state === "blocked" ? <s>{euros(p.amountCents)}</s> : euros(p.amountCents)}</td>
                   <td>{t(`routes.${p.route}`)}</td>
                   <td>
                     <span className="oc-badge" data-tone={STATE_TONE[p.state]} data-testid={`state-${p.reference}`}>
                       {t(`states.${p.state}`)}
                     </span>
+                    {p.blocks ? <BlockList blocks={p.blocks} testId={`blocks-${p.reference}`} /> : null}
                   </td>
                   <td>{when(p.paidOutAt)}</td>
                   <td>{when(p.confirmedAt)}</td>
