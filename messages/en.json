@@ -354,7 +354,8 @@
     "proofText": "A read-only page you can share with donors: every payout of this run with reference, amount and state. Sensitive recipients appear only with their recipient ID and country; blocked payouts are left out.",
     "proofCreate": "Create proof link",
     "proofNone": "No proof link yet. Someone who can plan runs can create one.",
-    "passedByException": "Passed by OC policy exception {ids}"
+    "passedByException": "Passed by OC policy exception {ids}",
+    "exceptionEnded": "Planned under OC policy exception {ids}, which had ended by the time of pay-out."
   },
   "Confirm": {
     "_review": "First-pass copy by Group 5, to be reviewed by the team.",
