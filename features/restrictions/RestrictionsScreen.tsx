@@ -47,7 +47,7 @@ export async function RestrictionsScreen({
         const own = list === "own";
         return (
           <Card key={list} accent={own ? "blue" : "lavender"} className="grid gap-3" data-testid={`list-${list}`}>
-            <h2>{t(`sources.${list}`)}</h2>
+            <h2>{own ? t("ownTitle") : t(`sources.${list}`)}</h2>
             <p className="m-0 text-sm">{t(own ? "ownNote" : "fixedNote")}</p>
             {rows.length === 0 ? (
               <p className="oc-muted m-0">{t("empty")}</p>
@@ -57,6 +57,7 @@ export async function RestrictionsScreen({
                   <thead>
                     <tr>
                       <th scope="col">{t("colWhat")}</th>
+                      {own ? <th scope="col">{t("colCategory")}</th> : null}
                       <th scope="col">{t("colReason")}</th>
                       {own ? <th scope="col">{t("colAdded")}</th> : null}
                       {own && canEdit ? (
@@ -72,7 +73,8 @@ export async function RestrictionsScreen({
                       return (
                         <tr key={e.id}>
                           <td>{what}</td>
-                          <td>{e.reason}</td>
+                          {own ? <td>{t(`categories.${e.category ?? "other"}`)}</td> : null}
+                          <td>{e.reason || "–"}</td>
                           {own ? <td>{added(e)}</td> : null}
                           {own && canEdit ? (
                             <td>

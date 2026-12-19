@@ -63,17 +63,17 @@ describe("US-05 restriction check", () => {
   });
 
   it("validates own-list entries", () => {
-    expect(validateEntry({ kind: "region", country: "ua", region: "Donetsk", reason: "x" }, isKnownCountry)).toEqual({
+    expect(validateEntry({ kind: "region", country: "ua", region: "Donetsk", reason: "x", category: "other" }, isKnownCountry)).toEqual({
       ok: true,
-      entry: { kind: "region", country: "UA", region: "Donetsk", reason: "x" },
+      entry: { kind: "region", country: "UA", region: "Donetsk", reason: "x", category: "other" },
     });
-    expect(validateEntry({ kind: "name", name: "", reason: "" }, isKnownCountry)).toEqual({ ok: false, problems: ["name_missing", "reason_missing"] });
-    expect(validateEntry({ kind: "country", country: "ZZ", reason: "x" }, isKnownCountry)).toEqual({ ok: false, problems: ["country_unknown"] });
+    expect(validateEntry({ kind: "name", name: "", reason: "" }, isKnownCountry)).toEqual({ ok: false, problems: ["name_missing", "category_missing"] });
+    expect(validateEntry({ kind: "country", country: "ZZ", reason: "x", category: "other" }, isKnownCountry)).toEqual({ ok: false, problems: ["country_unknown"] });
   });
 
   it("has a message for every list, problem, state and notice", () => {
     for (const s of ["verification", "legal", "oc_policy", "own"]) expect(en.Restrictions.sources).toHaveProperty(s);
-    for (const p of ["kind_invalid", "country_missing", "country_unknown", "region_missing", "name_missing", "reason_missing"]) {
+    for (const p of ["kind_invalid", "country_missing", "country_unknown", "region_missing", "name_missing", "category_missing"]) {
       expect(en.Restrictions.problems).toHaveProperty(p);
     }
     expect(en.Runs.states).toHaveProperty("blocked");
@@ -88,7 +88,7 @@ describe("US-05 restriction check", () => {
 
   it("checks permissions in the server actions", async () => {
     const restrictions = await readFile(path.join(__dirname, "actions.ts"), "utf8");
-    expect(restrictions.match(/"manage_restrictions"\)/g)).toHaveLength(2);
+    expect(restrictions.match(/"manage_restrictions"\)/g)).toHaveLength(3);
     const recipients = await readFile(path.join(__dirname, "../recipients/actions.ts"), "utf8");
     expect(recipients).toContain('requireStaff(locale, back, "verify_recipients")');
   });
@@ -149,7 +149,7 @@ describe("US-05 runs with blocked payouts", () => {
 
   it("keeps each fundraiser's own list apart", async () => {
     const store = createJsonFileStore(dir);
-    await createStoreRestrictionRepository(store, "fundraiser-a").add({ kind: "country", country: "AT", reason: "x" }, "staff-a", at);
+    await createStoreRestrictionRepository(store, "fundraiser-a").add({ kind: "country", country: "AT", reason: "x", category: "other" }, "staff-a", at);
     expect(await createStoreRestrictionRepository(store, "fundraiser-b").own()).toEqual([]);
     expect((await createStoreRestrictionRepository(store, "fundraiser-a").all()).length).toBe(FIXED_ENTRIES.length + 1);
   });

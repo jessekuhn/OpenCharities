@@ -11,7 +11,7 @@ export interface RestrictionRepository {
   /** Fixed lists first, then the own list (oldest first). */
   all(): Promise<RestrictionEntry[]>;
   own(): Promise<RestrictionEntry[]>;
-  add(entry: Pick<RestrictionEntry, "kind" | "country" | "region" | "name" | "reason">, addedBy: string, at: Date): Promise<RestrictionEntry>;
+  add(entry: Pick<RestrictionEntry, "kind" | "country" | "region" | "name" | "reason" | "category">, addedBy: string, at: Date): Promise<RestrictionEntry>;
   /** Removes an own-list entry; the fixed lists cannot be changed here. */
   remove(id: string): Promise<boolean>;
 }

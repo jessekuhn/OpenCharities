@@ -5,7 +5,9 @@ import { CircleCheck } from "lucide-react";
 import { getFormatter } from "next-intl/server";
 import { Card } from "@/components/brand";
 import { getStaffNames } from "@/features/auth";
+import { restrictRecipientAction } from "@/features/restrictions/actions";
 import { BlockList } from "@/features/restrictions/BlockList";
+import { CategorySelect } from "@/features/restrictions/EntryForm";
 import { getRestrictionCheck } from "@/features/restrictions/get-repository";
 import { Link } from "@/i18n/routing";
 import { removeRecipientAction, verifyRecipientAction } from "./actions";
@@ -20,12 +22,15 @@ export async function RecipientEditScreen({
   id,
   notice,
   canVerify,
+  canRestrict,
 }: {
   locale: string;
   fundraiserId: string;
   id: string;
   notice?: string;
   canVerify: boolean;
+  /** US-23: administrators can put this recipient on the organization's restriction list. */
+  canRestrict: boolean;
 }) {
   await connection();
   const t = await getTranslations({ locale, namespace: "Recipients" });
@@ -49,6 +54,12 @@ export async function RecipientEditScreen({
         </Link>
         <h1>{t("editTitle", { name: recipient.name })}</h1>
       </section>
+      {notice === "restricted" || notice === "category_missing" ? (
+        <p role="status" className="oc-alert" data-tone={notice === "restricted" ? "success" : undefined} data-testid="restrict-notice">
+          <CircleCheck size={20} aria-hidden="true" className="oc-alert-icon" />
+          {t(`${notice}Notice`)}
+        </p>
+      ) : null}
       {notice === "verified" ? (
         <p role="status" className="oc-alert" data-tone="success" data-testid="verify-notice">
           <CircleCheck size={20} aria-hidden="true" className="oc-alert-icon" />
@@ -94,6 +105,25 @@ export async function RecipientEditScreen({
         <h2>{t("changeLogTitle")}</h2>
         <ChangeLog locale={locale} fundraiserId={fundraiserId} changes={changes} showRecipient={false} />
       </Card>
+      {canRestrict ? (
+        <Card accent="yellow" className="grid gap-3" data-testid="restrict-recipient">
+          <h2>{t("restrictTitle")}</h2>
+          <p className="m-0 text-sm">{t("restrictText")}</p>
+          <form action={restrictRecipientAction} className="grid gap-3">
+            <input type="hidden" name="recipientId" value={recipient.id} />
+            <CategorySelect id="restrict-category" />
+            <label className="grid gap-1 text-sm font-semibold" htmlFor="restrict-reason">
+              {t("restrictDetails")}
+              <input id="restrict-reason" name="reason" className="oc-input font-normal" />
+            </label>
+            <div>
+              <button type="submit" className="oc-btn" data-variant="secondary">
+                {t("restrictNamed", { name: recipient.name })}
+              </button>
+            </div>
+          </form>
+        </Card>
+      ) : null}
       <Card accent="yellow" className="grid gap-3">
         <h2>{t("removeTitle")}</h2>
         <p className="m-0 text-sm">{t("removeText")}</p>
