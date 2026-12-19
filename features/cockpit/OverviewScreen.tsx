@@ -3,7 +3,8 @@ import { getTranslations } from "next-intl/server";
 import { Card } from "@/components/brand";
 import { fundraiserName, type Permission } from "@/features/auth";
 
-const DENIED: readonly Permission[] = ["plan", "pay_out", "manage_payment_settings", "manage_team"];
+// Permissions (US-33, US-05) and the OC review queue (US-19) that can send someone back here.
+const DENIED = ["plan", "pay_out", "verify_recipients", "manage_restrictions", "manage_payment_settings", "manage_team", "oc_admin"] as const;
 
 /** Start screen of the module. Grows as stories add screens (run overview, pot balance, ...). */
 export async function OverviewScreen({ locale, fundraiserId, denied }: { locale: string; fundraiserId: string; denied?: string }) {

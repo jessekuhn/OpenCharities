@@ -23,8 +23,8 @@
     "sectionOc": "OpenCharities",
     "navReview": "Review queue",
     "accountInactive": {
-      "rejected": "Your account is not active: the payment provider rejected it ({reason}). You cannot fund the pot or create or pay out runs. OpenCharities will contact you; you can resubmit at the provider.",
-      "review": "Your account is not active yet: the payment provider holds it for review ({reason}). You cannot fund the pot or create or pay out runs until OpenCharities or the provider clears it.",
+      "rejected": "Your account is not active: the payment provider rejected it. Provider's reason: {reason} You cannot fund the pot or create or pay out runs. OpenCharities will contact you; you can resubmit at the provider.",
+      "review": "Your account is not active yet: the payment provider holds it for review. Provider's reason: {reason} You cannot fund the pot or create or pay out runs until it is cleared.",
       "approved": "Your account is not active. You cannot fund the pot or create or pay out runs. Please contact OpenCharities."
     },
     "accountClosed": "This account was closed by OpenCharities. You can still read your data, but you cannot fund the pot or create or pay out runs."
