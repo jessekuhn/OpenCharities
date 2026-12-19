@@ -1,0 +1,50 @@
+import type { Payout } from "@/features/payout-runs/run";
+
+/**
+ * US-14: what a donor or anyone with a proof link may see of one payout.
+ * Built field by field (never by copying the payout or recipient), so nothing
+ * else can leak. A sensitive recipient shows only the recipient ID and country.
+ */
+export interface ProofPayout {
+  reference: string;
+  /** Short recipient ID, e.g. "1a2b3c4d"; always shown. */
+  recipientId: string;
+  /** Null for sensitive recipients. */
+  name: string | null;
+  country: string;
+  /** Null for sensitive recipients or when no region is set. */
+  region: string | null;
+  sensitive: boolean;
+  amountCents: number;
+  state: "planned" | "paid_out" | "confirmed";
+  paidOutAt: string | null;
+  confirmedAt: string | null;
+}
+
+export interface ProofRecipient {
+  name: string;
+  country: string;
+  region?: string;
+  sensitive?: boolean;
+}
+
+/**
+ * Blocked payouts are left out: nothing was paid, and showing them would reveal
+ * a restriction (US-05). An unknown recipient is treated as sensitive.
+ */
+export function toProofPayout(p: Payout, recipient: ProofRecipient | undefined): ProofPayout | null {
+  if (p.state === "blocked") return null;
+  const sensitive = !recipient || recipient.sensitive === true;
+  return {
+    reference: p.reference,
+    recipientId: p.recipientId.slice(0, 8),
+    name: sensitive ? null : recipient.name,
+    country: recipient?.country ?? "",
+    region: sensitive ? null : (recipient.region ?? null),
+    sensitive,
+    amountCents: p.amountCents,
+    state: p.state,
+    paidOutAt: p.paidOutAt ?? null,
+    confirmedAt: p.confirmedAt ?? null,
+  };
+}

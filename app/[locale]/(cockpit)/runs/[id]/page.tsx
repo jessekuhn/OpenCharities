@@ -11,5 +11,5 @@ export default async function RunDetailPage({
   const { locale, id } = await params;
   const staff = await requireStaff(locale, `/runs/${id}`);
   const { notice } = await searchParams;
-  return <RunDetailScreen locale={locale} fundraiserId={staff.fundraiserId} canPayOut={can(staff.role, "pay_out")} id={id} notice={typeof notice === "string" ? notice : undefined} />;
+  return <RunDetailScreen locale={locale} fundraiserId={staff.fundraiserId} canPayOut={can(staff.role, "pay_out")} canPlan={can(staff.role, "plan")} id={id} notice={typeof notice === "string" ? notice : undefined} />;
 }

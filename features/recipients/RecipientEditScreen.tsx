@@ -83,6 +83,7 @@ export async function RecipientEditScreen({
             name: recipient.name,
             country: recipient.country,
             region: recipient.region,
+            sensitive: recipient.sensitive,
             method: recipient.method,
             iban: recipient.iban,
             walletAddress: recipient.walletAddress,

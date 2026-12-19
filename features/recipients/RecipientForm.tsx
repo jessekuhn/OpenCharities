@@ -33,6 +33,12 @@ export function RecipientForm({ recipient }: { recipient?: RecipientInput & { id
         className="uppercase"
       />
       <Input id="r-region" name="region" label={t("regionLabel")} hint={t("regionHint")} defaultValue={values?.region ?? ""} />
+      <label className="oc-choice">
+        <input type="checkbox" name="sensitive" defaultChecked={Boolean(values?.sensitive)} />
+        <span>
+          {t("sensitiveLabel")} <span className="oc-muted block text-sm">{t("sensitiveHint")}</span>
+        </span>
+      </label>
       <fieldset className="m-0 grid gap-1 border-0 p-0">
         <legend className="mb-1 text-sm font-semibold">{t("methodLegend")}</legend>
         {(["bank", "wallet"] as const).map((m) => (
