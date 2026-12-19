@@ -262,7 +262,13 @@
     "checksClearText": "No restriction list applies. Payouts can go ahead.",
     "sensitiveLabel": "Sensitive recipient",
     "sensitiveHint": "Donors and public proof links show only the recipient ID and country, never the name or region. Staff still see everything.",
-    "sensitiveBadge": "Sensitive"
+    "sensitiveBadge": "Sensitive",
+    "restrictTitle": "Put on your organization's restriction list",
+    "restrictText": "For people you no longer work with. Payouts to this name in this country are then blocked in every run, even from old recipient lists or a re-import. Administrators can remove the entry on the Restrictions screen.",
+    "restrictDetails": "Details (optional)",
+    "restrictNamed": "Restrict {name}",
+    "restrictedNotice": "Added to your organization's restriction list. Payouts to this recipient are blocked from now on, also when a planned run is paid out.",
+    "category_missingNotice": "Choose a reason category first."
   },
   "Runs": {
     "_review": "First-pass copy by Group 5, to be reviewed by the team.",
@@ -462,12 +468,12 @@
       "verification": "Not verified",
       "legal": "Legal list",
       "oc_policy": "OC policy list",
-      "own": "Our own list"
+      "own": "On your organization's restriction list"
     },
     "fixedNote": "Simulated example data for this prototype, not a real sanctions screening. Read-only.",
-    "ownNote": "Your fundraiser's own rules. Administrators can add and remove entries.",
+    "ownNote": "Your organization's own rules: people, countries or regions you no longer work with. Only staff of your organization see this list; administrators add and remove entries. Each entry records who added it and when.",
     "colWhat": "What it stops",
-    "colReason": "Reason",
+    "colReason": "Details",
     "colAdded": "Added",
     "colActions": "Actions",
     "empty": "No entries yet.",
@@ -488,8 +494,8 @@
     "regionHint": "As written on the recipient, for example Crimea.",
     "nameLabel": "Recipient name",
     "nameHint": "Matched without case, accents or punctuation.",
-    "reasonLabel": "Reason shown to staff",
-    "reasonHint": "Plain language, for example: Board decision of 3 Dec 2026.",
+    "reasonLabel": "Details (optional)",
+    "reasonHint": "For example: board decision of 3 Dec 2026.",
     "add": "Add entry",
     "saving": "Saving…",
     "saved": "Entry added. It applies to new runs and when runs are paid out.",
@@ -499,8 +505,19 @@
       "country_unknown": "This country code is not known. Use two letters, for example UA.",
       "region_missing": "Enter the region.",
       "name_missing": "Enter the recipient name.",
-      "reason_missing": "Enter a reason, so staff know why a payout is stopped."
-    }
+      "category_missing": "Choose a reason category."
+    },
+    "ownTitle": "Your organization's restriction list",
+    "categoryLabel": "Reason category",
+    "categoryChoose": "Choose a category",
+    "categories": {
+      "no_longer_partner": "No longer working with us",
+      "misuse_suspected": "Suspected misuse of funds",
+      "safeguarding": "Safeguarding concern",
+      "duplicate_or_error": "Duplicate or entered by mistake",
+      "other": "Other reason"
+    },
+    "colCategory": "Category"
   },
   "Proof": {
     "title": "Payout proof",

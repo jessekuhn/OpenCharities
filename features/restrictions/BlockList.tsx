@@ -9,7 +9,8 @@ export function BlockList({ blocks, testId }: { blocks: readonly Block[]; testId
       {blocks.map((b, i) => (
         <li key={i}>
           <strong>{t(`sources.${b.source}`)}</strong>
-          {b.match ? ` · ${b.match}` : ""}: {b.reason}
+          {[b.category ? t(`categories.${b.category}`) : "", b.match].filter(Boolean).map((part) => ` · ${part}`)}
+          {b.reason ? `: ${b.reason}` : ""}
         </li>
       ))}
     </ul>

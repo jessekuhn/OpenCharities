@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 import { Button, Input } from "@/components/brand";
 import { addEntryAction } from "./actions";
-import { ENTRY_KINDS, type EntryKind } from "./lists";
+import { ENTRY_KINDS, REASON_CATEGORIES, type EntryKind } from "./lists";
 import { INITIAL_ENTRY_FORM_STATE } from "./state";
 
 /** US-05: adds a country, region or name to the fundraiser's own restriction list. */
@@ -38,7 +38,8 @@ export function EntryForm() {
         className="uppercase"
       />
       {kind === "region" ? <Input id="e-region" name="region" required label={t("regionLabel")} hint={t("regionHint")} defaultValue={values?.region ?? ""} /> : null}
-      <Input id="e-reason" name="reason" required label={t("reasonLabel")} hint={t("reasonHint")} defaultValue={values?.reason ?? ""} />
+      <CategorySelect id="e-category" defaultValue={values?.category} />
+      <Input id="e-reason" name="reason" label={t("reasonLabel")} hint={t("reasonHint")} defaultValue={values?.reason ?? ""} />
       <div>
         <Button type="submit" disabled={pending} aria-busy={pending || undefined}>
           {pending ? t("saving") : t("add")}
@@ -61,5 +62,25 @@ export function EntryForm() {
         </div>
       ) : null}
     </form>
+  );
+}
+
+/** US-23: the reason category, required for every own-list entry. */
+export function CategorySelect({ id, defaultValue }: { id: string; defaultValue?: string }) {
+  const t = useTranslations("Restrictions");
+  return (
+    <label className="grid gap-1 text-sm font-semibold" htmlFor={id}>
+      {t("categoryLabel")}
+      <select id={id} name="category" required defaultValue={defaultValue ?? ""} className="oc-input font-normal">
+        <option value="" disabled>
+          {t("categoryChoose")}
+        </option>
+        {REASON_CATEGORIES.map((c) => (
+          <option key={c} value={c}>
+            {t(`categories.${c}`)}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }

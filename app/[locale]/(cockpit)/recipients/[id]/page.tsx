@@ -11,5 +11,5 @@ export default async function RecipientEditPage({
   const { locale, id } = await params;
   const { notice } = await searchParams;
   const staff = await requireStaff(locale, `/recipients/${id}`);
-  return <RecipientEditScreen locale={locale} fundraiserId={staff.fundraiserId} id={id} notice={notice} canVerify={can(staff.role, "verify_recipients")} />;
+  return <RecipientEditScreen locale={locale} fundraiserId={staff.fundraiserId} id={id} notice={notice} canVerify={can(staff.role, "verify_recipients")} canRestrict={can(staff.role, "manage_restrictions")} />;
 }

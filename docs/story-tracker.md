@@ -39,7 +39,8 @@ US-18 is a standing rule, not a one-off story. Every later story is checked agai
 | US-33 Invite staff, assign roles, remove access (Must) | in review | `feature/US-33-team-roles` | `features/auth/roles.ts`, `features/auth/team.ts`, `features/team`, `app/[locale]/(cockpit)/team`, `app/[locale]/invite` | `features/auth/team.test.ts`, `features/auth/auth.test.ts`, `features/auth/guard.test.ts` |
 | US-05 Block unverified or restricted recipients, countries, regions (Must) | done | `feature/US-05-restrictions` | `features/restrictions`, `features/recipients` (verified, region), `features/payout-runs` (blocked state), `app/[locale]/(cockpit)/restrictions` | `features/restrictions/restrictions.test.ts`, `features/payout-runs/*.test.ts` |
 | US-14 Hide sensitive recipients from donors and public proof (Must) | done | `feature/US-14-sensitive-recipients` | `features/proof`, `features/recipients` (sensitive flag), `app/[locale]/proof/[token]` | `features/proof/proof.test.ts` |
-| US-19 OC review queue for provider-rejected or held accounts (Must) | in review | `feature/US-19-review-queue` | `features/review`, `features/auth` (OC admin, demo fundraisers C and D), `app/[locale]/(cockpit)/review` | `features/review/review.test.ts`, `features/auth/guard.test.ts` |
+| US-19 OC review queue for provider-rejected or held accounts (Must) | done | `feature/US-19-review-queue` | `features/review`, `features/auth` (OC admin, demo fundraisers C and D), `app/[locale]/(cockpit)/review` | `features/review/review.test.ts`, `features/auth/guard.test.ts` |
+| US-23 Our organization's own restriction list (Should) | in review | `feature/US-23-own-restriction-list` | `features/restrictions` (categories, restrict from the recipient page), `features/recipients/RecipientEditScreen.tsx` | `features/restrictions/own-list.test.ts`, `features/restrictions/restrictions.test.ts` |
 
 ## Manual tests
 
@@ -196,6 +197,17 @@ New demo logins: `oc-admin@example.org` / `test-pass-oc` (OC admin), `staff-c@ex
 5. Open **Fundraiser D**, click **Activate account**. Sign in as `staff-d@example.org`: no note, top-up works.
 6. As `staff-a@example.org`, open `/en/review`: refused ("Only OpenCharities admins …").
 7. Optional: close Fundraiser C. Its staff see "This account was closed", and the case takes no further decisions.
+
+### US-23: our organization's own restriction list
+
+Builds on US-05 (own list) with the story's wording, reason categories and a shortcut on the recipient page.
+
+1. Sign in as `staff-a@example.org` / `test-pass-a`. Open a verified recipient, e.g. Jonas Berger. Under **Put on your organization's restriction list**, choose **No longer working with us**, optionally add details, click **Restrict Jonas Berger**.
+2. The recipient's **Checks before payout** now say "On your organization's restriction list · No longer working with us · Name Jonas Berger, Austria".
+3. Open **Restrictions**: **Your organization's restriction list** shows the entry with category, details, and who added it and when. Adding an entry without a category is refused ("Choose a reason category.").
+4. Create a run with Jonas and another verified recipient: Jonas's payout is **Blocked** with "On your organization's restriction list" and the category; the other is planned.
+5. Sign in as `staff-b@example.org` / `test-pass-b`: B's **Restrictions** page does not show A's entry. As `oc-admin@example.org` the page is not reachable. A Planner of A can read the list but has no add, remove or restrict.
+6. Remove the entry on **Restrictions** afterwards.
 
 ## How to run any version
 

@@ -13,6 +13,10 @@ export const LIST_IDS: readonly ListId[] = ["legal", "oc_policy", "own"];
 export type EntryKind = "country" | "region" | "name";
 export const ENTRY_KINDS: readonly EntryKind[] = ["country", "region", "name"];
 
+/** US-23: why our organization stopped someone; shown with every blocked payout. */
+export const REASON_CATEGORIES = ["no_longer_partner", "misuse_suspected", "safeguarding", "duplicate_or_error", "other"] as const;
+export type ReasonCategory = (typeof REASON_CATEGORIES)[number];
+
 export interface RestrictionEntry {
   id: string;
   list: ListId;
@@ -23,8 +27,10 @@ export interface RestrictionEntry {
   region?: string;
   /** Recipient name (name entries). */
   name?: string;
-  /** Plain-language reason shown to staff when a payout is stopped. */
+  /** Plain-language reason shown to staff when a payout is stopped (optional details on the own list). */
   reason: string;
+  /** US-23: own list only; older entries without one count as "other". */
+  category?: ReasonCategory;
   /** Own list only: staff account id and time. */
   addedBy?: string;
   addedAt?: string;
@@ -37,6 +43,8 @@ export interface Block {
   /** What matched, e.g. "Region Crimea, Ukraine"; empty for verification. */
   match: string;
   reason: string;
+  /** US-23: the reason category of an own-list entry. */
+  category?: ReasonCategory;
 }
 
 /** Simulated example data for the prototype (US-18): not a real sanctions screening. */
@@ -90,18 +98,21 @@ export function findBlocks(r: CheckedRecipient, entries: readonly RestrictionEnt
   const blocks: Block[] = [];
   if (!r.verifiedAt) blocks.push({ source: "verification", match: "", reason: "The recipient has not been verified yet." });
   for (const entry of entries) {
-    if (matches(entry, r)) blocks.push({ source: entry.list, match: describeEntry(entry, countryName), reason: entry.reason });
+    if (!matches(entry, r)) continue;
+    const block: Block = { source: entry.list, match: describeEntry(entry, countryName), reason: entry.reason };
+    blocks.push(entry.list === "own" ? { ...block, category: entry.category ?? "other" } : block);
   }
   return blocks;
 }
 
-export type EntryProblem = "kind_invalid" | "country_missing" | "country_unknown" | "region_missing" | "name_missing" | "reason_missing";
+export type EntryProblem = "kind_invalid" | "country_missing" | "country_unknown" | "region_missing" | "name_missing" | "category_missing";
 
 export interface RawEntry {
   kind?: string;
   country?: string;
   region?: string;
   name?: string;
+  category?: string;
   reason?: string;
 }
 
@@ -109,12 +120,13 @@ export interface RawEntry {
 export function validateEntry(
   raw: RawEntry,
   isKnownCountry: (code: string) => boolean,
-): { ok: true; entry: Pick<RestrictionEntry, "kind" | "country" | "region" | "name" | "reason"> } | { ok: false; problems: EntryProblem[] } {
+): { ok: true; entry: Pick<RestrictionEntry, "kind" | "country" | "region" | "name" | "reason" | "category"> } | { ok: false; problems: EntryProblem[] } {
   const kind = (raw.kind ?? "").trim() as EntryKind;
   const country = (raw.country ?? "").trim().toUpperCase();
   const region = (raw.region ?? "").trim().replace(/\s+/g, " ");
   const name = (raw.name ?? "").trim().replace(/\s+/g, " ");
   const reason = (raw.reason ?? "").trim();
+  const category = (raw.category ?? "").trim() as ReasonCategory;
   const problems: EntryProblem[] = [];
   if (!ENTRY_KINDS.includes(kind)) problems.push("kind_invalid");
   if (kind !== "name" || country) {
@@ -123,13 +135,14 @@ export function validateEntry(
   }
   if (kind === "region" && !region) problems.push("region_missing");
   if (kind === "name" && !name) problems.push("name_missing");
-  if (!reason) problems.push("reason_missing");
+  if (!REASON_CATEGORIES.includes(category)) problems.push("category_missing");
   if (problems.length > 0) return { ok: false, problems };
   return {
     ok: true,
     entry: {
       kind,
       reason,
+      category,
       ...(country ? { country } : {}),
       ...(kind === "region" ? { region } : {}),
       ...(kind === "name" ? { name } : {}),
