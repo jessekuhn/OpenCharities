@@ -24,6 +24,7 @@ export interface PayoutRunRepository {
     createdBy: string,
     at: Date,
     blocksFor?: (recipient: Recipient) => Block[],
+    marksFor?: (recipient: Recipient) => string[],
   ): Promise<{ ok: true; run: PayoutRun } | { ok: false; refusal: RunRefusal }>;
   /** True when the recipient appears in any run (US-03 then archives instead of deleting). */
   hasPayoutsFor(recipientId: string): Promise<boolean>;
@@ -50,11 +51,11 @@ export function createStorePayoutRunRepository(store: DocumentStore, fundraiserI
     async get(id) {
       return (await runs()).find((r) => r.id === id) ?? null;
     },
-    async create(recipients, amountEachCents, balanceCents, createdBy, at, blocksFor) {
+    async create(recipients, amountEachCents, balanceCents, createdBy, at, blocksFor, marksFor) {
       let outcome: { ok: true; run: PayoutRun } | { ok: false; refusal: RunRefusal } = { ok: false, refusal: { reason: "no_recipients" } };
       await store.update<RunsDocument>(DOCUMENT, (current) => {
         const existingRuns = current?.runs ?? [];
-        outcome = planRun({ recipients, amountEachCents, balanceCents, existingRuns, blocksFor }, { runId: randomUUID(), payoutId: randomUUID }, createdBy, at);
+        outcome = planRun({ recipients, amountEachCents, balanceCents, existingRuns, blocksFor, marksFor }, { runId: randomUUID(), payoutId: randomUUID }, createdBy, at);
         return outcome.ok ? { runs: [...existingRuns, outcome.run] } : { runs: existingRuns };
       });
       return outcome;

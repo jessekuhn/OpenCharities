@@ -40,7 +40,8 @@ US-18 is a standing rule, not a one-off story. Every later story is checked agai
 | US-05 Block unverified or restricted recipients, countries, regions (Must) | done | `feature/US-05-restrictions` | `features/restrictions`, `features/recipients` (verified, region), `features/payout-runs` (blocked state), `app/[locale]/(cockpit)/restrictions` | `features/restrictions/restrictions.test.ts`, `features/payout-runs/*.test.ts` |
 | US-14 Hide sensitive recipients from donors and public proof (Must) | done | `feature/US-14-sensitive-recipients` | `features/proof`, `features/recipients` (sensitive flag), `app/[locale]/proof/[token]` | `features/proof/proof.test.ts` |
 | US-19 OC review queue for provider-rejected or held accounts (Must) | done | `feature/US-19-review-queue` | `features/review`, `features/auth` (OC admin, demo fundraisers C and D), `app/[locale]/(cockpit)/review` | `features/review/review.test.ts`, `features/auth/guard.test.ts` |
-| US-23 Our organization's own restriction list (Should) | in review | `feature/US-23-own-restriction-list` | `features/restrictions` (categories, restrict from the recipient page), `features/recipients/RecipientEditScreen.tsx` | `features/restrictions/own-list.test.ts`, `features/restrictions/restrictions.test.ts` |
+| US-23 Our organization's own restriction list (Should) | done | `feature/US-23-own-restriction-list` | `features/restrictions` (categories, restrict from the recipient page), `features/recipients/RecipientEditScreen.tsx` | `features/restrictions/own-list.test.ts`, `features/restrictions/restrictions.test.ts` |
+| US-30 Global legal list (no override) and OC policy exceptions (Must) | in review | `feature/US-30-policy-exceptions` | `features/restrictions` (exceptions, PolicyScreen), `app/[locale]/(cockpit)/policy` | `features/restrictions/exceptions.test.ts` |
 
 ## Manual tests
 
@@ -208,6 +209,15 @@ Builds on US-05 (own list) with the story's wording, reason categories and a sho
 4. Create a run with Jonas and another verified recipient: Jonas's payout is **Blocked** with "On your organization's restriction list" and the category; the other is planned.
 5. Sign in as `staff-b@example.org` / `test-pass-b`: B's **Restrictions** page does not show A's entry. As `oc-admin@example.org` the page is not reachable. A Planner of A can read the list but has no add, remove or restrict.
 6. Remove the entry on **Restrictions** afterwards.
+
+### US-30: global legal list (no override) and OC policy exceptions
+
+1. As `staff-a@example.org` / `test-pass-a`, add a recipient in country `AQ` (Antarctica, on the simulated OC policy list) and mark them verified: **Checks** show **Blocked · OC policy list**. Create a run with them and one other verified recipient: their payout is **Blocked**.
+2. Sign in as `oc-admin@example.org` / `test-pass-oc` → **Global lists and exceptions**. The legal list says no setting lets a payout through; there is no way to choose a legal entry for an exception.
+3. Grant an exception: entry **Country Antarctica**, fundraiser **Fundraiser A (demo)**, a reason, an end date in the future. It is listed as **EXC-0001 · Active** with your name and time. A missing reason or a past date is refused.
+4. As `staff-a@example.org`, create a new run with the Antarctica recipient: the payout is **Planned** with "Passed by OC policy exception EXC-0001".
+5. As `staff-b@example.org` / `test-pass-b`, a recipient in `AQ` is still blocked (the exception is only for A). A recipient in `KP` (legal list) is blocked for everyone.
+6. As OC admin, click **End now**: status "Ended early by …". A new run of A blocks the Antarctica payout again; a planned payout from step 4 is blocked when paid out. An exception also ends by itself at 00:00 UTC on its end date.
 
 ## How to run any version
 

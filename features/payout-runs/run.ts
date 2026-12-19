@@ -35,6 +35,8 @@ export interface Payout {
   blocks?: Block[];
   /** US-05: when it was blocked (at planning or when the run was paid out). */
   blockedAt?: string;
+  /** US-30: OC policy exceptions that let this payout pass, e.g. ["EXC-0001"]. */
+  exceptionIds?: string[];
 }
 
 export interface PayoutRun {
@@ -78,6 +80,8 @@ export interface PlanInput {
   existingRuns: readonly PayoutRun[];
   /** US-05: why each recipient must not be paid; empty or missing means the payout may go ahead. */
   blocksFor?: (recipient: Recipient) => Block[];
+  /** US-30: exception IDs that let a recipient pass an OC policy entry. */
+  marksFor?: (recipient: Recipient) => string[];
 }
 
 /**
@@ -127,7 +131,9 @@ export function planRun(
           state: "planned",
         };
         const reasons = blocks.get(r.id)!;
-        return reasons.length > 0 ? { ...payout, state: "blocked", blocks: reasons, blockedAt: at.toISOString() } : payout;
+        if (reasons.length > 0) return { ...payout, state: "blocked", blocks: reasons, blockedAt: at.toISOString() };
+        const marks = input.marksFor?.(r) ?? [];
+        return marks.length > 0 ? { ...payout, exceptionIds: marks } : payout;
       }),
     },
   };
