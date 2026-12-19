@@ -22,7 +22,18 @@ export interface StaffAccount {
 export const FUNDRAISERS: readonly Fundraiser[] = [
   { id: "fundraiser-a", name: "Fundraiser A (demo)" },
   { id: "fundraiser-b", name: "Fundraiser B (demo)" },
+  // US-19: the provider rejected C and holds D for review (simulated), so both start inactive.
+  { id: "fundraiser-c", name: "Fundraiser C (demo)" },
+  { id: "fundraiser-d", name: "Fundraiser D (demo)" },
+  { id: "opencharities", name: "OpenCharities (OC admin)" },
 ];
+
+/** US-19: accounts of this organization are OC admins: they work the review queue, not a fundraiser's funds. */
+export const OC_FUNDRAISER_ID = "opencharities";
+
+export function isOcAdmin(staff: { fundraiserId: string }): boolean {
+  return staff.fundraiserId === OC_FUNDRAISER_ID;
+}
 
 export const DEMO_ACCOUNTS: readonly StaffAccount[] = [
   {
@@ -38,6 +49,27 @@ export const DEMO_ACCOUNTS: readonly StaffAccount[] = [
     name: "Bo (staff, B)",
     fundraiserId: "fundraiser-b",
     demoPassword: "test-pass-b",
+  },
+  {
+    id: "staff-c",
+    email: "staff-c@example.org",
+    name: "Cam (staff, C)",
+    fundraiserId: "fundraiser-c",
+    demoPassword: "test-pass-c",
+  },
+  {
+    id: "staff-d",
+    email: "staff-d@example.org",
+    name: "Dee (staff, D)",
+    fundraiserId: "fundraiser-d",
+    demoPassword: "test-pass-d",
+  },
+  {
+    id: "oc-admin",
+    email: "oc-admin@example.org",
+    name: "Ola (OC admin)",
+    fundraiserId: "opencharities",
+    demoPassword: "test-pass-oc",
   },
 ];
 

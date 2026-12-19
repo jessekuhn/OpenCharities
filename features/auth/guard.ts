@@ -9,7 +9,8 @@ export const PUBLIC_ACTION_FILES: readonly string[] = ["features/confirm-receipt
 
 /**
  * US-01 guard rules: every planning page and every server action outside
- * features/auth checks the session with `requireStaff` before doing anything.
+ * features/auth checks the session with `requireStaff` (or, for the OC review
+ * queue of US-19, `requireOcAdmin`) before doing anything.
  */
 export function unguardedFiles(files: readonly SourceFile[]): string[] {
   return files
@@ -24,7 +25,7 @@ export function unguardedFiles(files: readonly SourceFile[]): string[] {
         !f.path.startsWith("features/auth/") &&
         !PUBLIC_ACTION_FILES.includes(f.path);
       return (
-        (isCockpitPage || isServerAction) && !/\brequireStaff\(/.test(code)
+        (isCockpitPage || isServerAction) && !/\brequire(Staff|OcAdmin)\(/.test(code)
       );
     })
     .map((f) => f.path);

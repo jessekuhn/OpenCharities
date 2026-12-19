@@ -1,7 +1,9 @@
 import { LogOut } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Wordmark } from "@/components/brand";
-import { can, fundraiserName, signOutAction, type StaffSession } from "@/features/auth";
+import { CircleAlert } from "lucide-react";
+import { can, fundraiserName, isOcAdmin, signOutAction, type StaffSession } from "@/features/auth";
+import { getReviewRepository } from "@/features/review/get-repository";
 import { Link } from "@/i18n/routing";
 import { CockpitNav, type NavSectionView } from "./CockpitNav";
 import { NAV_SECTIONS } from "./nav";
@@ -25,9 +27,15 @@ export async function CockpitShell({
   const sections: NavSectionView[] = NAV_SECTIONS.map((section) => ({
     label: t(section.labelKey),
     items: section.items
+      // US-19: OC admins see the review queue only; fundraiser staff never see it.
+      .filter((item) => (item.audience === "oc") === Boolean(staff && isOcAdmin(staff)))
       .filter((item) => !item.permission || (staff && can(staff.role, item.permission)))
       .map((item) => ({ href: item.href, label: t(item.labelKey), icon: item.icon })),
   })).filter((section) => section.items.length > 0);
+
+  // US-19: staff of an inactive or closed account see why on every screen.
+  const review = staff && !isOcAdmin(staff) ? await getReviewRepository().get(staff.fundraiserId) : null;
+  const inactive = review && review.account !== "active" ? review : null;
 
   return (
     <div className="flex min-h-screen">
@@ -63,7 +71,17 @@ export async function CockpitShell({
           <CockpitNav sections={sections} label={t("navLabel")} />
         </div>
 
-        <main className="mx-auto grid w-full max-w-6xl content-start gap-8 px-4 py-8 md:px-8">{children}</main>
+        <main className="mx-auto grid w-full max-w-6xl content-start gap-8 px-4 py-8 md:px-8">
+          {inactive ? (
+            <div role="status" className="oc-alert" data-tone="warning" data-testid="account-inactive">
+              <CircleAlert size={20} aria-hidden="true" className="oc-alert-icon" />
+              <span>
+                {t(inactive.account === "closed" ? "accountClosed" : `accountInactive.${inactive.provider.status}`, { reason: inactive.provider.reason })}
+              </span>
+            </div>
+          ) : null}
+          {children}
+        </main>
       </div>
     </div>
   );

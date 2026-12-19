@@ -83,10 +83,20 @@ function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
-/** The two demo administrators the prototype starts with (US-01 test accounts). */
-function seed(now: Date): TeamDocument {
+/**
+ * The demo administrators the prototype starts with (US-01 test accounts). Demo
+ * accounts added in later versions (US-19) join an existing store on first read.
+ */
+function seed(current: TeamDocument | null, now: Date): TeamDocument {
+  const doc = current ?? { members: [], log: [] };
+  const known = new Set(doc.members.map((m) => m.id));
+  const missing = DEMO_ACCOUNTS.filter((a) => !known.has(a.id));
+  if (missing.length === 0) return doc;
   return {
-    members: DEMO_ACCOUNTS.map((a) => ({
+    ...doc,
+    members: [
+      ...doc.members,
+      ...missing.map((a): Member => ({
       id: a.id,
       email: a.email,
       name: a.name,
@@ -97,9 +107,11 @@ function seed(now: Date): TeamDocument {
       createdAt: now.toISOString(),
       acceptedAt: now.toISOString(),
     })),
-    log: [],
+    ],
   };
 }
+
+const hasAllDemoAccounts = (doc: TeamDocument) => DEMO_ACCOUNTS.every((a) => doc.members.some((m) => m.id === a.id));
 
 function activeAdmins(members: readonly Member[], fundraiserId: string): Member[] {
   return members.filter((m) => m.fundraiserId === fundraiserId && m.status === "active" && m.role === "administrator");
@@ -138,16 +150,16 @@ export function createStoreTeamRepository(store: DocumentStore, clock: () => Dat
   /** The document; on first use the demo administrators are saved once (hashing is slow on purpose). */
   const read = async (): Promise<TeamDocument> => {
     const doc = await store.get<TeamDocument>(DOCUMENT);
-    if (doc) return doc;
+    if (doc && hasAllDemoAccounts(doc)) return doc;
     let seeded!: TeamDocument;
-    await store.update<TeamDocument>(DOCUMENT, (current) => (seeded = current ?? seed(clock())));
+    await store.update<TeamDocument>(DOCUMENT, (current) => (seeded = seed(current ?? null, clock())));
     return seeded;
   };
   /** Runs `change` on the document under the store's lock; `change` returns the result or a refusal. */
   async function write<T>(change: (doc: TeamDocument) => { doc: TeamDocument; result: T }): Promise<T> {
     let result!: T;
     await store.update<TeamDocument>(DOCUMENT, (current) => {
-      const out = change(current ?? seed(clock()));
+      const out = change(seed(current ?? null, clock()));
       result = out.result;
       return out.doc;
     });

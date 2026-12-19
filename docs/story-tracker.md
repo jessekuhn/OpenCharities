@@ -38,7 +38,8 @@ US-18 is a standing rule, not a one-off story. Every later story is checked agai
 | US-13 Recipient confirms receipt in one step (Must) | in review | `feature/US-13-recipient-confirms` | `features/confirm-receipt`, `app/[locale]/confirm`, pay-out in `features/payout-runs` | `features/payout-runs/confirm.test.ts`, `features/auth/guard.test.ts` |
 | US-33 Invite staff, assign roles, remove access (Must) | in review | `feature/US-33-team-roles` | `features/auth/roles.ts`, `features/auth/team.ts`, `features/team`, `app/[locale]/(cockpit)/team`, `app/[locale]/invite` | `features/auth/team.test.ts`, `features/auth/auth.test.ts`, `features/auth/guard.test.ts` |
 | US-05 Block unverified or restricted recipients, countries, regions (Must) | done | `feature/US-05-restrictions` | `features/restrictions`, `features/recipients` (verified, region), `features/payout-runs` (blocked state), `app/[locale]/(cockpit)/restrictions` | `features/restrictions/restrictions.test.ts`, `features/payout-runs/*.test.ts` |
-| US-14 Hide sensitive recipients from donors and public proof (Must) | in review | `feature/US-14-sensitive-recipients` | `features/proof`, `features/recipients` (sensitive flag), `app/[locale]/proof/[token]` | `features/proof/proof.test.ts` |
+| US-14 Hide sensitive recipients from donors and public proof (Must) | done | `feature/US-14-sensitive-recipients` | `features/proof`, `features/recipients` (sensitive flag), `app/[locale]/proof/[token]` | `features/proof/proof.test.ts` |
+| US-19 OC review queue for provider-rejected or held accounts (Must) | in review | `feature/US-19-review-queue` | `features/review`, `features/auth` (OC admin, demo fundraisers C and D), `app/[locale]/(cockpit)/review` | `features/review/review.test.ts`, `features/auth/guard.test.ts` |
 
 ## Manual tests
 
@@ -183,6 +184,18 @@ Lists: legal and OC policy (fixed, simulated example data) and our own list (adm
 4. Expected: the sensitive recipient's row shows only "Protected recipient · ID xxxxxxxx" and the country, no name and no region; the other recipient shows name and country. Blocked payouts are not listed.
 5. Back as staff, untick **Sensitive** and reload the proof page: the name appears. Tick it again: hidden again (the flag is read when the page opens, so older runs are covered too).
 6. A wrong link (change one letter) says the link is not known.
+
+### US-19: OC review queue for accounts the provider rejected or holds for review
+
+New demo logins: `oc-admin@example.org` / `test-pass-oc` (OC admin), `staff-c@example.org` / `test-pass-c` (Fundraiser C, rejected by the simulated provider), `staff-d@example.org` / `test-pass-d` (Fundraiser D, held for review). New projects by individuals are left out (not part of Track 2).
+
+1. Sign in as `staff-c@example.org`. A yellow note says the account is not active, with the provider's reason. Try a pot top-up and creating a run: both refused ("your account is not active").
+2. Sign out, sign in as `oc-admin@example.org`. You land on **Review queue**: Fundraiser C (rejected) and D (held for review); A and B are listed as settled. The menu has no pot, recipients or runs; opening `/en/pot` sends you back to the queue.
+3. Open **Fundraiser C**: the provider's reason is shown. Buttons: Contact fundraiser, Ask to resubmit, Close account. There is no **Activate**, with a note why. Click **Contact fundraiser** without a message: refused. Write a message and click it again: stored. Click **Ask to resubmit at the provider**.
+4. **Decisions** lists both with your name and time.
+5. Open **Fundraiser D**, click **Activate account**. Sign in as `staff-d@example.org`: no note, top-up works.
+6. As `staff-a@example.org`, open `/en/review`: refused ("Only OpenCharities admins …").
+7. Optional: close Fundraiser C. Its staff see "This account was closed", and the case takes no further decisions.
 
 ## How to run any version
 

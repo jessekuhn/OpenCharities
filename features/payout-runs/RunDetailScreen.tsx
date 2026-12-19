@@ -15,7 +15,7 @@ import { PotSummary } from "./PotSummary";
 import { formatCode, runTotalCents, type PayoutState } from "./run";
 
 const STATE_TONE: Record<PayoutState, string> = { planned: "info", blocked: "risk", paid_out: "warning", confirmed: "success" };
-const NOTICES = ["paid_out", "paid_out_some_blocked", "all_blocked_now", "nothing_to_pay", "not_test_mode"] as const;
+const NOTICES = ["paid_out", "paid_out_some_blocked", "all_blocked_now", "nothing_to_pay", "not_test_mode", "account_inactive"] as const;
 
 /**
  * US-04: one run: every payout with reference, recipient ID, amount, route and state.

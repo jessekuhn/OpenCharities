@@ -19,7 +19,15 @@
       "approver": "Approver",
       "planner": "Planner"
     },
-    "navRestrictions": "Restrictions"
+    "navRestrictions": "Restrictions",
+    "sectionOc": "OpenCharities",
+    "navReview": "Review queue",
+    "accountInactive": {
+      "rejected": "Your account is not active: the payment provider rejected it ({reason}). You cannot fund the pot or create or pay out runs. OpenCharities will contact you; you can resubmit at the provider.",
+      "review": "Your account is not active yet: the payment provider holds it for review ({reason}). You cannot fund the pot or create or pay out runs until OpenCharities or the provider clears it.",
+      "approved": "Your account is not active. You cannot fund the pot or create or pay out runs. Please contact OpenCharities."
+    },
+    "accountClosed": "This account was closed by OpenCharities. You can still read your data, but you cannot fund the pot or create or pay out runs."
   },
   "NotFound": {
     "title": "Page not found",
@@ -91,7 +99,8 @@
       "manage_payment_settings": "Only administrators can change payment settings.",
       "manage_team": "Only administrators can manage the team.",
       "verify_recipients": "Only approvers and administrators can mark recipients as verified.",
-      "manage_restrictions": "Only administrators can change the own restriction list."
+      "manage_restrictions": "Only administrators can change the own restriction list.",
+      "oc_admin": "Only OpenCharities admins can open the review queue."
     }
   },
   "Auth": {
@@ -126,7 +135,8 @@
       "amount_invalid": "Please enter an amount like 10,000 or 2,500.50 (at most two decimals).",
       "amount_not_positive": "The amount must be more than €0.",
       "amount_too_large": "A single top-up can be at most €1,000,000.",
-      "not_test_mode": "Refused: a live payment key is in the environment, so no money moves, not even simulated. Remove the key and restart the app."
+      "not_test_mode": "Refused: a live payment key is in the environment, so no money moves, not even simulated. Remove the key and restart the app.",
+      "account_inactive": "Refused: your account is not active, so the pot cannot be funded. See the note at the top of the page."
     },
     "movementsTitle": "Movements",
     "noMovements": "No movements yet. Add a simulated top-up to fund the pot.",
@@ -279,7 +289,8 @@
       "recipient_unknown": "One of the chosen recipients is no longer in the list. Reload the page and try again.",
       "above_available": "Refused: this run needs {needed}, but only {available} is available (balance {balance} minus {reserved} already reserved for planned payouts). Lower the amount, choose fewer recipients, or top up the pot.",
       "not_test_mode": "Refused: a live payment key is in the environment, so no money moves, not even simulated. Remove the key and restart the app.",
-      "all_blocked": "Every chosen recipient is blocked (not verified or on a restriction list), so there is nothing to plan. See the reasons on the Recipients screen."
+      "all_blocked": "Every chosen recipient is blocked (not verified or on a restriction list), so there is nothing to plan. See the reasons on the Recipients screen.",
+      "account_inactive": "Refused: your account is not active, so no run can be created. See the note at the top of the page."
     },
     "listTitle": "Runs",
     "noRuns": "No payout runs yet.",
@@ -320,7 +331,8 @@
       "nothing_to_pay": "Nothing to pay out: every payout of this run is already paid out.",
       "not_test_mode": "Refused: a live payment key is in the environment, so no money moves, not even simulated. Remove the key and restart the app.",
       "paid_out_some_blocked": "Paid out (simulated). Some payouts were blocked at the last check, because a recipient is now unverified or on a restriction list. They were not paid; see the reasons below.",
-      "all_blocked_now": "Nothing was paid. Every planned payout was blocked at the last check; see the reasons below."
+      "all_blocked_now": "Nothing was paid. Every planned payout was blocked at the last check; see the reasons below.",
+      "account_inactive": "Refused: your account is not active, so nothing can be paid out. See the note at the top of the page."
     },
     "smsTitle": "Simulated SMS to recipients",
     "smsText": "No real SMS is sent. In the real system each recipient would get this message. Open a link (or enter a code) to act as the recipient.",
@@ -507,5 +519,69 @@
       "confirmed": "Confirmed by recipient"
     },
     "privacyNote": "To protect people at risk, some recipients are shown only with their recipient ID and country."
+  },
+  "Review": {
+    "title": "Review queue",
+    "lead": "Fundraiser accounts the payment provider rejected or holds for review. OpenCharities steps in only where the provider's automatic check did not settle the case. Every decision is stored with your name and the time.",
+    "openTitle": "{count, plural, =0 {No open cases} one {# open case} other {# open cases}}",
+    "empty": "Nothing to review. The provider settled every account.",
+    "colFundraiser": "Fundraiser",
+    "colProvider": "Provider result",
+    "colAccount": "Account",
+    "colSince": "Since",
+    "colDecisions": "Decisions",
+    "provider": {
+      "approved": "Approved by provider",
+      "review": "Held for review by provider",
+      "rejected": "Rejected by provider"
+    },
+    "account": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "closed": "Closed"
+    },
+    "settledTitle": "Settled by the provider",
+    "individualsNote": "New projects by individuals are not part of aid distribution (Track 2) and do not appear here.",
+    "back": "← Review queue",
+    "providerTitle": "Provider's reason",
+    "noReason": "The provider gave no reason.",
+    "providerMeta": "Provider case {reference}, {at} (simulated provider).",
+    "decideTitle": "Decide",
+    "noteLabel": "Message or reason",
+    "noteHint": "Needed to contact the fundraiser and to close the account. No real email is sent; the message is stored in the case.",
+    "actions": {
+      "contacted": "Contact fundraiser",
+      "resubmission_requested": "Ask to resubmit at the provider",
+      "activated": "Activate account",
+      "closed": "Close account"
+    },
+    "cannotActivate": "The provider rejected this account, so OpenCharities cannot activate it. The fundraiser can resubmit at the provider.",
+    "closedText": "This account is closed. No further decisions are possible.",
+    "done": {
+      "contacted": "Message stored (simulated email to the fundraiser).",
+      "resubmission_requested": "Request to resubmit stored (simulated email to the fundraiser).",
+      "activated": "Account activated. The fundraiser can now fund the pot and create runs.",
+      "closed": "Account closed."
+    },
+    "refusals": {
+      "provider_rejected": "Refused: the provider rejected this account, so it cannot be activated.",
+      "already_active": "The account is already active.",
+      "account_closed": "Refused: the account is closed.",
+      "note_missing": "Please write a message or reason first.",
+      "not_in_review": "This account is not in review.",
+      "unknown_action": "Unknown decision."
+    },
+    "logTitle": "Decisions",
+    "noDecisions": "No decisions yet.",
+    "colWhen": "When",
+    "colWho": "Who",
+    "colDecision": "Decision",
+    "colNote": "Message or reason",
+    "logActions": {
+      "contacted": "Contacted the fundraiser",
+      "resubmission_requested": "Asked to resubmit at the provider",
+      "activated": "Activated the account",
+      "closed": "Closed the account"
+    }
   }
 }

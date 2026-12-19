@@ -4,7 +4,7 @@
  */
 import type { Permission } from "@/features/auth/roles";
 
-export type NavIcon = "overview" | "pot" | "recipients" | "runs" | "team" | "restrictions" | "settings";
+export type NavIcon = "overview" | "pot" | "recipients" | "runs" | "team" | "restrictions" | "settings" | "review";
 
 export interface NavItem {
   href: string;
@@ -12,6 +12,8 @@ export interface NavItem {
   icon: NavIcon;
   /** US-33: shown only to roles with this permission. */
   permission?: Permission;
+  /** US-19: "oc" items are for OC admins only; every other item is for fundraiser staff only. */
+  audience?: "oc";
 }
 
 export interface NavSection {
@@ -20,6 +22,10 @@ export interface NavSection {
 }
 
 export const NAV_SECTIONS: NavSection[] = [
+  {
+    labelKey: "sectionOc",
+    items: [{ href: "/review", labelKey: "navReview", icon: "review", audience: "oc" }],
+  },
   {
     labelKey: "sectionWorkspace",
     items: [
