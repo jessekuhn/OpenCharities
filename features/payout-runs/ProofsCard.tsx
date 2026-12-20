@@ -1,7 +1,7 @@
 import { CircleAlert, FlaskConical } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Button, Card, Input } from "@/components/brand";
-import { recordPhoneCheckAction, simulateDaysAction, uploadDocumentAction } from "./proof-actions";
+import { recordPhoneCheckAction, setShareableAction, simulateDaysAction, uploadDocumentAction } from "./proof-actions";
 import { daysSince, FOLLOW_UP_DAYS, needsFollowUp, proofKinds } from "./proofs";
 import type { PayoutRun } from "./run";
 
@@ -10,7 +10,20 @@ import type { PayoutRun } from "./run";
  * arrival 14 days after pay-out, and (for staff who pay out) forms to add a
  * document or a phone sample check.
  */
-export async function ProofsCard({ locale, run, canPayOut, now }: { locale: string; run: PayoutRun; canPayOut: boolean; now: Date }) {
+export async function ProofsCard({
+  locale,
+  run,
+  canPayOut,
+  now,
+  sensitiveRecipients,
+}: {
+  locale: string;
+  run: PayoutRun;
+  canPayOut: boolean;
+  now: Date;
+  /** US-29: recipients whose files may never be shown to donors. */
+  sensitiveRecipients: ReadonlySet<string>;
+}) {
   const t = await getTranslations({ locale, namespace: "Proofs" });
   const format = await getFormatter({ locale });
   const when = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" });
@@ -50,6 +63,25 @@ export async function ProofsCard({ locale, run, canPayOut, now }: { locale: stri
                         {d.name}
                       </a>{" "}
                       <span className="oc-muted">{t("documentMeta", { size: size(d.size), by: d.uploadedByName, at: when(d.uploadedAt), hash: d.sha256.slice(0, 12) })}</span>
+                      {d.uploadedBy === "recipient" ? <span className="oc-muted"> · {t("byRecipient")}</span> : null}{" "}
+                      {sensitiveRecipients.has(p.recipientId) ? (
+                        <span className="oc-badge" data-testid={`doc-share-${d.id}`}>
+                          {t("sensitiveNoShare")}
+                        </span>
+                      ) : (
+                        <span className="inline-flex flex-wrap items-center gap-2">
+                          <span className="oc-badge" data-tone={d.shareable ? "success" : undefined} data-testid={`doc-share-${d.id}`}>
+                            {d.shareable ? t("shareable") : t("hidden")}
+                          </span>
+                          {canPayOut ? (
+                            <form action={setShareableAction.bind(null, run.id, p.id, d.id, !d.shareable)} className="inline">
+                              <button type="submit" className="oc-link-button text-sm">
+                                {d.shareable ? t("hide") : t("share")}
+                              </button>
+                            </form>
+                          ) : null}
+                        </span>
+                      )}
                     </li>
                   ))}
                 </ul>

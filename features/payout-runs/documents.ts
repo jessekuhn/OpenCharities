@@ -16,6 +16,7 @@ export async function storeDocument(
   file: { name: string; bytes: Uint8Array },
   byName: string,
   at: Date,
+  extra: Pick<PayoutDocument, "uploadedBy" | "shareable"> = { uploadedBy: "staff" },
 ): Promise<{ ok: true; doc: PayoutDocument } | { ok: false; problem: DocumentProblem }> {
   if (file.bytes.length === 0) return { ok: false, problem: "document_missing" };
   if (file.bytes.length > MAX_DOCUMENT_BYTES) return { ok: false, problem: "document_too_large" };
@@ -27,7 +28,7 @@ export async function storeDocument(
   const name = file.name.replace(/[^\p{L}\p{N} ._()-]/gu, "_").slice(0, 120) || "document";
   return {
     ok: true,
-    doc: { id, name, type, size: file.bytes.length, sha256: createHash("sha256").update(file.bytes).digest("hex"), uploadedAt: at.toISOString(), uploadedByName: byName },
+    doc: { id, name, type, size: file.bytes.length, sha256: createHash("sha256").update(file.bytes).digest("hex"), uploadedAt: at.toISOString(), uploadedByName: byName, ...extra },
   };
 }
 

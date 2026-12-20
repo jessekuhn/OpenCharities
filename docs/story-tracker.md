@@ -46,7 +46,8 @@ US-18 is a standing rule, not a one-off story. Every later story is checked agai
 | US-20 OC admin overview of runs, failed and blocked payouts across fundraisers (Must) | done | `feature/US-20-reach-report` | `features/oversight`, `app/[locale]/(cockpit)/oversight`, simulated provider failure in `features/payout-runs/run.ts` | `features/oversight/oversight.test.ts` |
 | US-10 Closing report per run with fees, rates, amounts landed and CSV (Should) | done | `feature/US-10` | `features/payout-runs` (settlement, report, RunReportScreen), `app/[locale]/(cockpit)/runs/[id]/report` | `features/payout-runs/report.test.ts` |
 | US-07 Quote in local currency with rate and every fee before pay-out (Should) | done | `feature/US-07-fx-quote` | `features/payout-runs` (settlement, QuoteTable, money) | `features/payout-runs/report.test.ts` |
-| US-27 Proof types per payout and 14-day follow-up flag (Should) | in review | `feature/US-27-proof-types` | `features/payout-runs` (proofs, ProofsCard, proof-actions, documents), `runs/[id]/documents/[docId]/route.ts` | `features/payout-runs/proofs.test.ts` |
+| US-27 Proof types per payout and 14-day follow-up flag (Should) | done | `feature/US-27-proof-types` | `features/payout-runs` (proofs, ProofsCard, proof-actions, documents), `runs/[id]/documents/[docId]/route.ts` | `features/payout-runs/proofs.test.ts` |
+| US-29 Recipient organizations upload proof; shareable with donors unless sensitive (Should) | in review | `feature/US-29-recipient-uploads` | `features/confirm-receipt` (upload-actions, ConfirmScreens), `features/payout-runs` (setShareable, ProofsCard), `features/proof`, `proof/[token]/documents/[docId]/route.ts` | `features/confirm-receipt/uploads.test.ts` |
 
 ## Manual tests
 
@@ -263,6 +264,14 @@ Builds on US-05 (own list) with the story's wording, reason categories and a sho
 3. On a flagged payout open **Add proof**: upload a PDF, JPG or PNG (up to 5 MB). It shows **Document uploaded** with name, size, who, when and SHA-256; the flag is gone. Click the file name: it opens (only for your team). A `.txt` or `.html` file is refused, also when renamed to `.pdf`.
 4. On another flagged payout record a **phone check** with a note: it shows **Sample-verified by phone** with the note; the flag is gone. A second phone check is not offered.
 5. The **Closing report** lists the same proof types per payout. A team member with the Planner role (invite one under **Team**) sees the proofs but no forms or test button.
+
+### US-29: recipient organizations upload proof
+
+1. As staff (e.g. `staff-d@example.org` / `test-pass-d`), open a paid-out run. Under **Simulated SMS** copy a recipient's payment link (`/en/confirm/<token>`) and sign out (or use a private window).
+2. Open the link. Below the confirm button, **Add proof (optional)**: choose a PDF, JPG or PNG, optionally your organization's name, tick "Donors may see this file", click **Upload file**. "Thank you…" appears and the file is listed with time, SHA-256 and "visible to donors". A text file renamed to `.pdf` is refused; more than 10 files per payout are refused.
+3. As staff, the run's **Proof of arrival** shows the file with "uploaded by the recipient", the uploader name, time, hash and **Visible to donors**; the payout now has **Document uploaded**. **Hide from donors** / **Show to donors** toggles it.
+4. Create a **proof link for donors** on the run and open it: the shareable file is listed under the payout and opens; hidden files are not listed and their address returns "Not found".
+5. Mark the recipient **sensitive** (edit recipient). Their payment link no longer offers "Donors may see this file"; on the run the file shows "Protected recipient: never shown to donors" with no share button; the proof page no longer lists it.
 
 ## How to run any version
 

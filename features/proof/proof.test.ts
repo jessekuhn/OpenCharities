@@ -45,7 +45,7 @@ describe("US-14 sensitive recipients in donor views and proof links", () => {
   it("never copies the payout's stored name, account or confirmation secrets", () => {
     const view = toProofPayout(payout({ confirmToken: "secret-token", confirmCode: "ABCDEF" }), { name: "Olena", country: "UA", sensitive: true });
     expect(Object.keys(view!).sort()).toEqual(
-      ["amountCents", "confirmedAt", "country", "name", "paidOutAt", "recipientId", "reference", "region", "sensitive", "state"].sort(),
+      ["amountCents", "confirmedAt", "country", "documents", "name", "paidOutAt", "recipientId", "reference", "region", "sensitive", "state"].sort(),
     );
   });
 

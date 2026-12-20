@@ -72,6 +72,11 @@ export async function ProofScreen({ locale, token }: { locale: string; token: st
                       <td>
                         {t(`states.${p.state}`)}
                         {p.confirmedAt ? <span className="oc-muted block text-sm">{when(p.confirmedAt)}</span> : null}
+                        {p.documents.map((d) => (
+                          <a key={d.id} href={`/${locale}/proof/${token}/documents/${d.id}`} target="_blank" rel="noreferrer" className="block text-sm" data-testid={`proof-doc-${d.id}`}>
+                            {t("document", { name: d.name })}
+                          </a>
+                        ))}
                       </td>
                     </tr>
                   ))}

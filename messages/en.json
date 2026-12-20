@@ -356,7 +356,10 @@
       "document_too_large": "The file is larger than 5 MB.",
       "document_type": "Only PDF, JPG or PNG files are accepted.",
       "phone_note_missing": "Note what the recipient said on the phone.",
-      "proof_not_possible": "Proof can only be added to paid payouts, and a phone check only once."
+      "proof_not_possible": "Proof can only be added to paid payouts, and a phone check only once.",
+      "document_shared": "The document is now visible to donors on the proof page.",
+      "document_hidden": "The document is hidden from donors again.",
+      "share_not_allowed": "Files of protected (sensitive) recipients cannot be shown to donors."
     },
     "smsTitle": "Simulated SMS to recipients",
     "smsText": "No real SMS is sent. In the real system each recipient would get this message. Open a link (or enter a code) to act as the recipient.",
@@ -410,7 +413,26 @@
     "confirmed": "Thank you! You confirmed {amount} from {fundraiser} (ref. {reference}) on {at}.",
     "alreadyConfirmed": "This payment ({amount} from {fundraiser}, ref. {reference}) was already confirmed on {at}. There is nothing more to do. Thank you!",
     "useCodeInstead": "Enter a code instead",
-    "noApp": "Test mode: this is a simulated payment. No real money was sent."
+    "noApp": "Test mode: this is a simulated payment. No real money was sent.",
+    "uploadTitle": "Add proof (optional)",
+    "uploadLead": "Upload a signed confirmation of receipt, receipts or photos, in the form your funders already ask for. The fundraiser's team sees every file; donors see it only if you allow it.",
+    "uploadFile": "File (PDF, JPG or PNG)",
+    "uploadHint": "Up to 5 MB. We store who uploaded it, when, and a fingerprint (SHA-256) of the file.",
+    "uploaderLabel": "Your name or organization (optional)",
+    "uploaderHint": "Shown to the fundraiser's team with the file.",
+    "shareableLabel": "Donors may see this file on the public proof page.",
+    "notShareable": "This payout is protected: its files are never shown to donors.",
+    "upload": "Upload file",
+    "shared": "visible to donors",
+    "notShared": "only for the fundraiser's team",
+    "uploadNotices": {
+      "uploaded": "Thank you, the file was added to this payout.",
+      "document_missing": "Choose a file to upload.",
+      "document_too_large": "The file is larger than 5 MB.",
+      "document_type": "Only PDF, JPG or PNG files are accepted.",
+      "too_many": "This payout already has 10 files.",
+      "not_found": "This payment link is not known."
+    }
   },
   "Team": {
     "_review": "First-pass copy by Group 5, to be reviewed by the team.",
@@ -574,7 +596,8 @@
       "paid_out": "Paid out (simulated)",
       "confirmed": "Confirmed by recipient"
     },
-    "privacyNote": "To protect people at risk, some recipients are shown only with their recipient ID and country."
+    "privacyNote": "To protect people at risk, some recipients are shown only with their recipient ID and country.",
+    "document": "Proof document: {name}"
   },
   "Review": {
     "title": "Review queue",
@@ -803,6 +826,12 @@
     "phoneRecord": "Record phone check",
     "simulateText": "Test mode: see the 14-day flag without waiting.",
     "simulatedSoFar": "Test mode: pay-out dates of this run were moved back {days} days.",
-    "simulate": "Simulate 15 days passing"
+    "simulate": "Simulate 15 days passing",
+    "byRecipient": "uploaded by the recipient",
+    "shareable": "Visible to donors",
+    "hidden": "Hidden from donors",
+    "share": "Show to donors",
+    "hide": "Hide from donors",
+    "sensitiveNoShare": "Protected recipient: never shown to donors"
   }
 }

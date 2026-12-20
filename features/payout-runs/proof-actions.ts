@@ -7,7 +7,8 @@ import { redirect } from "@/i18n/routing";
 import { getRefusedLiveKeyNames } from "@/lib/config";
 import { storeDocument } from "./documents";
 import { getPayoutRunRepository } from "./get-repository";
-import { addDocument, recordPhoneCheck, simulateDaysPassing } from "./proof-changes";
+import { getRecipientRepository } from "@/features/recipients/get-repository";
+import { addDocument, recordPhoneCheck, setShareable, simulateDaysPassing } from "./proof-changes";
 
 /** US-27: staff who pay out record how arrival is proven (document upload, phone sample check). */
 async function back(runId: string, notice: string) {
@@ -39,4 +40,16 @@ export async function simulateDaysAction(runId: string): Promise<void> {
   if (getRefusedLiveKeyNames().length > 0) return back(runId, "not_test_mode");
   await getPayoutRunRepository(staff.fundraiserId).updateRun(runId, (r) => simulateDaysPassing(r, 15));
   return back(runId, "days_simulated");
+}
+
+/** US-29: staff share a document with donors or hide it; refused for sensitive recipients. */
+export async function setShareableAction(runId: string, payoutId: string, docId: string, shareable: boolean): Promise<void> {
+  const staff = await requireStaff(await getLocale(), `/runs/${runId}`, "pay_out");
+  const runs = getPayoutRunRepository(staff.fundraiserId);
+  const recipientId = (await runs.get(runId))?.payouts.find((p) => p.id === payoutId)?.recipientId;
+  const recipient = recipientId ? await getRecipientRepository(staff.fundraiserId).get(recipientId) : null;
+  // An unknown recipient is treated as sensitive, as on the proof page (US-14).
+  const sensitive = !recipient || recipient.sensitive === true;
+  const run = await runs.updateRun(runId, (r) => setShareable(r, payoutId, docId, shareable, sensitive));
+  return back(runId, run ? (shareable ? "document_shared" : "document_hidden") : "share_not_allowed");
 }
