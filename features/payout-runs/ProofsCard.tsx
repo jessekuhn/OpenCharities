@@ -16,7 +16,7 @@ export async function ProofsCard({ locale, run, canPayOut, now }: { locale: stri
   const when = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" });
   const paid = run.payouts.filter((p) => p.paidOutAt && (p.state === "paid_out" || p.state === "confirmed"));
   if (paid.length === 0) return null;
-  const kb = (bytes: number) => format.number(bytes / 1024, { maximumFractionDigits: 0 });
+  const size = (bytes: number) => (bytes < 1024 ? `${bytes} B` : `${format.number(bytes / 1024, { maximumFractionDigits: 0 })} KB`);
 
   return (
     <Card accent="lavender" className="grid gap-4" data-testid="run-proofs">
@@ -49,7 +49,7 @@ export async function ProofsCard({ locale, run, canPayOut, now }: { locale: stri
                       <a href={`/${locale}/runs/${run.id}/documents/${d.id}`} target="_blank" rel="noreferrer">
                         {d.name}
                       </a>{" "}
-                      <span className="oc-muted">{t("documentMeta", { kb: kb(d.size), by: d.uploadedByName, at: when(d.uploadedAt), hash: d.sha256.slice(0, 12) })}</span>
+                      <span className="oc-muted">{t("documentMeta", { size: size(d.size), by: d.uploadedByName, at: when(d.uploadedAt), hash: d.sha256.slice(0, 12) })}</span>
                     </li>
                   ))}
                 </ul>

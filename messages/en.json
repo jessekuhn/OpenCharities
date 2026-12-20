@@ -792,7 +792,7 @@
       "phone_sample": "Sample-verified by phone"
     },
     "followUp": "No proof of arrival {days} days after pay-out. Follow up: call the recipient, upload a receipt, or ask them to confirm.",
-    "documentMeta": "· {kb} KB · {by}, {at} · SHA-256 {hash}…",
+    "documentMeta": "· {size} · {by}, {at} · SHA-256 {hash}…",
     "phoneDone": "Phone check by {by}, {at}: {note}",
     "add": "Add proof",
     "documentLabel": "Document (receipt, bank statement, signed list)",
