@@ -7,6 +7,7 @@ import { getPotRepository } from "@/features/pot/get-repository";
 import { balanceCents, parseEuroAmount } from "@/features/pot/ledger";
 import { getRecipientRepository } from "@/features/recipients/get-repository";
 import { getExceptionMarks, getRestrictionCheck } from "@/features/restrictions/get-repository";
+import { isProviderConnected } from "@/features/payment-settings/get-repository";
 import { isAccountActive } from "@/features/review/get-repository";
 import { redirect } from "@/i18n/routing";
 import { getRefusedLiveKeyNames } from "@/lib/config";
@@ -30,6 +31,8 @@ export async function createRunAction(_previous: CreateRunState, formData: FormD
   if (getRefusedLiveKeyNames().length > 0) return { status: "refused", problem: "not_test_mode", amount, recipientIds };
   // US-19: an inactive account cannot create a run.
   if (!(await isAccountActive(staff.fundraiserId))) return { status: "refused", problem: "account_inactive", amount, recipientIds };
+  // US-22: without a connected payment account OC cannot instruct payouts.
+  if (!(await isProviderConnected(staff.fundraiserId))) return { status: "refused", problem: "not_connected", amount, recipientIds };
   const parsed = parseEuroAmount(amount);
   if (!parsed.ok) return { status: "refused", problem: parsed.problem, amount, recipientIds };
 
@@ -61,6 +64,7 @@ export async function payOutRunAction(runId: string): Promise<void> {
   const back = (notice: string) => redirect({ href: { pathname: `/runs/${runId}`, query: { notice } }, locale });
   if (getRefusedLiveKeyNames().length > 0) return back("not_test_mode");
   if (!(await isAccountActive(staff.fundraiserId))) return back("account_inactive");
+  if (!(await isProviderConnected(staff.fundraiserId))) return back("not_connected");
 
   const runs = getPayoutRunRepository(staff.fundraiserId);
   const run = await runs.get(runId);
