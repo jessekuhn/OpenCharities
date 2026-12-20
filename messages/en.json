@@ -791,7 +791,7 @@
     "title": "Your donation",
     "unknown": "This donation link is not known. Please check the link you were given.",
     "lead": "Where your gift to {fundraiser} went, step by step. Recipients are shown by ID only, to protect them.",
-    "proven": "{share}% proven: {proven} of {amount} reached people who confirmed receipt",
+    "proven": "{share}% proven: {proven} of {amount} reached people who confirmed receipt, or was spent by the fundraiser with a receipt on file",
     "stepDonation": "1. Your donation",
     "donationText": "{amount} on {at}, reference {reference}.",
     "stepPot": "2. Aid pot",
