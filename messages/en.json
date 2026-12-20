@@ -367,7 +367,8 @@
     "failures": {
       "account_closed": "Simulated provider: the bank account is closed (test IBANs ending in 0000).",
       "wallet_rejected": "Simulated provider: the wallet rejected the transfer (test addresses ending in 0000)."
-    }
+    },
+    "reportLink": "Closing report (fees, rates, amounts landed, CSV)"
   },
   "Confirm": {
     "_review": "First-pass copy by Group 5, to be reviewed by the team.",
@@ -732,5 +733,34 @@
     "back": "Back to runs across fundraisers",
     "runLead": "Read-only record for OC admins. The fundraiser's staff pay out and follow up in their own workspace.",
     "unknown": "This run is not known."
+  },
+  "Report": {
+    "title": "Closing report {reference}",
+    "lead": "What left the pot, every fee and rate, and what landed, per payout. Fees are deducted from the payout by the simulated provider. Totals are the sums of the lines.",
+    "back": "Back to the run",
+    "unknown": "This run is not known.",
+    "status": {
+      "not_paid_out": "Not paid out yet",
+      "provisional": "Provisional: some recipients have not confirmed yet",
+      "final": "Final: every paid payout is confirmed"
+    },
+    "colPayout": "Payout",
+    "colRecipient": "Recipient ID",
+    "colRoute": "Route",
+    "colSent": "Sent (left the pot)",
+    "colFee": "Fee",
+    "colRate": "Rate",
+    "colLanded": "Landed",
+    "colState": "State",
+    "colProof": "Proof",
+    "proof": {
+      "none": "None (not paid)",
+      "provider_report": "Transfer report (simulated)",
+      "provider_report_and_confirmation": "Transfer report and recipient confirmation"
+    },
+    "totals": "Totals",
+    "leftPot": "Left the pot: {amount}.",
+    "terms": "Simulated terms: SEPA fee {sepaFee} per transfer, rate 1.0000; testnet wallet fee 1% (at least €0.10), rate {walletRate} EUR→USDC. Rounded half up per line.",
+    "csv": "Download CSV"
   }
 }
