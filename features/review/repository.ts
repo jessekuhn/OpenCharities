@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { DocumentStore } from "@/lib/store";
-import { decide, SEED_CASES, type DecisionAction, type DecisionRefusal, type ReviewCase } from "./cases";
+import { applyVerification, decide, isPublished, SEED_CASES, type DecisionAction, type DecisionRefusal, type ReviewCase, type SimulatedVerification } from "./cases";
 
 interface ReviewDocument {
   cases: Record<string, ReviewCase>;
@@ -12,6 +12,12 @@ export interface ReviewRepository {
   get(fundraiserId: string): Promise<ReviewCase | null>;
   /** True unless the account is inactive or closed. A fundraiser without a case is active. */
   isActive(fundraiserId: string): Promise<boolean>;
+  /** US-21: false only for an individual's project OC has not published yet. */
+  isPublished(fundraiserId: string): Promise<boolean>;
+  /** US-21: adds the case of a new registration (never replaces one). */
+  register(c: ReviewCase): Promise<boolean>;
+  /** US-21: the provider's simulated answer to a pending registration; null if it is not pending. */
+  verify(fundraiserId: string, status: SimulatedVerification, at: Date): Promise<ReviewCase | null>;
   decide(
     fundraiserId: string,
     input: { action: DecisionAction; note: string },
@@ -42,6 +48,30 @@ export function createStoreReviewRepository(store: DocumentStore): ReviewReposit
     async isActive(fundraiserId) {
       const { cases } = await read();
       return !Object.hasOwn(cases, fundraiserId) || cases[fundraiserId].account === "active";
+    },
+    async isPublished(fundraiserId) {
+      const { cases } = await read();
+      return !Object.hasOwn(cases, fundraiserId) || isPublished(cases[fundraiserId]);
+    },
+    async register(c) {
+      let added = false;
+      await store.update<ReviewDocument>(DOCUMENT, (current) => {
+        const doc = withSeeds(current ?? null);
+        if (Object.hasOwn(doc.cases, c.fundraiserId)) return doc;
+        added = true;
+        return { cases: { ...doc.cases, [c.fundraiserId]: c } };
+      });
+      return added;
+    },
+    async verify(fundraiserId, status, at) {
+      let updated: ReviewCase | null = null;
+      await store.update<ReviewDocument>(DOCUMENT, (current) => {
+        const doc = withSeeds(current ?? null);
+        if (!Object.hasOwn(doc.cases, fundraiserId)) return doc;
+        updated = applyVerification(doc.cases[fundraiserId], status, at);
+        return updated ? { cases: { ...doc.cases, [fundraiserId]: updated } } : doc;
+      });
+      return updated;
     },
     async decide(fundraiserId, input, by, at) {
       let outcome: { ok: true; case: ReviewCase } | { ok: false; refusal: DecisionRefusal | "not_found" } = { ok: false, refusal: "not_found" };

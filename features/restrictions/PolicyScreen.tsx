@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Card } from "@/components/brand";
 import { fundraiserName } from "@/features/auth";
-import { FUNDRAISERS, OC_FUNDRAISER_ID } from "@/features/auth/accounts";
+import { allFundraisers, OC_FUNDRAISER_ID } from "@/features/auth/accounts";
 import { countryName } from "@/features/recipients/recipient";
 import { endExceptionAction } from "./exception-actions";
 import { ExceptionForm } from "./ExceptionForm";
@@ -65,7 +65,7 @@ export async function PolicyScreen({ locale, notice }: { locale: string; notice?
         <h2>{t("grantTitle")}</h2>
         <ExceptionForm
           entries={policy.map((e) => ({ id: e.id, label: describeEntry(e, countryName) }))}
-          fundraisers={FUNDRAISERS.filter((f) => f.id !== OC_FUNDRAISER_ID)}
+          fundraisers={allFundraisers().filter((f) => f.id !== OC_FUNDRAISER_ID)}
         />
       </Card>
 

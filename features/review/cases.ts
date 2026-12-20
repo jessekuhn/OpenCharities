@@ -4,9 +4,10 @@
  * case: the provider rejected the account or holds it for review.
  * Pure rules, so the screens, the actions and the tests use the same ones.
  */
-export type ProviderStatus = "approved" | "review" | "rejected";
+/** "pending": registered, the provider has not answered yet (US-21); not in OC's queue. */
+export type ProviderStatus = "pending" | "approved" | "review" | "rejected";
 export type AccountStatus = "active" | "inactive" | "closed";
-export type DecisionAction = "contacted" | "resubmission_requested" | "activated" | "closed";
+export type DecisionAction = "contacted" | "resubmission_requested" | "activated" | "published" | "closed";
 
 export interface Decision {
   id: string;
@@ -32,6 +33,41 @@ export interface ReviewCase {
   /** Only active accounts can fund a pot, create or pay out a run. */
   account: AccountStatus;
   decisions: Decision[];
+  /** US-21: registered accounts. A project by an individual needs OC's approval before it is published. Demo cases: organizations. */
+  kind?: "organization" | "individual";
+  published?: boolean;
+}
+
+/** US-21: an individual's project that OC has not published yet (closed accounts are never published). */
+export function awaitsPublishing(c: ReviewCase): boolean {
+  return c.kind === "individual" && !c.published && c.account !== "closed";
+}
+
+/** US-21: donors can give only to published projects; organizations are published at once. */
+export function isPublished(c: ReviewCase): boolean {
+  return c.kind !== "individual" || Boolean(c.published);
+}
+
+/** US-21: a new registration waits for the provider's verification, inactive and not yet in OC's queue. */
+export function registrationCase(fundraiserId: string, kind: "organization" | "individual", reference: string, at: Date): ReviewCase {
+  return { fundraiserId, kind, provider: { status: "pending", reason: "", reference, at: at.toISOString() }, account: "inactive", decisions: [], ...(kind === "individual" ? { published: false } : {}) };
+}
+
+export type SimulatedVerification = Exclude<ProviderStatus, "pending">;
+export const SIMULATED_REASONS: Record<SimulatedVerification, string> = {
+  approved: "",
+  review: "Simulated: the provider needs a second look at the identity documents.",
+  rejected: "Simulated: the provider could not verify the identity or the bank account.",
+};
+
+/**
+ * US-21: the provider's answer to a pending registration (simulated status update).
+ * "approved" activates the account at once; "review" or "rejected" keep it
+ * inactive and so put it in OC's review queue.
+ */
+export function applyVerification(c: ReviewCase, status: SimulatedVerification, at: Date): ReviewCase | null {
+  if (c.provider.status !== "pending") return null;
+  return { ...c, provider: { ...c.provider, status, reason: SIMULATED_REASONS[status], at: at.toISOString() }, account: status === "approved" ? "active" : "inactive" };
 }
 
 /** The demo cases (simulated provider results). A and B passed the provider's check. */
@@ -74,17 +110,20 @@ export const SEED_CASES: readonly ReviewCase[] = [
 
 /** In the queue: anything the provider has not approved, or any account that is not active. */
 export function needsReview(c: ReviewCase): boolean {
-  return c.provider.status !== "approved" || c.account !== "active";
+  if (c.provider.status === "pending") return false;
+  return c.provider.status !== "approved" || c.account !== "active" || awaitsPublishing(c);
 }
 
-export type DecisionRefusal = "provider_rejected" | "already_active" | "account_closed" | "note_missing" | "not_in_review";
+export type DecisionRefusal = "provider_rejected" | "already_active" | "account_closed" | "note_missing" | "not_in_review" | "not_publishable";
 
 /** Which decisions the OC admin can take on this case right now. */
 export function allowedActions(c: ReviewCase): DecisionAction[] {
-  if (c.account === "closed") return [];
+  if (c.account === "closed" || !needsReview(c)) return [];
   const actions: DecisionAction[] = ["contacted", "resubmission_requested"];
   // OC never activates an account the provider rejected; only a held case can be activated.
   if (c.provider.status === "review" && c.account !== "active") actions.push("activated");
+  // US-21: an individual's project is published by OC once the account is active.
+  if (awaitsPublishing(c) && c.account === "active") actions.push("published");
   actions.push("closed");
   return actions;
 }
@@ -104,8 +143,9 @@ export function decide(
     if (c.provider.status === "rejected") return { ok: false, refusal: "provider_rejected" };
     if (c.account === "active") return { ok: false, refusal: "already_active" };
   }
+  if (input.action === "published" && !(awaitsPublishing(c) && c.account === "active")) return { ok: false, refusal: "not_publishable" };
   if ((input.action === "contacted" || input.action === "closed") && !note) return { ok: false, refusal: "note_missing" };
   const decision: Decision = { id: ids.decisionId, action: input.action, note, by: by.id, byName: by.name, at: at.toISOString() };
   const account: AccountStatus = input.action === "activated" ? "active" : input.action === "closed" ? "closed" : c.account;
-  return { ok: true, case: { ...c, account, decisions: [...c.decisions, decision] } };
+  return { ok: true, case: { ...c, account, decisions: [...c.decisions, decision], ...(input.action === "published" ? { published: true } : {}) } };
 }

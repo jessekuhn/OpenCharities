@@ -1,4 +1,6 @@
 
+import { registeredFundraisers } from "./registered";
+
 /**
  * US-01: the fundraisers of the prototype and the two demo administrators the
  * account store starts with (US-33, `team.ts`). Test accounts only
@@ -82,8 +84,18 @@ export const DEMO_ACCOUNTS: readonly StaffAccount[] = [
   },
 ];
 
+/** The demo fundraisers plus those that registered themselves (US-21). */
+export function allFundraisers(): Fundraiser[] {
+  return [...FUNDRAISERS, ...registeredFundraisers().map(({ id, name }) => ({ id, name }))];
+}
+
+/** Fundraisers (not OC) that exist: donors, oversight and exceptions use this. */
+export function isFundraiser(id: string): boolean {
+  return id !== OC_FUNDRAISER_ID && allFundraisers().some((f) => f.id === id);
+}
+
 export function fundraiserName(id: string): string {
-  return FUNDRAISERS.find((f) => f.id === id)?.name ?? id;
+  return allFundraisers().find((f) => f.id === id)?.name ?? id;
 }
 
 /** US-01: staff only ever act on their own fundraiser's data. */

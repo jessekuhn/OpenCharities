@@ -25,7 +25,8 @@
     "accountInactive": {
       "rejected": "Your account is not active: the payment provider rejected it. Provider's reason: {reason} You cannot fund the pot or create or pay out runs. OpenCharities will contact you; you can resubmit at the provider.",
       "review": "Your account is not active yet: the payment provider holds it for review. Provider's reason: {reason} You cannot fund the pot or create or pay out runs until it is cleared.",
-      "approved": "Your account is not active. You cannot fund the pot or create or pay out runs. Please contact OpenCharities."
+      "approved": "Your account is not active. You cannot fund the pot or create or pay out runs. Please contact OpenCharities.",
+      "pending": "Your account is not active yet: the payment provider is verifying your registration. It becomes active as soon as the provider approves it. Until then you cannot fund the pot or create or pay out runs."
     },
     "accountClosed": "This account was closed by OpenCharities. You can still read your data, but you cannot fund the pot or create or pay out runs.",
     "navPolicy": "Global lists and exceptions",
@@ -117,7 +118,9 @@
     "signingIn": "Signing in…",
     "refused": "Email or password is not correct.",
     "demoTitle": "Test accounts",
-    "demoText": "This prototype runs in test mode. Use one of these accounts:"
+    "demoText": "This prototype runs in test mode. Use one of these accounts:",
+    "newHere": "New to OpenCharities?",
+    "register": "Register your organization or project"
   },
   "Pot": {
     "_review": "First-pass copy by Group 5, to be reviewed by the team.",
@@ -566,7 +569,8 @@
       "invite_withdrawn": "{by} withdrew the invitation for {name}",
       "accepted": "{name} accepted the invitation as {to}",
       "role_changed": "{by} changed {name} from {from} to {to}",
-      "removed": "{by} removed access for {name}"
+      "removed": "{by} removed access for {name}",
+      "registered": "{name} registered the workspace as {to}"
     }
   },
   "Invite": {
@@ -676,6 +680,7 @@
     "colSince": "Since",
     "colDecisions": "Decisions",
     "provider": {
+      "pending": "Waiting for the provider",
       "approved": "Approved by provider",
       "review": "Held for review by provider",
       "rejected": "Rejected by provider"
@@ -686,7 +691,7 @@
       "closed": "Closed"
     },
     "settledTitle": "Settled by the provider",
-    "individualsNote": "New projects by individuals are not part of aid distribution (Track 2) and do not appear here.",
+    "individualsNote": "Registered accounts that the provider approved become active at once and do not appear here. A project started by an individual appears here until you approve and publish it.",
     "back": "← Review queue",
     "providerTitle": "Provider's reason",
     "noReason": "The provider gave no reason.",
@@ -698,7 +703,8 @@
       "contacted": "Contact fundraiser",
       "resubmission_requested": "Ask to resubmit at the provider",
       "activated": "Activate account",
-      "closed": "Close account"
+      "closed": "Close account",
+      "published": "Approve and publish project"
     },
     "cannotActivate": "The provider rejected this account, so OpenCharities cannot activate it. The fundraiser can resubmit at the provider.",
     "closedText": "This account is closed. No further decisions are possible.",
@@ -706,7 +712,8 @@
       "contacted": "Message stored (simulated email to the fundraiser).",
       "resubmission_requested": "Request to resubmit stored (simulated email to the fundraiser).",
       "activated": "Account activated. The fundraiser can now fund the pot and create runs.",
-      "closed": "Account closed."
+      "closed": "Account closed.",
+      "published": "Project approved and published. Donors can now give to it."
     },
     "refusals": {
       "provider_rejected": "Refused: the provider rejected this account, so it cannot be activated.",
@@ -714,7 +721,8 @@
       "account_closed": "Refused: the account is closed.",
       "note_missing": "Please write a message or reason first.",
       "not_in_review": "This account is not in review.",
-      "unknown_action": "Unknown decision."
+      "unknown_action": "Unknown decision.",
+      "not_publishable": "Refused: only an active individual's project that is not published yet can be published."
     },
     "logTitle": "Decisions",
     "noDecisions": "No decisions yet.",
@@ -726,8 +734,11 @@
       "contacted": "Contacted the fundraiser",
       "resubmission_requested": "Asked to resubmit at the provider",
       "activated": "Activated the account",
-      "closed": "Closed the account"
-    }
+      "closed": "Closed the account",
+      "published": "Approved and published the project"
+    },
+    "individualUnpublished": "Individual's project, not published yet",
+    "individualPublished": "Individual's project, published"
   },
   "Policy": {
     "title": "Global restriction lists",
@@ -785,7 +796,8 @@
       "name_too_long": "Please use at most 80 characters for your name.",
       "not_test_mode": "Donations are switched off: a live payment key is in the environment.",
       "account_inactive": "This fundraiser cannot receive donations right now.",
-      "unknown_fundraiser": "This fundraiser is not known."
+      "unknown_fundraiser": "This fundraiser is not known.",
+      "not_published": "This project is not published yet: OpenCharities must approve a project started by an individual before it takes donations."
     }
   },
   "Donation": {
@@ -1037,5 +1049,54 @@
       "rate_sheet": "Simulated rate sheet (prototype), {date}: FX spread."
     },
     "note": "Rate used: 1 EUR = {rate} {currency} (simulated). Mobile money includes the conversion in its transfer fee; the stablecoin route converts at the off-ramp."
+  },
+  "Register": {
+    "title": "Register",
+    "lead": "Register your organization, or yourself for a project. Your account becomes active as soon as the payment provider has verified you; you do not wait for OpenCharities. Test mode: no real identity check, no real money.",
+    "kindLabel": "Who is registering?",
+    "kinds": {
+      "organization": "An organization",
+      "individual": "Me, for a project"
+    },
+    "kindHints": {
+      "organization": "A registered charity or association.",
+      "individual": "A project you start yourself. OpenCharities approves it before it is published."
+    },
+    "workspaceLabel": "Name of the organization or project",
+    "workspaceHint": "Shown to donors and recipients.",
+    "nameLabel": "Your name",
+    "emailLabel": "Email",
+    "passwordLabel": "Password",
+    "passwordHint": "At least 10 characters.",
+    "passwordAgainLabel": "Password again",
+    "submit": "Register",
+    "registering": "Registering…",
+    "haveAccount": "Already registered? Sign in",
+    "problems": {
+      "kind_invalid": "Please choose who is registering.",
+      "workspace_missing": "Please enter the name of the organization or project.",
+      "workspace_too_long": "Please keep the name under 80 characters.",
+      "name_missing": "Please enter your name.",
+      "email_invalid": "Please enter a valid email address.",
+      "email_taken": "This email already has an account. Sign in instead.",
+      "password_too_short": "The password needs at least 10 characters.",
+      "passwords_differ": "The two passwords differ.",
+      "not_test_mode": "Registration is switched off: a live payment key is in the environment."
+    },
+    "verificationTitle": "Verification by the payment provider",
+    "pendingText": "Your registration (provider reference {reference}) is waiting for the payment provider's verification. Your account becomes active as soon as the provider approves it.",
+    "simulateHint": "Test mode: simulate the provider's status update.",
+    "simulate": {
+      "approved": "Simulate approved",
+      "review": "Simulate under review",
+      "rejected": "Simulate rejected"
+    },
+    "notices": {
+      "verified_approved": "The provider approved your registration: your account is active.",
+      "verified_review": "The provider holds your registration for review: your account stays inactive and OpenCharities reviews it.",
+      "verified_rejected": "The provider rejected your registration: your account stays inactive and OpenCharities reviews it.",
+      "verify_refused": "Nothing changed: the registration is no longer waiting for the provider."
+    },
+    "unpublishedText": "Your project is not published yet: OpenCharities approves projects started by individuals before donors can give to them. You can already set up recipients."
   }
 }

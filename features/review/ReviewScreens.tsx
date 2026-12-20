@@ -9,10 +9,10 @@ import { decideAction } from "./actions";
 import { allowedActions, needsReview, type AccountStatus, type ProviderStatus } from "./cases";
 import { getReviewRepository } from "./get-repository";
 
-const PROVIDER_TONE: Record<ProviderStatus, string> = { approved: "success", review: "warning", rejected: "risk" };
+const PROVIDER_TONE: Record<ProviderStatus, string> = { pending: "info", approved: "success", review: "warning", rejected: "risk" };
 const ACCOUNT_TONE: Record<AccountStatus, string> = { active: "success", inactive: "warning", closed: "risk" };
-const DONE = ["contacted", "resubmission_requested", "activated", "closed"];
-const REFUSED = ["provider_rejected", "already_active", "account_closed", "note_missing", "not_in_review", "unknown_action"];
+const DONE = ["contacted", "resubmission_requested", "activated", "published", "closed"];
+const REFUSED = ["provider_rejected", "already_active", "account_closed", "note_missing", "not_in_review", "not_publishable", "unknown_action"];
 
 /** US-19: cases the provider's automatic check did not settle, for OC admins. */
 export async function ReviewQueueScreen({ locale }: { locale: string }) {
@@ -50,6 +50,11 @@ export async function ReviewQueueScreen({ locale }: { locale: string }) {
                   <tr key={c.fundraiserId}>
                     <td>
                       <Link href={`/review/${c.fundraiserId}`}>{fundraiserName(c.fundraiserId)}</Link>
+                      {c.kind === "individual" ? (
+                        <span className="oc-muted block text-sm" data-testid={`kind-${c.fundraiserId}`}>
+                          {t(c.published ? "individualPublished" : "individualUnpublished")}
+                        </span>
+                      ) : null}
                     </td>
                     <td>
                       <span className="oc-badge" data-tone={PROVIDER_TONE[c.provider.status]}>
@@ -105,6 +110,11 @@ export async function ReviewCaseScreen({ locale, fundraiserId, notice }: { local
           <span className="oc-badge" data-tone={ACCOUNT_TONE[c.account]} data-testid="case-account">
             {t(`account.${c.account}`)}
           </span>
+          {c.kind === "individual" ? (
+            <span className="oc-badge" data-tone={c.published ? "success" : "warning"} data-testid="case-published">
+              {t(c.published ? "individualPublished" : "individualUnpublished")}
+            </span>
+          ) : null}
         </p>
       </section>
 

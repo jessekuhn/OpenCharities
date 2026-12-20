@@ -5,7 +5,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Card, Wordmark } from "@/components/brand";
 import { fundraiserName } from "@/features/auth";
-import { FUNDRAISERS, OC_FUNDRAISER_ID } from "@/features/auth/accounts";
+import { isFundraiser } from "@/features/auth/accounts";
 import { DonateForm } from "./DonateForm";
 import { loadDonation } from "./load";
 
@@ -15,7 +15,7 @@ function DonorFrame({ children }: { children: ReactNode }) {
 
 /** US-15: public donate page of one fundraiser's pot (simulated payment). */
 export async function DonateScreen({ locale, fundraiserId }: { locale: string; fundraiserId: string }) {
-  if (fundraiserId === OC_FUNDRAISER_ID || !FUNDRAISERS.some((f) => f.id === fundraiserId)) notFound();
+  if (!isFundraiser(fundraiserId)) notFound();
   const t = await getTranslations({ locale, namespace: "Donate" });
   return (
     <DonorFrame>

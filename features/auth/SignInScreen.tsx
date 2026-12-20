@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Card, Wordmark } from "@/components/brand";
+import { Link } from "@/i18n/routing";
 import { DEMO_ACCOUNTS, fundraiserName } from "./accounts";
 import { SignInForm } from "./SignInForm";
 
@@ -34,6 +35,9 @@ export async function SignInScreen({
       <Card className="grid gap-4">
         <SignInForm next={next} />
       </Card>
+      <p className="m-0 text-sm">
+        {t("newHere")} <Link href="/register">{t("register")}</Link>
+      </p>
       <Card accent="yellow" className="grid gap-2" data-testid="demo-accounts">
         <h2 className="text-base">{t("demoTitle")}</h2>
         <p className="m-0 text-sm">{t("demoText")}</p>

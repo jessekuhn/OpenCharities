@@ -1,4 +1,4 @@
-import { requireStaff } from "@/features/auth";
+import { can, requireStaff } from "@/features/auth";
 import { OverviewScreen } from "@/features/cockpit";
 
 export default async function OverviewPage({
@@ -17,6 +17,7 @@ export default async function OverviewPage({
       fundraiserId={staff.fundraiserId}
       denied={typeof denied === "string" ? denied : undefined}
       notice={typeof notice === "string" ? notice : undefined}
+      canSimulate={can(staff.role, "manage_team")}
     />
   );
 }
