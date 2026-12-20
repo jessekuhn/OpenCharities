@@ -41,7 +41,8 @@ US-18 is a standing rule, not a one-off story. Every later story is checked agai
 | US-14 Hide sensitive recipients from donors and public proof (Must) | done | `feature/US-14-sensitive-recipients` | `features/proof`, `features/recipients` (sensitive flag), `app/[locale]/proof/[token]` | `features/proof/proof.test.ts` |
 | US-19 OC review queue for provider-rejected or held accounts (Must) | done | `feature/US-19-review-queue` | `features/review`, `features/auth` (OC admin, demo fundraisers C and D), `app/[locale]/(cockpit)/review` | `features/review/review.test.ts`, `features/auth/guard.test.ts` |
 | US-23 Our organization's own restriction list (Should) | done | `feature/US-23-own-restriction-list` | `features/restrictions` (categories, restrict from the recipient page), `features/recipients/RecipientEditScreen.tsx` | `features/restrictions/own-list.test.ts`, `features/restrictions/restrictions.test.ts` |
-| US-30 Global legal list (no override) and OC policy exceptions (Must) | in review | `feature/US-30-policy-exceptions` | `features/restrictions` (exceptions, PolicyScreen), `app/[locale]/(cockpit)/policy` | `features/restrictions/exceptions.test.ts` |
+| US-30 Global legal list (no override) and OC policy exceptions (Must) | done | `feature/US-30-policy-exceptions` | `features/restrictions` (exceptions, PolicyScreen), `app/[locale]/(cockpit)/policy` | `features/restrictions/exceptions.test.ts` |
+| US-15 Donor follows the gift to confirmed payouts (Must) | in review | `feature/US-15-donor-view` | `features/donations` (trace, donate page, donor view), `app/[locale]/donate`, `app/[locale]/donation` | `features/donations/donations.test.ts` |
 
 ## Manual tests
 
@@ -218,6 +219,15 @@ Builds on US-05 (own list) with the story's wording, reason categories and a sho
 4. As `staff-a@example.org`, create a new run with the Antarctica recipient: the payout is **Planned** with "Passed by OC policy exception EXC-0001".
 5. As `staff-b@example.org` / `test-pass-b`, a recipient in `AQ` is still blocked (the exception is only for A). A recipient in `KP` (legal list) is blocked for everyone.
 6. As OC admin, click **End now**: status "Ended early by …". A new run of A blocks the Antarctica payout again; a planned payout from step 4 is blocked when paid out. An exception also ends by itself at 00:00 UTC on its end date.
+
+### US-15: donor follows the gift (donation → pot → run → payouts)
+
+1. Sign in as `staff-a@example.org` / `test-pass-a` → **Pot**. The card **Public donate page** shows the link (e.g. `http://localhost:3001/en/donate/fundraiser-a`). Sign out.
+2. Open that link (no account). Donate `50` with an optional name. An empty, negative or `abc` amount is refused. On success you see "Thank you … DON-000x" and **Follow your donation**: open it and keep the link.
+3. The donor page shows 0% proven, the donation, "Still in the pot from your gift: €50.00" and "not been planned for any payout yet" (if earlier pot money still covers the next payouts, your gift is used after it: first in, first out).
+4. As staff A, **Pot**: the donation is listed as "Donation (simulated)" with the donor's name. Plan and pay out runs until the pot's older money is used up and your €50 is reached (tip: one run for about the current balance).
+5. Reload the donor link: the payouts paid from your gift are listed with run and payout references, **Recipient ID** (8 characters, never a name), state and proof type. Confirm a payout as the recipient (receipt link on the run): the donor page then shows its part as proven, e.g. "100% proven".
+6. A wrong donor link says "not known". `/en/donate/opencharities` is not found.
 
 ## How to run any version
 
