@@ -10,6 +10,7 @@ import { getProofLinkIndex } from "@/features/proof/load";
 import { BlockList } from "@/features/restrictions/BlockList";
 import { Link } from "@/i18n/routing";
 import { payOutRunAction } from "./actions";
+import { QuoteTable } from "./QuoteTable";
 import { getPayoutRunRepository } from "./get-repository";
 import { PotSummary } from "./PotSummary";
 import { formatCode, runTotalCents, type PayoutState } from "./run";
@@ -95,6 +96,12 @@ export async function RunDetailScreen({
 
       <Card accent="blue" className="grid gap-3" data-testid="run-pay-out">
         <h2>{t("payOutTitle")}</h2>
+        {planned > 0 ? (
+          <>
+            <p className="m-0 text-sm">{t("quoteText")}</p>
+            <QuoteTable locale={locale} payouts={run.payouts.filter((p) => p.state === "planned")} at={new Date()} />
+          </>
+        ) : null}
         {planned > 0 && !canPayOut ? (
           <p className="m-0 text-sm" data-testid="run-pay-out-not-allowed">
             {t("payOutNotAllowed", { count: planned })}

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import en from "@/messages/en.json";
 import { buildRunReport, reportCsv } from "./report";
-import { payOutRun, type PayoutRoute, type PayoutRun, type PayoutState } from "./run";
-import { settle } from "./settlement";
+import { payOutRun, routeFor, type PayoutRoute, type PayoutRun, type PayoutState } from "./run";
+import { formatMinor, settle } from "./settlement";
 
 const run = (payouts: [PayoutRoute, number, PayoutState][]): PayoutRun => ({
   id: "run-1",
@@ -21,19 +21,21 @@ const run = (payouts: [PayoutRoute, number, PayoutState][]): PayoutRun => ({
   })),
 });
 
+const at = new Date("2026-12-20T09:00:00Z");
+
 describe("US-10 simulated fees and rates", () => {
   it("deducts a flat SEPA fee and a 1% wallet fee (at least 10 cents), converting the wallet at 1.0850", () => {
-    expect(settle("sepa-simulated", 50_000)).toEqual({ sentCents: 50_000, feeCents: 35, rate: 10_000, currency: "EUR", landedMinor: 49_965 });
-    expect(settle("wallet-testnet-simulated", 10_000)).toEqual({ sentCents: 10_000, feeCents: 100, rate: 10_850, currency: "USDC", landedMinor: 10_742 });
+    expect(settle("sepa-simulated", 50_000, "DE", at)).toMatchObject({ sentCents: 50_000, feeCents: 35, rate: 10_000, currency: "EUR", landedMinor: 49_965 });
+    expect(settle("wallet-testnet-simulated", 10_000, "UG", at)).toMatchObject({ sentCents: 10_000, feeCents: 100, rate: 10_850, currency: "USDC", landedMinor: 10_742 });
     // 333 cents: 1% = 3.33 → min fee 10; (323 × 1.085) = 350.455 → 350
-    expect(settle("wallet-testnet-simulated", 333)).toMatchObject({ feeCents: 10, landedMinor: 350 });
+    expect(settle("wallet-testnet-simulated", 333, "DE", at)).toMatchObject({ feeCents: 10, landedMinor: 350 });
     // A fee never exceeds what was sent.
-    expect(settle("sepa-simulated", 20)).toMatchObject({ feeCents: 20, landedMinor: 0 });
+    expect(settle("sepa-simulated", 20, "DE", at)).toMatchObject({ feeCents: 20, landedMinor: 0 });
   });
 
   it("fixes the settlement on the payout when it is paid out", () => {
-    const out = payOutRun(run([["wallet-testnet-simulated", 10_000, "planned"]]), new Map([["p0", { token: "t", code: "1" }]]), new Date());
-    expect(out.paid[0].settlement).toEqual(settle("wallet-testnet-simulated", 10_000));
+    const out = payOutRun(run([["wallet-testnet-simulated", 10_000, "planned"]]), new Map([["p0", { token: "t", code: "1" }]]), at);
+    expect(out.paid[0].settlement).toEqual(settle("wallet-testnet-simulated", 10_000, "", at));
   });
 });
 
@@ -66,11 +68,51 @@ describe("US-10 closing report", () => {
   it("exports CSV with dot decimals, one line per payout plus totals per currency, without names", () => {
     const csv = reportCsv(buildRunReport(r));
     const lines = csv.trim().split("\n");
-    expect(lines[0]).toBe("run,payout,recipient_id,route,state,sent_eur,fee_eur,rate,landed_amount,landed_currency,proof");
-    expect(lines[1]).toBe("RUN-0001,PO-0001,abcdef12,sepa-simulated,confirmed,500.00,0.35,1.0000,499.65,EUR,provider_report_and_confirmation");
-    expect(lines[2]).toBe("RUN-0001,PO-0002,abcdef12,wallet-testnet-simulated,paid_out,333.33,3.33,1.0850,358.05,USDC,provider_report");
-    expect(lines.slice(-2)).toEqual(["RUN-0001,TOTAL,,,provisional,833.33,3.68,,499.65,EUR,", "RUN-0001,TOTAL,,,provisional,,,,358.05,USDC,"]);
+    expect(lines[0]).toBe("run,payout,recipient_id,route,state,sent_eur,fee_eur,fees,rate,rate_date,landed_amount,landed_currency,proof");
+    expect(lines[1]).toBe("RUN-0001,PO-0001,abcdef12,sepa-simulated,confirmed,500.00,0.35,transfer:0.35,1.0000,2026-12-01,499.65,EUR,provider_report_and_confirmation");
+    expect(lines[2]).toBe("RUN-0001,PO-0002,abcdef12,wallet-testnet-simulated,paid_out,333.33,3.33,network:3.33,1.0850,2026-12-01,358.05,USDC,provider_report");
+    expect(lines.slice(-2)).toEqual(["RUN-0001,TOTAL,,,provisional,833.33,3.68,,,,499.65,EUR,", "RUN-0001,TOTAL,,,provisional,,,,,,358.05,USDC,"]);
     expect(csv).not.toContain("Secret Name");
     for (const k of ["none", "provider_report", "provider_report_and_confirmation"]) expect(en.Report.proof).toHaveProperty(k);
+  });
+});
+
+describe("US-07 quote in local currency", () => {
+  it("routes bank payouts outside SEPA internationally and quotes a €500 payout to Uganda in UGX with every fee", () => {
+    expect(routeFor({ method: "bank", country: "UG" })).toBe("swift-simulated");
+    expect(routeFor({ method: "bank", country: "AT" })).toBe("sepa-simulated");
+    const q = settle("swift-simulated", 50_000, "UG", at);
+    expect(q).toEqual({
+      sentCents: 50_000,
+      fees: [
+        { kind: "international_transfer", cents: 450 },
+        { kind: "fx_margin", cents: 750 },
+      ],
+      feeCents: 1_200,
+      rate: 40_500_000,
+      currency: "UGX",
+      landedMinor: 1_976_400, // (500 − 4.50 − 7.50) × 4,050 UGX, no minor units
+      rateDate: "2026-12-20",
+    });
+    expect(formatMinor(q.landedMinor, "UGX")).toBe("1976400");
+    expect(settle("swift-simulated", 50_000, "ZZ", at).currency).toBe("USD");
+    for (const k of ["transfer", "international_transfer", "fx_margin", "network"]) expect(en.Runs.fees).toHaveProperty(k);
+  });
+
+  it("stores the quote with the payout when it is paid out, and the report shows each fee", () => {
+    const planned = { ...run([["swift-simulated", 50_000, "planned"]]) };
+    planned.payouts[0].country = "UG";
+    const out = payOutRun(planned, new Map([["p0", { token: "t", code: "1" }]]), at);
+    expect(out.paid[0].settlement).toEqual(settle("swift-simulated", 50_000, "UG", at));
+    const line = buildRunReport(out.run).lines[0];
+    expect([line.feeCents, line.fees.length, line.currency, line.landedMinor, line.rateDate]).toEqual([1_200, 2, "UGX", 1_976_400, "2026-12-20"]);
+    expect(reportCsv(buildRunReport(out.run))).toContain("international_transfer:4.50;fx_margin:7.50,4050.0000,2026-12-20,1976400,UGX");
+  });
+
+  it("reads settlements stored before US-07 (one fee, no date)", () => {
+    const old = run([["sepa-simulated", 10_000, "paid_out"]]);
+    old.payouts[0].paidOutAt = "2026-12-19T08:00:00Z";
+    old.payouts[0].settlement = { sentCents: 10_000, feeCents: 35, rate: 10_000, currency: "EUR", landedMinor: 9_965 } as never;
+    expect(buildRunReport(old).lines[0]).toMatchObject({ fees: [{ kind: "transfer", cents: 35 }], rateDate: "2026-12-19" });
   });
 });

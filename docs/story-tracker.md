@@ -44,7 +44,8 @@ US-18 is a standing rule, not a one-off story. Every later story is checked agai
 | US-30 Global legal list (no override) and OC policy exceptions (Must) | done | `feature/US-30-policy-exceptions` | `features/restrictions` (exceptions, PolicyScreen), `app/[locale]/(cockpit)/policy` | `features/restrictions/exceptions.test.ts` |
 | US-15 Donor follows the gift to confirmed payouts (Must) | done | `feature/US-15-donor-view` | `features/donations` (trace, donate page, donor view), `app/[locale]/donate`, `app/[locale]/donation` | `features/donations/donations.test.ts` |
 | US-20 OC admin overview of runs, failed and blocked payouts across fundraisers (Must) | done | `feature/US-20-reach-report` | `features/oversight`, `app/[locale]/(cockpit)/oversight`, simulated provider failure in `features/payout-runs/run.ts` | `features/oversight/oversight.test.ts` |
-| US-10 Closing report per run with fees, rates, amounts landed and CSV (Should) | in review | `feature/US-10` | `features/payout-runs` (settlement, report, RunReportScreen), `app/[locale]/(cockpit)/runs/[id]/report` | `features/payout-runs/report.test.ts` |
+| US-10 Closing report per run with fees, rates, amounts landed and CSV (Should) | done | `feature/US-10` | `features/payout-runs` (settlement, report, RunReportScreen), `app/[locale]/(cockpit)/runs/[id]/report` | `features/payout-runs/report.test.ts` |
+| US-07 Quote in local currency with rate and every fee before pay-out (Should) | in review | `feature/US-07-fx-quote` | `features/payout-runs` (settlement, QuoteTable, money) | `features/payout-runs/report.test.ts` |
 
 ## Manual tests
 
@@ -246,6 +247,13 @@ Builds on US-05 (own list) with the story's wording, reason categories and a sho
 3. Failed and blocked payouts show €0.00 sent and proof "None". The totals row equals the sum of the lines to the cent; landed is totalled per currency.
 4. Status reads **Provisional** while a paid payout is unconfirmed; confirm it as the recipient and it reads **Final**.
 5. **Download CSV**: one row per payout plus TOTAL rows (dot decimals; sent and fee totals only on the first TOTAL row). No recipient names.
+
+### US-07: quote in local currency before pay-out
+
+1. Sign in as `staff-d@example.org` / `test-pass-d`. Top up the pot if needed. Add a recipient in country `UG` (Uganda) with any valid IBAN, e.g. `DE89 3704 0044 0532 0130 00`, and mark them verified.
+2. Create a run of `500` with them. On the run, the **Pay out** card shows a quote before you confirm: route **International bank transfer (simulated)**, sent €500.00, fees **International transfer fee €4.50** and **Currency conversion (1.5%) €7.50**, rate **1 EUR = 4050.0000 UGX** marked "simulated rate, <today>", and **Will land UGX 1,976,400**.
+3. A recipient in a SEPA country (e.g. `AT`) is quoted in euros with the €0.35 transfer fee; a wallet recipient in USDC at 1.0850 with a 1% network fee.
+4. Click **Pay out**. Open **Closing report**: the line shows the same fees, rate, date and UGX amount, now stored with the payout; the CSV has the columns `fees` and `rate_date`.
 
 ## How to run any version
 
