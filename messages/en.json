@@ -29,7 +29,8 @@
     },
     "accountClosed": "This account was closed by OpenCharities. You can still read your data, but you cannot fund the pot or create or pay out runs.",
     "navPolicy": "Global lists and exceptions",
-    "navOversight": "Runs across fundraisers"
+    "navOversight": "Runs across fundraisers",
+    "navCompare": "Compare routes"
   },
   "NotFound": {
     "title": "Page not found",
@@ -995,5 +996,46 @@
     "rate": "rate 1 EUR = {rate} {currency}",
     "fee": "fee {fee}",
     "tx": "simulated transaction"
+  },
+  "Compare": {
+    "title": "Compare routes",
+    "lead": "Total cost and typical speed of bank, money transfer operator, mobile money and stablecoin for one corridor and amount, so you choose the cheapest suitable route, not the newest. All figures are simulated example values.",
+    "corridor": "Corridor",
+    "corridorOption": "EUR → {currency} ({country})",
+    "amount": "Amount in euros",
+    "compare": "Compare",
+    "presets": "Examples:",
+    "amountInvalid": "Please enter an amount in euros, for example 500 or 5,000. Showing €500.",
+    "resultTitle": "{amount}, {corridor} ({country})",
+    "colRoute": "Route",
+    "colOnRamp": "On-ramp",
+    "colNetwork": "Network / transfer fee",
+    "colOffRamp": "Off-ramp",
+    "colFx": "FX spread",
+    "colTotal": "Total cost",
+    "colLanded": "Recipient gets",
+    "colSpeed": "Typical speed",
+    "routes": {
+      "bank": "Bank transfer",
+      "mto": "Money transfer operator",
+      "mobile_money": "Mobile money",
+      "stablecoin": "Stablecoin (USDC) via off-ramp"
+    },
+    "speeds": {
+      "days_2_5": "2–5 business days",
+      "same_day": "Same day",
+      "minutes": "Minutes",
+      "within_hour": "Within an hour"
+    },
+    "cheapest": "Cheapest",
+    "notPayable": "For comparison only: not available for payouts in this prototype.",
+    "noData": "No data: no verified tariff for this corridor.",
+    "sourcesTitle": "Sources",
+    "sourceLabel": "Source {n}",
+    "sources": {
+      "tariff_sheet": "Simulated tariff sheet (prototype), as of {date}: fees, coverage and speed.",
+      "rate_sheet": "Simulated rate sheet (prototype), {date}: FX spread."
+    },
+    "note": "Rate used: 1 EUR = {rate} {currency} (simulated). Mobile money includes the conversion in its transfer fee; the stablecoin route converts at the off-ramp."
   }
 }
