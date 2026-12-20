@@ -14,8 +14,8 @@ import { getPayoutRunRepository } from "./get-repository";
 import { PotSummary } from "./PotSummary";
 import { formatCode, runTotalCents, type PayoutState } from "./run";
 
-const STATE_TONE: Record<PayoutState, string> = { planned: "info", blocked: "risk", paid_out: "warning", confirmed: "success" };
-const NOTICES = ["paid_out", "paid_out_some_blocked", "all_blocked_now", "nothing_to_pay", "not_test_mode", "account_inactive"] as const;
+const STATE_TONE: Record<PayoutState, string> = { planned: "info", blocked: "risk", failed: "risk", paid_out: "warning", confirmed: "success" };
+const NOTICES = ["paid_out", "paid_out_some_blocked", "all_blocked_now", "paid_out_some_failed", "all_failed", "nothing_to_pay", "not_test_mode", "account_inactive"] as const;
 
 /**
  * US-04: one run: every payout with reference, recipient ID, amount, route and state.
@@ -138,12 +138,17 @@ export async function RunDetailScreen({
                   <td>
                     <code title={p.recipientId}>{p.recipientId.slice(0, 8)}</code>
                   </td>
-                  <td className="text-right tabular-nums">{p.state === "blocked" ? <s>{euros(p.amountCents)}</s> : euros(p.amountCents)}</td>
+                  <td className="text-right tabular-nums">{p.state === "blocked" || p.state === "failed" ? <s>{euros(p.amountCents)}</s> : euros(p.amountCents)}</td>
                   <td>{t(`routes.${p.route}`)}</td>
                   <td>
                     <span className="oc-badge" data-tone={STATE_TONE[p.state]} data-testid={`state-${p.reference}`}>
                       {t(`states.${p.state}`)}
                     </span>
+                    {p.failure ? (
+                      <span className="block text-sm" data-testid={`failure-${p.reference}`}>
+                        {t(`failures.${p.failure.code}`)}
+                      </span>
+                    ) : null}
                     {p.blocks ? <BlockList blocks={p.blocks} testId={`blocks-${p.reference}`} /> : null}
                     {p.exceptionIds?.length ? (
                       <span className="oc-muted block text-sm" data-testid={`exception-${p.reference}`}>

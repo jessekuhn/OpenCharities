@@ -27,6 +27,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { href: "/review", labelKey: "navReview", icon: "review", audience: "oc" },
       { href: "/policy", labelKey: "navPolicy", icon: "restrictions", audience: "oc" },
+      { href: "/oversight", labelKey: "navOversight", icon: "runs", audience: "oc" },
     ],
   },
   {

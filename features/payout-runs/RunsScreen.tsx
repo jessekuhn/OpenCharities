@@ -87,11 +87,11 @@ export async function RunsScreen({ locale, fundraiserId }: { locale: string; fun
                     <td>
                       {run.payouts.some((p) => p.state === "planned")
                         ? t("states.planned")
-                        : run.payouts.every((p) => p.state === "blocked")
+                        : run.payouts.every((p) => p.state === "blocked" || p.state === "failed")
                           ? t("states.blocked")
                           : t("confirmedCount", {
                             confirmed: run.payouts.filter((p) => p.state === "confirmed").length,
-                            count: run.payouts.filter((p) => p.state !== "blocked").length,
+                            count: run.payouts.filter((p) => p.state !== "blocked" && p.state !== "failed").length,
                           })}
                     </td>
                     <td className="text-right tabular-nums">{euros(runTotalCents(run))}</td>

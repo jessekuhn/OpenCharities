@@ -29,11 +29,11 @@ export interface ProofRecipient {
 }
 
 /**
- * Blocked payouts are left out: nothing was paid, and showing them would reveal
+ * Blocked and failed payouts (US-20) are left out: nothing was paid, and showing them would reveal
  * a restriction (US-05). An unknown recipient is treated as sensitive.
  */
 export function toProofPayout(p: Payout, recipient: ProofRecipient | undefined): ProofPayout | null {
-  if (p.state === "blocked") return null;
+  if (p.state === "blocked" || p.state === "failed") return null;
   const sensitive = !recipient || recipient.sensitive === true;
   return {
     reference: p.reference,
