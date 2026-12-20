@@ -90,6 +90,8 @@ export interface PayoutRun {
   payouts: Payout[];
   /** US-27 test mode: days the pay-out date was moved back to show the 14-day flag. */
   simulatedDaysPassed?: number;
+  /** US-11: the payouts proposed for phone checks, drawn at random once and stored. */
+  sample?: { payoutIds: string[]; drawnAt: string; drawnByName: string };
 }
 
 export function routeFor(recipient: Pick<Recipient, "method"> & Partial<Pick<Recipient, "country">>): PayoutRoute {

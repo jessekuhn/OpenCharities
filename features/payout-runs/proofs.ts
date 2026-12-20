@@ -27,10 +27,20 @@ export interface PayoutDocument {
 /** US-29: at most this many documents per payout (the recipient upload is public). */
 export const MAX_DOCUMENTS_PER_PAYOUT = 10;
 
+/** US-11: what the call found. Phone checks recorded before US-11 have no outcome and count as "received". */
+export const CALL_OUTCOMES = ["received", "not_received", "not_reached"] as const;
+export type CallOutcome = (typeof CALL_OUTCOMES)[number];
+
 export interface PhoneCheck {
   at: string;
   byName: string;
   note: string;
+  outcome?: CallOutcome;
+}
+
+/** US-11: only a call that reached the recipient and heard the money arrived proves arrival. */
+export function callProvesArrival(c: PhoneCheck | undefined): boolean {
+  return Boolean(c) && (c!.outcome ?? "received") === "received";
 }
 
 export function proofKinds(p: Payout): ProofKind[] {
@@ -38,7 +48,7 @@ export function proofKinds(p: Payout): ProofKind[] {
   if (p.state === "paid_out" || p.state === "confirmed") kinds.push("provider_report");
   if (p.state === "confirmed") kinds.push("recipient_confirmed");
   if (p.documents?.length) kinds.push("document");
-  if (p.phoneCheck) kinds.push("phone_sample");
+  if (callProvesArrival(p.phoneCheck)) kinds.push("phone_sample");
   return kinds;
 }
 

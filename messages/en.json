@@ -481,7 +481,8 @@
     "retryLabel": "Retry {reference} on the same route",
     "moveLabel": "Move {reference} to",
     "move": "Move to this route",
-    "noOtherRoute": "No other route: the recipient's details allow only this one."
+    "noOtherRoute": "No other route: the recipient's details allow only this one.",
+    "reconcileLink": "Reconciliation and phone checks"
   },
   "Confirm": {
     "_review": "First-pass copy by Group 5, to be reviewed by the team.",
@@ -1116,5 +1117,42 @@
       "verify_refused": "Nothing changed: the registration is no longer waiting for the provider."
     },
     "unpublishedText": "Your project is not published yet: OpenCharities approves projects started by individuals before donors can give to them. You can already set up recipients."
+  },
+  "Reconcile": {
+    "back": "Back to {run}",
+    "title": "Reconciliation of {run}",
+    "lead": "Sent payouts matched against the recipients' confirmations. Unmatched payouts are listed separately, and a random sample of the sent payouts is proposed for phone checks, the way arrival is verified today.",
+    "summary": "{matched} matched, {awaiting} awaiting confirmation, {notSent} not sent (planned, blocked, failed or stuck).",
+    "matchedTitle": "{count, plural, =0 {Matched: none} one {Matched: # payout} other {Matched: # payouts}}",
+    "matchedEmpty": "No recipient has confirmed yet.",
+    "awaitingTitle": "{count, plural, =0 {Awaiting confirmation: none} one {Awaiting confirmation: # payout} other {Awaiting confirmation: # payouts}}",
+    "awaitingEmpty": "Every sent payout is confirmed.",
+    "sampleTitle": "Phone-check sample",
+    "sampleText": "A random sample of the sent payouts, matched and awaiting: 10%, at least 3 ({size} of {sent}). The sample is stored; it can be drawn again only until the first call is recorded.",
+    "sampleDrawn": "{count, plural, one {# payout} other {# payouts}} drawn by {by}, {at}.",
+    "draw": "Propose a sample",
+    "redraw": "Draw a new sample",
+    "callNumber": "Call: {number}",
+    "noNumber": "No phone number on file: use the recipient's usual contact.",
+    "outcomes": {
+      "received": "Reached, money received",
+      "not_received": "Reached, not received",
+      "not_reached": "Not reached"
+    },
+    "outcomeLabel": "Result of the call for {reference}",
+    "noteLabel": "Note (optional)",
+    "record": "Record call result",
+    "recordLabel": "Record call result for {reference}",
+    "callBy": "by {by}, {at}",
+    "flagged": "Follow up: the recipient says the money did not arrive.",
+    "notCalled": "Not called yet.",
+    "notices": {
+      "sample_drawn": "Sample proposed. Call each recipient and record the result.",
+      "sample_nothing_sent": "Nothing was sent in this run yet, so there is nothing to sample.",
+      "sample_calls_recorded": "Refused: calls are already recorded for this sample, so it stays as it is.",
+      "call_recorded": "Call result recorded.",
+      "call_outcome_missing": "Choose the result of the call first.",
+      "call_not_possible": "Refused: only sent payouts can be checked by phone, and each only once."
+    }
   }
 }
