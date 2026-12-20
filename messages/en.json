@@ -323,6 +323,7 @@
     "colState": "State",
     "routes": {
       "sepa-simulated": "SEPA bank transfer (simulated)",
+      "swift-simulated": "International bank transfer (simulated)",
       "wallet-testnet-simulated": "Wallet, testnet (simulated)"
     },
     "states": {
@@ -368,7 +369,20 @@
       "account_closed": "Simulated provider: the bank account is closed (test IBANs ending in 0000).",
       "wallet_rejected": "Simulated provider: the wallet rejected the transfer (test addresses ending in 0000)."
     },
-    "reportLink": "Closing report (fees, rates, amounts landed, CSV)"
+    "reportLink": "Closing report (fees, rates, amounts landed, CSV)",
+    "fees": {
+      "transfer": "Transfer fee",
+      "international_transfer": "International transfer fee",
+      "fx_margin": "Currency conversion (1.5%)",
+      "network": "Network fee (1%, at least €0.10)"
+    },
+    "rateLine": "1 EUR = {rate} {currency}",
+    "simulatedRate": "simulated rate, {date}",
+    "quoteText": "Quote: what each recipient will receive in their currency, after every fee. Fees are deducted from the payout; the pot pays the amount sent. When you pay out, this quote is stored with each payout.",
+    "quoteSent": "Sent",
+    "quoteFees": "Fees",
+    "quoteRate": "Rate",
+    "quoteLanded": "Will land"
   },
   "Confirm": {
     "_review": "First-pass copy by Group 5, to be reviewed by the team.",
@@ -760,7 +774,7 @@
     },
     "totals": "Totals",
     "leftPot": "Left the pot: {amount}.",
-    "terms": "Simulated terms: SEPA fee {sepaFee} per transfer, rate 1.0000; testnet wallet fee 1% (at least €0.10), rate {walletRate} EUR→USDC. Rounded half up per line.",
+    "terms": "Simulated fees and rates (fixed example values, not market data); rounded half up per line.",
     "csv": "Download CSV"
   }
 }

@@ -1,5 +1,5 @@
 import type { Recipient } from "@/features/recipients";
-import { settle, type Settlement } from "./settlement";
+import { SEPA_COUNTRIES, settle, type Settlement } from "./settlement";
 import type { Block } from "@/features/restrictions/lists";
 
 /**
@@ -12,8 +12,8 @@ import type { Block } from "@/features/restrictions/lists";
 /** "failed" (US-20): the simulated provider rejected the transfer; the money stays in the pot. */
 export type PayoutState = "planned" | "blocked" | "failed" | "paid_out" | "confirmed";
 
-/** How the money would travel. Both are simulated in this prototype (US-18). */
-export type PayoutRoute = "sepa-simulated" | "wallet-testnet-simulated";
+/** How the money would travel. All are simulated in this prototype (US-18). "swift-simulated" (US-07): bank transfer outside SEPA, in local currency. */
+export type PayoutRoute = "sepa-simulated" | "swift-simulated" | "wallet-testnet-simulated";
 
 export interface Payout {
   id: string;
@@ -24,6 +24,8 @@ export interface Payout {
   recipientName: string;
   amountCents: number;
   route: PayoutRoute;
+  /** US-07: recipient's country at planning, for the local currency of the quote. */
+  country?: string;
   state: PayoutState;
   /** Set when paid out (simulated), US-13. */
   paidOutAt?: string;
@@ -55,8 +57,9 @@ export interface PayoutRun {
   payouts: Payout[];
 }
 
-export function routeFor(recipient: Pick<Recipient, "method">): PayoutRoute {
-  return recipient.method === "bank" ? "sepa-simulated" : "wallet-testnet-simulated";
+export function routeFor(recipient: Pick<Recipient, "method"> & Partial<Pick<Recipient, "country">>): PayoutRoute {
+  if (recipient.method !== "bank") return "wallet-testnet-simulated";
+  return !recipient.country || SEPA_COUNTRIES.has(recipient.country) ? "sepa-simulated" : "swift-simulated";
 }
 
 /**
@@ -145,6 +148,7 @@ export function planRun(
           recipientName: r.name,
           amountCents: amountEachCents,
           route: routeFor(r),
+          country: r.country,
           state: "planned",
         };
         const reasons = blocks.get(r.id)!;
@@ -198,7 +202,8 @@ export function payOutRun(
       paidOutAt: at.toISOString(),
       confirmToken: secret.token,
       confirmCode: secret.code,
-      settlement: settle(p.route, p.amountCents),
+      // US-07: the quote shown before pay-out becomes the stored settlement.
+      settlement: settle(p.route, p.amountCents, p.country ?? "", at),
     };
     paid.push(next);
     return next;

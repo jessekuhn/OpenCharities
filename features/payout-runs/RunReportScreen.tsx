@@ -5,7 +5,8 @@ import { Link } from "@/i18n/routing";
 import { CsvDownload } from "./CsvDownload";
 import { getPayoutRunRepository } from "./get-repository";
 import { buildRunReport, reportCsv } from "./report";
-import { formatRate, ROUTE_TERMS } from "./settlement";
+import { moneyIn } from "./money";
+import { formatRate } from "./settlement";
 
 /** US-10: closing report per run: sent, fee, rate, landed, route and proof per payout; exact totals; CSV. */
 export async function RunReportScreen({ locale, fundraiserId, id }: { locale: string; fundraiserId: string; id: string }) {
@@ -30,8 +31,7 @@ export async function RunReportScreen({ locale, fundraiserId, id }: { locale: st
     );
   }
   const report = buildRunReport(run);
-  const money = (minor: number, currency: string) =>
-    currency === "EUR" ? format.number(minor / 100, { style: "currency", currency: "EUR" }) : `${format.number(minor / 100, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
+  const money = (minor: number, currency: string) => moneyIn((v, o) => format.number(v, o), minor, currency);
   const eur = (cents: number) => money(cents, "EUR");
 
   return (
@@ -74,8 +74,30 @@ export async function RunReportScreen({ locale, fundraiserId, id }: { locale: st
                   </td>
                   <td>{tr(`routes.${l.route}`)}</td>
                   <td className="text-right tabular-nums">{eur(l.sentCents)}</td>
-                  <td className="text-right tabular-nums">{eur(l.feeCents)}</td>
-                  <td className="text-right tabular-nums">{l.rate === null ? "–" : `${formatRate(l.rate)} EUR→${l.currency}`}</td>
+                  <td className="text-right tabular-nums">
+                    {eur(l.feeCents)}
+                    {l.fees.length > 1
+                      ? l.fees.map((f) => (
+                          <span key={f.kind} className="oc-muted block text-sm">
+                            {tr(`fees.${f.kind}`)}: {eur(f.cents)}
+                          </span>
+                        ))
+                      : l.fees.map((f) => (
+                          <span key={f.kind} className="oc-muted block text-sm">
+                            {tr(`fees.${f.kind}`)}
+                          </span>
+                        ))}
+                  </td>
+                  <td className="text-right text-sm tabular-nums">
+                    {l.rate === null ? (
+                      "–"
+                    ) : (
+                      <>
+                        {tr("rateLine", { rate: formatRate(l.rate), currency: l.currency ?? "" })}
+                        {l.rateDate ? <span className="oc-muted block">{tr("simulatedRate", { date: format.dateTime(new Date(`${l.rateDate}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" }) })}</span> : null}
+                      </>
+                    )}
+                  </td>
                   <td className="text-right tabular-nums">{l.currency ? money(l.landedMinor, l.currency) : "–"}</td>
                   <td>{tr(`states.${l.state}`)}</td>
                   <td>{t(`proof.${l.proof}`)}</td>
@@ -103,11 +125,7 @@ export async function RunReportScreen({ locale, fundraiserId, id }: { locale: st
           </table>
         </div>
         <p className="oc-muted m-0 text-sm">
-          {t("leftPot", { amount: eur(report.totals.sentCents) })}{" "}
-          {t("terms", {
-            sepaFee: eur(ROUTE_TERMS["sepa-simulated"].flatFeeCents),
-            walletRate: formatRate(ROUTE_TERMS["wallet-testnet-simulated"].rate),
-          })}
+          {t("leftPot", { amount: eur(report.totals.sentCents) })} {t("terms")}
         </p>
         <div>
           <CsvDownload csv={reportCsv(report)} filename={`${run.reference}-report.csv`} label={t("csv")} />
