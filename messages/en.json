@@ -900,6 +900,7 @@
     "permissionsLabel": "OpenCharities may",
     "permissions": "receive donations into this account and instruct payouts from it.",
     "finish": "Finish onboarding",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "connectNamed": "Connect {provider}"
   }
 }

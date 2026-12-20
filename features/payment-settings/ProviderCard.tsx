@@ -62,11 +62,11 @@ export async function ProviderCard({ locale, fundraiserId, notice }: { locale: s
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded border p-3" data-testid={`provider-${p.id}`}>
                 <span className="font-semibold">{p.name}</span>
                 {active ? (
-                  <Link href={`/settings/payments/connect/${p.id}`} className="oc-btn" data-variant="primary">
+                  <Link href={`/settings/payments/connect/${p.id}`} className="oc-btn" data-variant="primary" aria-label={t("connectNamed", { provider: p.name })}>
                     <PlugZap size={16} aria-hidden="true" /> {t("connect")}
                   </Link>
                 ) : (
-                  <Button type="button" disabled>
+                  <Button type="button" disabled aria-label={t("connectNamed", { provider: p.name })}>
                     {t("connect")}
                   </Button>
                 )}
