@@ -1,6 +1,7 @@
 import { createStorePotRepository } from "@/features/pot/repository";
 import type { RecipientInput } from "@/features/recipients/recipient";
 import { createStoreRecipientRepository } from "@/features/recipients/repository";
+import { startConnection } from "@/features/payment-settings/providers";
 import type { DocumentStore } from "@/lib/store";
 
 /**
@@ -23,6 +24,8 @@ export async function resetDemoWorkspace(store: DocumentStore, at: Date): Promis
   await store.set(`pot-${DEMO_FUNDRAISER_ID}`, { movements: [] });
   await store.set(`recipients-${DEMO_FUNDRAISER_ID}`, { recipients: [], changes: [] });
   await store.set(`runs-${DEMO_FUNDRAISER_ID}`, { runs: [] });
+  // US-22: connected to the demo provider again.
+  await store.set(`provider-connection-${DEMO_FUNDRAISER_ID}`, { connection: startConnection(DEMO_FUNDRAISER_ID) });
   await createStorePotRepository(store, DEMO_FUNDRAISER_ID).addTopUp(DEMO_POT_CENTS, "staff-e", at);
   const recipients = createStoreRecipientRepository(store, DEMO_FUNDRAISER_ID);
   for (const r of await recipients.add(DEMO_RECIPIENTS, at)) await recipients.verify(r.id, "staff-e", at);

@@ -48,7 +48,8 @@ US-18 is a standing rule, not a one-off story. Every later story is checked agai
 | US-07 Quote in local currency with rate and every fee before pay-out (Should) | done | `feature/US-07-fx-quote` | `features/payout-runs` (settlement, QuoteTable, money) | `features/payout-runs/report.test.ts` |
 | US-27 Proof types per payout and 14-day follow-up flag (Should) | done | `feature/US-27-proof-types` | `features/payout-runs` (proofs, ProofsCard, proof-actions, documents), `runs/[id]/documents/[docId]/route.ts` | `features/payout-runs/proofs.test.ts` |
 | US-29 Recipient organizations upload proof; shareable with donors unless sensitive (Should) | done | `feature/US-29-recipient-uploads` | `features/confirm-receipt` (upload-actions, ConfirmScreens), `features/payout-runs` (setShareable, ProofsCard), `features/proof`, `proof/[token]/documents/[docId]/route.ts` | `features/confirm-receipt/uploads.test.ts` |
-| US-06 First payout run without training (Must) | in review | `feature/US-06-first-run` | `features/first-run` (demo workspace E, checklist, reset), `features/cockpit/OverviewScreen.tsx`, `features/auth` (staff-e) | `features/first-run/first-run.test.ts` |
+| US-06 First payout run without training (Must) | done (v0.4) | `feature/US-06-first-run` | `features/first-run` (demo workspace E, checklist, reset), `features/cockpit/OverviewScreen.tsx`, `features/auth` (staff-e) | `features/first-run/first-run.test.ts` |
+| US-22 Connect a payment account from OC's enabled providers (Should) | in review | `feature/US-22-connect-provider` | `features/payment-settings` (providers, connect-actions, ProviderCard, ProviderOnboardingScreen), `settings/payments/connect/[provider]`, `features/payout-runs/actions.ts` | `features/payment-settings/providers.test.ts` |
 
 ## Manual tests
 
@@ -281,6 +282,15 @@ Builds on US-05 (own list) with the story's wording, reason categories and a sho
 3. Tick the three recipients, keep or enter an amount (e.g. 500), click **Create payout run**.
 4. On the run, click **Pay out 3 payouts (simulated)**. Stop the stopwatch: it should be well under five minutes.
 5. **Overview** now says **First payout run done**. Click **Reset demo workspace** to put E back (€3,000, three verified recipients, no runs) for the next tester. Other workspaces show no reset button, and the checklist disappears there once a run is paid out.
+
+### US-22: connect a payment account
+
+1. Sign in as `staff-b@example.org` / `test-pass-b` (Fundraiser B starts without a payment account) and open **Payment settings**. **Payment account** says **Not connected** and lists only OC's enabled providers (Stripe Connect, Mollie Connect, Adyen for Platforms, all test mode).
+2. On **Recipients**, click **Verify** on one recipient (B has none verified yet). Then go to **Payout runs**, tick that recipient, click **Create payout run**: refused, "no payment account is connected".
+3. Back in **Payment settings**, click **Connect** next to Mollie Connect. The simulated onboarding page shows the account holder (Fundraiser B) and the account reference. **Cancel** goes back unchanged; **Finish onboarding** shows "Payment account connected" and **Connected · Mollie Connect (test mode)**.
+4. Create the run again: it works now.
+5. Click **Disconnect**: "Payment account disconnected". Both **Create payout run** and **Pay out** on a planned run are refused until you connect again.
+6. Fundraiser C (`staff-c@example.org` / `test-pass-c`, not approved) sees the providers with disabled Connect buttons and "must be approved". A, D and E start connected (Stripe Connect); E's **Reset demo workspace** also reconnects it.
 
 ## How to run any version
 

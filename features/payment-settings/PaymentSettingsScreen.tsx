@@ -4,9 +4,10 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Card } from "@/components/brand";
 import { getPaymentConfigRepository } from "./get-repository";
 import { PaymentConfigForm } from "./PaymentConfigForm";
+import { ProviderCard } from "./ProviderCard";
 
 /** US-18: the payment configuration surface. Whatever is tried here, it can only ever show test mode. */
-export async function PaymentSettingsScreen({ locale, fundraiserId }: { locale: string; fundraiserId: string }) {
+export async function PaymentSettingsScreen({ locale, fundraiserId, notice }: { locale: string; fundraiserId: string; notice?: string }) {
   await connection(); // read the saved configuration per request, never at build time
   const t = await getTranslations({ locale, namespace: "PaymentSettings" });
   const format = await getFormatter({ locale });
@@ -18,6 +19,8 @@ export async function PaymentSettingsScreen({ locale, fundraiserId }: { locale: 
         <h1>{t("title")}</h1>
         <p className="oc-lead m-0">{t("lead")}</p>
       </section>
+
+      <ProviderCard locale={locale} fundraiserId={fundraiserId} notice={notice} />
 
       <Card accent="yellow" className="grid gap-4" data-testid="current-config">
         <h2>{t("currentTitle")}</h2>
