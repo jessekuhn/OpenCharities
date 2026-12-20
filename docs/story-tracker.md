@@ -356,8 +356,8 @@ Test details: an IBAN, wallet address or mobile number ending in **0000** makes 
 ### US-17: shareable proof link
 
 1. Sign in as `staff-e@example.org` / `test-pass-e` and click **Reset demo workspace**. On **Pot**, open the donate page and give €50; keep the donor link.
-2. Back as E, create a run with all three recipients at €916 each (it spends the €3,000 top-up first, then €48 of the gift) and click **Pay out**. The run gets its proof link at once (**Proof link for donors** on the run).
-3. Open the donor link: **Share the proof** lists "Proof of RUN-0001" with the public link.
+2. Back as E, create a run with all three recipients at €1,016 each (€3,048: it spends the €3,000 top-up first, then €48 of the gift) and click **Pay out**. The run gets its proof link at once (**Proof link for donors** on the run).
+3. Open the donor link: **Share the proof** lists "Proof of RUN-0001" with the public link. (A run that only spends the top-up is not listed: the gift did not go there.)
 4. Open that link in a private window (no sign-in): the run's payouts with reference, recipient ID (never a name or region), country, amount, state and proof type ("Transfer report (simulated)"; after a confirmation also "Confirmed by recipient"). No login prompt, no buttons, no forms.
 5. Confirm one payout (simulated SMS on the run) and reload the proof link: its state and proof type change; nothing on the page can change anything.
 

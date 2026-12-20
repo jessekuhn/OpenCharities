@@ -849,7 +849,7 @@
       "recipient_confirmed": "Confirmed by recipient"
     },
     "noProof": "Not paid out yet",
-    "note": "Direct use by the fundraiser (with receipts) will appear here once that feature exists. All payments in this prototype are simulated.",
+    "note": "All payments in this prototype are simulated.",
     "stepDirect": "Used directly by the fundraiser",
     "directText": "{fundraiser} spent part of your gift itself, from its own account.",
     "directReceipt": "Used directly by the fundraiser, receipt on file",
