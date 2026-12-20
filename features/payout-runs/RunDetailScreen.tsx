@@ -99,6 +99,10 @@ export async function RunDetailScreen({
             <Link href={`/runs/${run.id}/report`} data-testid="run-report-link">
               {t("reportLink")}
             </Link>
+            {" · "}
+            <Link href={`/runs/${run.id}/reconciliation`} data-testid="run-reconcile-link">
+              {t("reconcileLink")}
+            </Link>
           </p>
         ) : null}
         {blocked > 0 ? (

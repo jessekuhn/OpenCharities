@@ -54,7 +54,8 @@ US-18 is a standing rule, not a one-off story. Every later story is checked agai
 | US-25 Record direct use with receipts; donors see receipt on file or no evidence yet (Should) | done | `feature/US-25-direct-spending` | `features/pot` (ledger parseDirectUse, repository addDirectUse/attachReceipt, DirectUseCard, direct-use-actions), `features/donations/trace.ts`, `pot/receipts/[reference]/route.ts` | `features/pot/direct-use.test.ts` |
 | US-12 Compare cost and speed of bank, MTO, mobile money and stablecoin per corridor (Should) | done | `feature/US-12-route-comparison` | `features/route-comparison` (compare.ts, ComparisonScreen), `app/[locale]/(cockpit)/compare` | `features/route-comparison/compare.test.ts` |
 | US-21 Self-registration; active as soon as the provider approves; individuals' projects published by OC (Should) | done | `feature/US-21-self-registration` | `features/registration`, `features/auth/registered.ts`, `features/review/cases.ts` (pending, published), `app/[locale]/register` | `features/registration/registration.test.ts` |
-| US-09 Failed or stuck payouts flagged with reason; retry or switch route, same reference (Should) | in review | `feature/US-09-failed-payouts` | `features/payout-runs` (run.ts: stuck, retryPayout; retry-actions.ts; AttentionCard.tsx; RunsScreen flag) | `features/payout-runs/retry.test.ts` |
+| US-09 Failed or stuck payouts flagged with reason; retry or switch route, same reference (Should) | done | `feature/US-09-failed-payouts` | `features/payout-runs` (run.ts: stuck, retryPayout; retry-actions.ts; AttentionCard.tsx; RunsScreen flag) | `features/payout-runs/retry.test.ts` |
+| US-11 Reconciliation: matched vs awaiting confirmation; random phone-check sample with recorded call results (Should) | in review | `feature/US-11-reconciliation` | `features/payout-runs` (reconcile.ts, reconcile-actions.ts, ReconciliationScreen.tsx; proofs.ts call outcome), `app/[locale]/(cockpit)/runs/[id]/reconciliation` | `features/payout-runs/reconcile.test.ts` |
 
 ## Manual tests
 
@@ -341,6 +342,15 @@ Test details: an IBAN, wallet address or mobile number ending in **0000** makes 
 4. Choose **Mobile money** under "Move PO-… to" and click **Move to this route**: "planned again on the new route, with the same reference"; the payout is **Planned** on Mobile money with "1 earlier attempt".
 5. Click **Pay out**: the payout is paid out under the same PO- reference.
 6. For a failure: a recipient with an IBAN ending `0000` gives **Failed (provider)** with the reason; correct the IBAN on the recipient and click **Retry**, then **Pay out**. Members who cannot plan see the reasons but no buttons.
+
+### US-11: reconciliation and phone checks
+
+1. Sign in as `staff-e@example.org` / `test-pass-e`, click **Reset demo workspace**, and create a run with all three recipients (e.g. €100 each). Click **Pay out**.
+2. Under the simulated SMS on the run, open one confirmation link and confirm receipt.
+3. Back on the run, click **Reconciliation and phone checks**: "1 matched, 2 awaiting confirmation, 0 not sent"; the matched payout and the two awaiting ones are listed separately.
+4. Click **Propose a sample**: a random sample of the sent payouts (10%, at least 3, so here all 3), with the number to call where one is on file. **Draw a new sample** works until the first call is recorded.
+5. For one payout choose **Reached, money received**, add a note and click **Record call result**: the result shows with your name and time, and the payout counts as sample-verified (Proof of arrival on the run). **Reached, not received** is flagged for follow-up and does not count as proof.
+6. Staff who cannot pay out see the lists and results but no buttons.
 
 ## How to run any version
 
