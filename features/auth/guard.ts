@@ -10,6 +10,8 @@ export const PUBLIC_ACTION_FILES: readonly string[] = [
   "features/team/accept-actions.ts",
   // US-15: donors give without an account (simulated payment, refused for live keys and inactive accounts).
   "features/donations/actions.ts",
+  // US-29: recipient organizations upload proof through their secret payout link.
+  "features/confirm-receipt/upload-actions.ts",
 ];
 
 /**

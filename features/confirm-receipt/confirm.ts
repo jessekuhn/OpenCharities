@@ -15,7 +15,7 @@ function matches(secret: Secret) {
   return (p: Payout) => (secret.kind === "token" ? p.confirmToken === secret.value : p.confirmCode === secret.value);
 }
 
-async function locate(secret: Secret): Promise<PayoutRef | null> {
+export async function locate(secret: Secret): Promise<PayoutRef | null> {
   if (secret.value === "") return null;
   const index = getConfirmationIndex();
   return secret.kind === "token" ? index.byToken(secret.value) : index.byCode(secret.value);

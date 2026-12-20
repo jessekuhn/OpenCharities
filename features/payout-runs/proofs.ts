@@ -18,7 +18,14 @@ export interface PayoutDocument {
   sha256: string;
   uploadedAt: string;
   uploadedByName: string;
+  /** US-29: "recipient" when the recipient organization uploaded it through its payout link. */
+  uploadedBy?: "staff" | "recipient";
+  /** US-29: shown to donors on the proof page; never for sensitive recipients. */
+  shareable?: boolean;
 }
+
+/** US-29: at most this many documents per payout (the recipient upload is public). */
+export const MAX_DOCUMENTS_PER_PAYOUT = 10;
 
 export interface PhoneCheck {
   at: string;

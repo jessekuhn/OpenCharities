@@ -71,7 +71,7 @@ describe("US-27 proof types per payout", () => {
 
   it("guards the proof actions and the document download", async () => {
     const actions = await readFile(path.join(__dirname, "proof-actions.ts"), "utf8");
-    expect(actions.match(/requireStaff\(/g)).toHaveLength(3);
+    expect(actions.match(/requireStaff\(/g)).toHaveLength(4);
     expect(unguardedFiles([{ path: "app/[locale]/(cockpit)/runs/[id]/documents/[docId]/route.ts", content: "export async function GET() {}" }])).toHaveLength(1);
   });
 });

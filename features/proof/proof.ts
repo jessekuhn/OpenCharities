@@ -19,6 +19,8 @@ export interface ProofPayout {
   state: "planned" | "paid_out" | "confirmed";
   paidOutAt: string | null;
   confirmedAt: string | null;
+  /** US-29: documents marked shareable; always empty for sensitive recipients. */
+  documents: { id: string; name: string; uploadedAt: string }[];
 }
 
 export interface ProofRecipient {
@@ -46,5 +48,6 @@ export function toProofPayout(p: Payout, recipient: ProofRecipient | undefined):
     state: p.state,
     paidOutAt: p.paidOutAt ?? null,
     confirmedAt: p.confirmedAt ?? null,
+    documents: sensitive ? [] : (p.documents ?? []).filter((d) => d.shareable).map((d) => ({ id: d.id, name: d.name, uploadedAt: d.uploadedAt })),
   };
 }

@@ -8,6 +8,7 @@ import { getStaffNames } from "@/features/auth";
 import { createProofLinkAction } from "@/features/proof/actions";
 import { getProofLinkIndex } from "@/features/proof/load";
 import { BlockList } from "@/features/restrictions/BlockList";
+import { getRecipientRepository } from "@/features/recipients/get-repository";
 import { Link } from "@/i18n/routing";
 import { payOutRunAction } from "./actions";
 import { ProofsCard } from "./ProofsCard";
@@ -20,8 +21,10 @@ import { formatCode, runTotalCents, type PayoutState } from "./run";
 const STATE_TONE: Record<PayoutState, string> = { planned: "info", blocked: "risk", failed: "risk", paid_out: "warning", confirmed: "success" };
 const NOTICES = ["paid_out", "paid_out_some_blocked", "all_blocked_now", "paid_out_some_failed", "all_failed", "nothing_to_pay", "not_test_mode", "account_inactive",
   // US-27
-  "document_added", "phone_recorded", "days_simulated", "document_missing", "document_too_large", "document_type", "phone_note_missing", "proof_not_possible"] as const;
-const GOOD_NOTICES: readonly string[] = ["paid_out", "paid_out_some_blocked", "paid_out_some_failed", "document_added", "phone_recorded", "days_simulated"];
+  "document_added", "phone_recorded", "days_simulated", "document_missing", "document_too_large", "document_type", "phone_note_missing", "proof_not_possible",
+  // US-29
+  "document_shared", "document_hidden", "share_not_allowed"] as const;
+const GOOD_NOTICES: readonly string[] = ["paid_out", "paid_out_some_blocked", "paid_out_some_failed", "document_added", "phone_recorded", "days_simulated", "document_shared", "document_hidden"];
 
 /**
  * US-04: one run: every payout with reference, recipient ID, amount, route and state.
@@ -62,6 +65,10 @@ export async function RunDetailScreen({
   const proofToken = await getProofLinkIndex().existing({ fundraiserId, runId: run.id });
   const now = new Date();
   const followUps = run.payouts.filter((p) => needsFollowUp(p, now));
+  // US-29: files of sensitive (or no longer known) recipients are never shown to donors.
+  const shareableRecipients = new Set(
+    (await getRecipientRepository(fundraiserId).list({ includeArchived: true })).filter((r) => !r.sensitive).map((r) => r.id),
+  );
 
   return (
     <>
@@ -192,7 +199,13 @@ export async function RunDetailScreen({
         </div>
       </Card>
 
-      <ProofsCard locale={locale} run={run} canPayOut={canPayOut} now={now} />
+      <ProofsCard
+        locale={locale}
+        run={run}
+        canPayOut={canPayOut}
+        now={now}
+        sensitiveRecipients={new Set(run.payouts.map((p) => p.recipientId).filter((id) => !shareableRecipients.has(id)))}
+      />
 
       {run.payouts.some((p) => p.confirmToken) ? (
         <Card accent="yellow" className="grid gap-3" data-testid="run-sms">
