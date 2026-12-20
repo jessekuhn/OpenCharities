@@ -336,8 +336,8 @@ Builds on US-05 (own list) with the story's wording, reason categories and a sho
 Test details: an IBAN, wallet address or mobile number ending in **0000** makes the simulated provider reject the transfer (failed); ending in **9999** makes it accept the transfer but never complete it (stuck).
 
 1. Sign in as `staff-e@example.org` / `test-pass-e` and click **Reset demo workspace** (pot €3,000).
-2. **Recipients → Add**: country Uganda, bank account with IBAN `UG12 3456 7890 1234 9999`, and a mobile money number (e.g. `+256 700 111 222`). Mark the recipient verified.
-3. **Payout runs**: create a run with this recipient only (e.g. €100) and click **Pay out**: the payout is **Stuck at provider**; the run list shows "1 payout needs attention"; the run shows **Needs attention** with the reason ("the provider accepted the transfer on … but has not completed it (0 days)", money held in the pot). The pot's available amount still holds the €100.
+2. **Recipients** → Edit **Hope Shelter Vienna**: IBAN `AT83 2011 1822 2121 9999` and mobile-money number `+43 660 1112222`, **Save changes**, then **Mark … as verified** (changed details reset the verification).
+3. **Payout runs**: create a run with Hope Shelter Vienna only (€100) and click **Pay out**: the payout is **Stuck at provider**; the run list shows "1 payout needs attention"; the run shows **Needs attention** with the reason ("the provider accepted the transfer on … but has not completed it (0 days)", money held in the pot). The pot's available amount still holds the €100.
 4. Choose **Mobile money** under "Move PO-… to" and click **Move to this route**: "planned again on the new route, with the same reference"; the payout is **Planned** on Mobile money with "1 earlier attempt".
 5. Click **Pay out**: the payout is paid out under the same PO- reference.
 6. For a failure: a recipient with an IBAN ending `0000` gives **Failed (provider)** with the reason; correct the IBAN on the recipient and click **Retry**, then **Pay out**. Members who cannot plan see the reasons but no buttons.
