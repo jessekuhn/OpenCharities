@@ -51,10 +51,10 @@ describe("US-10 closing report", () => {
     const report = buildRunReport(r);
     expect(report.status).toBe("provisional");
     expect(report.lines.map((l) => [l.payoutReference, l.sentCents, l.feeCents, l.landedMinor, l.currency, l.proof])).toEqual([
-      ["PO-0001", 50_000, 35, 49_965, "EUR", "provider_report_and_confirmation"],
-      ["PO-0002", 33_333, 333, 35_805, "USDC", "provider_report"],
-      ["PO-0003", 0, 0, 0, null, "none"],
-      ["PO-0004", 0, 0, 0, null, "none"],
+      ["PO-0001", 50_000, 35, 49_965, "EUR", ["provider_report", "recipient_confirmed"]],
+      ["PO-0002", 33_333, 333, 35_805, "USDC", ["provider_report"]],
+      ["PO-0003", 0, 0, 0, null, []],
+      ["PO-0004", 0, 0, 0, null, []],
     ]);
     expect(report.totals).toEqual({ sentCents: 83_333, feeCents: 368, landed: { EUR: 49_965, USDC: 35_805 } });
     expect(report.totals.sentCents).toBe(report.lines.reduce((s, l) => s + l.sentCents, 0));
@@ -69,11 +69,10 @@ describe("US-10 closing report", () => {
     const csv = reportCsv(buildRunReport(r));
     const lines = csv.trim().split("\n");
     expect(lines[0]).toBe("run,payout,recipient_id,route,state,sent_eur,fee_eur,fees,rate,rate_date,landed_amount,landed_currency,proof");
-    expect(lines[1]).toBe("RUN-0001,PO-0001,abcdef12,sepa-simulated,confirmed,500.00,0.35,transfer:0.35,1.0000,2026-12-01,499.65,EUR,provider_report_and_confirmation");
+    expect(lines[1]).toBe("RUN-0001,PO-0001,abcdef12,sepa-simulated,confirmed,500.00,0.35,transfer:0.35,1.0000,2026-12-01,499.65,EUR,provider_report;recipient_confirmed");
     expect(lines[2]).toBe("RUN-0001,PO-0002,abcdef12,wallet-testnet-simulated,paid_out,333.33,3.33,network:3.33,1.0850,2026-12-01,358.05,USDC,provider_report");
     expect(lines.slice(-2)).toEqual(["RUN-0001,TOTAL,,,provisional,833.33,3.68,,,,499.65,EUR,", "RUN-0001,TOTAL,,,provisional,,,,,,358.05,USDC,"]);
     expect(csv).not.toContain("Secret Name");
-    for (const k of ["none", "provider_report", "provider_report_and_confirmation"]) expect(en.Report.proof).toHaveProperty(k);
   });
 });
 

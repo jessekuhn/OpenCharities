@@ -10,13 +10,18 @@ import { getProofLinkIndex } from "@/features/proof/load";
 import { BlockList } from "@/features/restrictions/BlockList";
 import { Link } from "@/i18n/routing";
 import { payOutRunAction } from "./actions";
+import { ProofsCard } from "./ProofsCard";
+import { needsFollowUp } from "./proofs";
 import { QuoteTable } from "./QuoteTable";
 import { getPayoutRunRepository } from "./get-repository";
 import { PotSummary } from "./PotSummary";
 import { formatCode, runTotalCents, type PayoutState } from "./run";
 
 const STATE_TONE: Record<PayoutState, string> = { planned: "info", blocked: "risk", failed: "risk", paid_out: "warning", confirmed: "success" };
-const NOTICES = ["paid_out", "paid_out_some_blocked", "all_blocked_now", "paid_out_some_failed", "all_failed", "nothing_to_pay", "not_test_mode", "account_inactive"] as const;
+const NOTICES = ["paid_out", "paid_out_some_blocked", "all_blocked_now", "paid_out_some_failed", "all_failed", "nothing_to_pay", "not_test_mode", "account_inactive",
+  // US-27
+  "document_added", "phone_recorded", "days_simulated", "document_missing", "document_too_large", "document_type", "phone_note_missing", "proof_not_possible"] as const;
+const GOOD_NOTICES: readonly string[] = ["paid_out", "paid_out_some_blocked", "paid_out_some_failed", "document_added", "phone_recorded", "days_simulated"];
 
 /**
  * US-04: one run: every payout with reference, recipient ID, amount, route and state.
@@ -55,6 +60,8 @@ export async function RunDetailScreen({
   const blocked = run.payouts.filter((p) => p.state === "blocked").length;
   const shownNotice = NOTICES.find((n) => n === notice);
   const proofToken = await getProofLinkIndex().existing({ fundraiserId, runId: run.id });
+  const now = new Date();
+  const followUps = run.payouts.filter((p) => needsFollowUp(p, now));
 
   return (
     <>
@@ -85,11 +92,17 @@ export async function RunDetailScreen({
             <span>{t("blockedSummary", { count: blocked })}</span>
           </div>
         ) : null}
+        {followUps.length > 0 ? (
+          <div role="status" className="oc-alert" data-tone="warning" data-testid="run-follow-up">
+            <Ban size={20} aria-hidden="true" className="oc-alert-icon" />
+            <a href="#run-proofs-title">{t("followUpSummary", { count: followUps.length })}</a>
+          </div>
+        ) : null}
       </section>
 
       {shownNotice ? (
-        <div role="status" className="oc-alert" data-tone={shownNotice.startsWith("paid_out") ? "success" : undefined} data-testid="run-notice">
-          {shownNotice.startsWith("paid_out") ? <CircleCheck size={20} aria-hidden="true" className="oc-alert-icon" /> : <Ban size={20} aria-hidden="true" className="oc-alert-icon" />}
+        <div role="status" className="oc-alert" data-tone={GOOD_NOTICES.includes(shownNotice) ? "success" : undefined} data-testid="run-notice">
+          {GOOD_NOTICES.includes(shownNotice) ? <CircleCheck size={20} aria-hidden="true" className="oc-alert-icon" /> : <Ban size={20} aria-hidden="true" className="oc-alert-icon" />}
           <span>{t(`notices.${shownNotice}`)}</span>
         </div>
       ) : null}
@@ -178,6 +191,8 @@ export async function RunDetailScreen({
           </table>
         </div>
       </Card>
+
+      <ProofsCard locale={locale} run={run} canPayOut={canPayOut} now={now} />
 
       {run.payouts.some((p) => p.confirmToken) ? (
         <Card accent="yellow" className="grid gap-3" data-testid="run-sms">

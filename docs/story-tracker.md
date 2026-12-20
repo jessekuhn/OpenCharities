@@ -45,7 +45,8 @@ US-18 is a standing rule, not a one-off story. Every later story is checked agai
 | US-15 Donor follows the gift to confirmed payouts (Must) | done | `feature/US-15-donor-view` | `features/donations` (trace, donate page, donor view), `app/[locale]/donate`, `app/[locale]/donation` | `features/donations/donations.test.ts` |
 | US-20 OC admin overview of runs, failed and blocked payouts across fundraisers (Must) | done | `feature/US-20-reach-report` | `features/oversight`, `app/[locale]/(cockpit)/oversight`, simulated provider failure in `features/payout-runs/run.ts` | `features/oversight/oversight.test.ts` |
 | US-10 Closing report per run with fees, rates, amounts landed and CSV (Should) | done | `feature/US-10` | `features/payout-runs` (settlement, report, RunReportScreen), `app/[locale]/(cockpit)/runs/[id]/report` | `features/payout-runs/report.test.ts` |
-| US-07 Quote in local currency with rate and every fee before pay-out (Should) | in review | `feature/US-07-fx-quote` | `features/payout-runs` (settlement, QuoteTable, money) | `features/payout-runs/report.test.ts` |
+| US-07 Quote in local currency with rate and every fee before pay-out (Should) | done | `feature/US-07-fx-quote` | `features/payout-runs` (settlement, QuoteTable, money) | `features/payout-runs/report.test.ts` |
+| US-27 Proof types per payout and 14-day follow-up flag (Should) | in review | `feature/US-27-proof-types` | `features/payout-runs` (proofs, ProofsCard, proof-actions, documents), `runs/[id]/documents/[docId]/route.ts` | `features/payout-runs/proofs.test.ts` |
 
 ## Manual tests
 
@@ -254,6 +255,14 @@ Builds on US-05 (own list) with the story's wording, reason categories and a sho
 2. Create a run of `500` with them. On the run, the **Pay out** card shows a quote before you confirm: route **International bank transfer (simulated)**, sent €500.00, fees **International transfer fee €4.50** and **Currency conversion (1.5%) €7.50**, rate **1 EUR = 4050.0000 UGX** marked "simulated rate, <today>", and **Will land UGX 1,976,400**.
 3. A recipient in a SEPA country (e.g. `AT`) is quoted in euros with the €0.35 transfer fee; a wallet recipient in USDC at 1.0850 with a 1% network fee.
 4. Click **Pay out**. Open **Closing report**: the line shows the same fees, rate, date and UGX amount, now stored with the payout; the CSV has the columns `fees` and `rate_date`.
+
+### US-27: proof types per payout and 14-day flag
+
+1. Sign in as `staff-a@example.org` / `test-pass-a` (Administrator) and open a paid-out run (or pay one out). The card **Proof of arrival** lists each paid payout with its proof types: **Transfer report (simulated)**, and **Confirmed by recipient** once confirmed.
+2. Click **Simulate 15 days passing** (test mode). Every paid payout without arrival proof gets the warning "No proof of arrival 15 days after pay-out", and the top of the run says how many need follow-up. A payout the recipient confirmed is not flagged.
+3. On a flagged payout open **Add proof**: upload a PDF, JPG or PNG (up to 5 MB). It shows **Document uploaded** with name, size, who, when and SHA-256; the flag is gone. Click the file name: it opens (only for your team). A `.txt` or `.html` file is refused, also when renamed to `.pdf`.
+4. On another flagged payout record a **phone check** with a note: it shows **Sample-verified by phone** with the note; the flag is gone. A second phone check is not offered.
+5. The **Closing report** lists the same proof types per payout. A team member with the Planner role (invite one under **Team**) sees the proofs but no forms or test button.
 
 ## How to run any version
 

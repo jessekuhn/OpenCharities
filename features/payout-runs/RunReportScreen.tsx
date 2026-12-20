@@ -13,6 +13,7 @@ export async function RunReportScreen({ locale, fundraiserId, id }: { locale: st
   await connection();
   const t = await getTranslations({ locale, namespace: "Report" });
   const tr = await getTranslations({ locale, namespace: "Runs" });
+  const tp = await getTranslations({ locale, namespace: "Proofs" });
   const format = await getFormatter({ locale });
   const run = await getPayoutRunRepository(fundraiserId).get(id);
   const back = (
@@ -100,7 +101,7 @@ export async function RunReportScreen({ locale, fundraiserId, id }: { locale: st
                   </td>
                   <td className="text-right tabular-nums">{l.currency ? money(l.landedMinor, l.currency) : "–"}</td>
                   <td>{tr(`states.${l.state}`)}</td>
-                  <td>{t(`proof.${l.proof}`)}</td>
+                  <td>{l.proof.length ? l.proof.map((k) => tp(`kinds.${k}`)).join(", ") : t("noProof")}</td>
                 </tr>
               ))}
             </tbody>
