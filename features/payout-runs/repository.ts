@@ -44,6 +44,8 @@ export interface PayoutRunRepository {
    * the payout, so an outdated or wrong secret confirms nothing.
    */
   confirm(runId: string, payoutId: string, matches: (p: Payout) => boolean, at: Date): Promise<ConfirmOutcome | null>;
+  /** US-27: changes one run under the store's lock; `change` returns null to leave it as is. */
+  updateRun(runId: string, change: (run: PayoutRun) => PayoutRun | null): Promise<PayoutRun | null>;
 }
 
 /** One document per fundraiser (US-01). */
@@ -100,6 +102,17 @@ export function createStorePayoutRunRepository(store: DocumentStore, fundraiserI
         };
       });
       return outcome;
+    },
+    async updateRun(runId, change) {
+      let updated: PayoutRun | null = null;
+      await store.update<RunsDocument>(DOCUMENT, (current) => ({
+        runs: (current?.runs ?? []).map((run) => {
+          if (run.id !== runId) return run;
+          updated = change(run);
+          return updated ?? run;
+        }),
+      }));
+      return updated;
     },
     async hasPayoutsFor(recipientId) {
       return (await runs()).some((r) => r.payouts.some((p) => p.recipientId === recipientId));

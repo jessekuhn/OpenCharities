@@ -22,6 +22,8 @@ const branch = git("rev-parse --abbrev-ref HEAD");
 const story = branch.match(/US-\d{2}/)?.[0] ?? git("log -50 --format=%s").match(/\bUS-\d{2}\b/)?.[0] ?? "";
 
 const nextConfig: NextConfig = {
+  // US-27: proof documents up to 5 MB are uploaded through a server action.
+  experimental: { serverActions: { bodySizeLimit: "6mb" } },
   env: {
     OC_BUILD_VERSION: git("describe --tags --abbrev=0") || "dev",
     OC_BUILD_STORY: story,

@@ -348,7 +348,15 @@
       "all_blocked_now": "Nothing was paid. Every planned payout was blocked at the last check; see the reasons below.",
       "account_inactive": "Refused: your account is not active, so nothing can be paid out. See the note at the top of the page.",
       "paid_out_some_failed": "Paid out (simulated). The provider rejected some payouts; their money stays in the pot. See the reasons below.",
-      "all_failed": "Nothing was paid. The provider rejected every planned payout; the money stays in the pot. See the reasons below."
+      "all_failed": "Nothing was paid. The provider rejected every planned payout; the money stays in the pot. See the reasons below.",
+      "document_added": "Document added as proof of arrival.",
+      "phone_recorded": "Phone check recorded as proof of arrival.",
+      "days_simulated": "Test mode: this run's pay-out dates were moved back 15 days.",
+      "document_missing": "Choose a file to upload.",
+      "document_too_large": "The file is larger than 5 MB.",
+      "document_type": "Only PDF, JPG or PNG files are accepted.",
+      "phone_note_missing": "Note what the recipient said on the phone.",
+      "proof_not_possible": "Proof can only be added to paid payouts, and a phone check only once."
     },
     "smsTitle": "Simulated SMS to recipients",
     "smsText": "No real SMS is sent. In the real system each recipient would get this message. Open a link (or enter a code) to act as the recipient.",
@@ -382,7 +390,8 @@
     "quoteSent": "Sent",
     "quoteFees": "Fees",
     "quoteRate": "Rate",
-    "quoteLanded": "Will land"
+    "quoteLanded": "Will land",
+    "followUpSummary": "{count, plural, one {# payout has} other {# payouts have}} no proof of arrival 14 days after pay-out: follow up."
   },
   "Confirm": {
     "_review": "First-pass copy by Group 5, to be reviewed by the team.",
@@ -767,14 +776,33 @@
     "colLanded": "Landed",
     "colState": "State",
     "colProof": "Proof",
-    "proof": {
-      "none": "None (not paid)",
-      "provider_report": "Transfer report (simulated)",
-      "provider_report_and_confirmation": "Transfer report and recipient confirmation"
-    },
     "totals": "Totals",
     "leftPot": "Left the pot: {amount}.",
     "terms": "Simulated fees and rates (fixed example values, not market data); rounded half up per line.",
-    "csv": "Download CSV"
+    "csv": "Download CSV",
+    "noProof": "None (not paid)"
+  },
+  "Proofs": {
+    "title": "Proof of arrival",
+    "lead": "How each paid payout is proven. The transfer report proves the money was sent; arrival is proven by the recipient's confirmation, a document or a sample check by phone. Without any of these {days} days after pay-out, a payout is flagged for follow-up.",
+    "kinds": {
+      "provider_report": "Transfer report (simulated)",
+      "recipient_confirmed": "Confirmed by recipient",
+      "document": "Document uploaded",
+      "phone_sample": "Sample-verified by phone"
+    },
+    "followUp": "No proof of arrival {days} days after pay-out. Follow up: call the recipient, upload a receipt, or ask them to confirm.",
+    "documentMeta": "· {kb} KB · {by}, {at} · SHA-256 {hash}…",
+    "phoneDone": "Phone check by {by}, {at}: {note}",
+    "add": "Add proof",
+    "documentLabel": "Document (receipt, bank statement, signed list)",
+    "documentHint": "PDF, JPG or PNG, up to 5 MB. Only your team can open it.",
+    "upload": "Upload document",
+    "phoneLabel": "Phone check: what the recipient confirmed",
+    "phoneHint": "E.g. \"Called +256…, partner confirmed €500 arrived on 18 Dec.\"",
+    "phoneRecord": "Record phone check",
+    "simulateText": "Test mode: see the 14-day flag without waiting.",
+    "simulatedSoFar": "Test mode: pay-out dates of this run were moved back {days} days.",
+    "simulate": "Simulate 15 days passing"
   }
 }

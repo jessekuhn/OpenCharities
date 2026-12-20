@@ -1,4 +1,5 @@
 import type { Recipient } from "@/features/recipients";
+import type { PayoutDocument, PhoneCheck } from "./proofs";
 import { SEPA_COUNTRIES, settle, type Settlement } from "./settlement";
 import type { Block } from "@/features/restrictions/lists";
 
@@ -41,6 +42,10 @@ export interface Payout {
   blockedAt?: string;
   /** US-10: fee, rate and amount landed, fixed when paid out (simulated provider). */
   settlement?: Settlement;
+  /** US-27: documents that prove arrival (stored in .data/documents). */
+  documents?: PayoutDocument[];
+  /** US-27: a staff member reached the recipient by phone and checked the arrival. */
+  phoneCheck?: PhoneCheck;
   /** US-20: why the simulated provider rejected it (state "failed"), and when. */
   failure?: { code: ProviderFailure; at: string };
   /** US-30: OC policy exceptions that let this payout pass, e.g. ["EXC-0001"]. */
@@ -55,6 +60,8 @@ export interface PayoutRun {
   createdAt: string;
   createdBy: string;
   payouts: Payout[];
+  /** US-27 test mode: days the pay-out date was moved back to show the 14-day flag. */
+  simulatedDaysPassed?: number;
 }
 
 export function routeFor(recipient: Pick<Recipient, "method"> & Partial<Pick<Recipient, "country">>): PayoutRoute {

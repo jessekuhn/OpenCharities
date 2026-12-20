@@ -22,7 +22,8 @@ export function unguardedFiles(files: readonly SourceFile[]): string[] {
     .filter((f) => !/\.test\.(ts|tsx)$/.test(f.path))
     .filter((f) => {
       const code = stripComments(f.content);
-      const isCockpitPage = /^app\/\[locale\]\/\(cockpit\)\/.*page\.tsx$/.test(
+      // US-27: route handlers in the cockpit (document downloads) are guarded like pages.
+      const isCockpitPage = /^app\/\[locale\]\/\(cockpit\)\/.*(page\.tsx|route\.ts)$/.test(
         f.path,
       );
       const isServerAction =

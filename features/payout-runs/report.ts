@@ -2,7 +2,7 @@ import { formatMinor, formatRate, normalizeSettlement, settle, type Fee, type Se
 import type { PayoutRoute, PayoutRun, PayoutState } from "./run";
 
 /** US-10: closing report of one run. Pure; totals are sums of the lines, so they match to the cent. */
-export type ProofType = "none" | "provider_report" | "provider_report_and_confirmation";
+import { proofKinds, type ProofKind } from "./proofs";
 
 export interface ReportLine {
   payoutReference: string;
@@ -16,7 +16,8 @@ export interface ReportLine {
   rateDate: string | null;
   currency: Settlement["currency"] | null;
   landedMinor: number;
-  proof: ProofType;
+  /** US-27: every proof type of the payout; empty when nothing was paid. */
+  proof: ProofKind[];
 }
 
 export interface RunReport {
@@ -27,11 +28,6 @@ export interface RunReport {
   totals: { sentCents: number; feeCents: number; landed: Record<string, number> };
 }
 
-function proofFor(state: PayoutState): ProofType {
-  if (state === "confirmed") return "provider_report_and_confirmation";
-  if (state === "paid_out") return "provider_report";
-  return "none";
-}
 
 export function buildRunReport(run: PayoutRun): RunReport {
   const lines = run.payouts.map((p): ReportLine => {
@@ -54,7 +50,7 @@ export function buildRunReport(run: PayoutRun): RunReport {
       rateDate: s?.rateDate ?? null,
       currency: s?.currency ?? null,
       landedMinor: s?.landedMinor ?? 0,
-      proof: proofFor(p.state),
+      proof: proofKinds(p),
     };
   });
   const paidLines = lines.filter((l) => l.currency);
@@ -91,7 +87,7 @@ export function reportCsv(report: RunReport): string {
     l.rateDate ?? "",
     l.currency ? formatMinor(l.landedMinor, l.currency) : "0.00",
     l.currency ?? "",
-    l.proof,
+    l.proof.join(";"),
   ]);
   // One TOTAL row per landed currency; sent and fee only on the first, so summing a column never double-counts.
   const totals = Object.entries(report.totals.landed).map(([currency, minor], i) => [
