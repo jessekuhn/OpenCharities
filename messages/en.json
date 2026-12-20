@@ -833,5 +833,39 @@
     "share": "Show to donors",
     "hide": "Hide from donors",
     "sensitiveNoShare": "Protected recipient: never shown to donors"
+  },
+  "FirstRun": {
+    "title": "Your first payout run",
+    "lead": "Four steps, a few minutes. Each step opens the right screen; come back here to see what is next.",
+    "doneTitle": "First payout run done",
+    "doneText": "Your run is paid out (simulated). Recipients confirm with the link or code from their SMS; follow it on the run page.",
+    "doneLabel": "(done)",
+    "openLabel": "(to do)",
+    "steps": {
+      "pot": {
+        "title": "Check your pot",
+        "text": "Money must be in the pot before you plan. The demo pot already holds €3,000 (simulated).",
+        "action": "Open the pot"
+      },
+      "recipients": {
+        "title": "Check your recipients",
+        "text": "Only verified recipients can be paid. The demo has three, already verified.",
+        "action": "Open recipients"
+      },
+      "plan": {
+        "title": "Plan a payout run",
+        "text": "Choose the recipients, enter the amount each gets, and create the run. Nothing is paid yet.",
+        "action": "Plan a run"
+      },
+      "pay_out": {
+        "title": "Pay it out",
+        "text": "Open the run, check the quote (fees, what lands) and click Pay out.",
+        "action": "Open the run and pay out"
+      }
+    },
+    "resetText": "Test mode: put this demo workspace back to its start (€3,000, three verified recipients, no runs) to repeat the timed first run.",
+    "reset": "Reset demo workspace",
+    "resetDone": "Demo workspace reset: €3,000 in the pot, three verified recipients, no runs.",
+    "resetRefused": "Only the first-run demo workspace can be reset, and only in test mode."
   }
 }
