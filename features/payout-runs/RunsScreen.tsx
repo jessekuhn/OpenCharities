@@ -93,6 +93,12 @@ export async function RunsScreen({ locale, fundraiserId }: { locale: string; fun
                             confirmed: run.payouts.filter((p) => p.state === "confirmed").length,
                             count: run.payouts.filter((p) => p.state !== "blocked" && p.state !== "failed").length,
                           })}
+                      {/* US-09: failed or stuck payouts are flagged here too, so their money does not sit unseen. */}
+                      {run.payouts.some((p) => p.state === "failed" || p.state === "stuck") ? (
+                        <span className="oc-badge ml-2" data-tone="risk" data-testid={`attention-${run.reference}`}>
+                          {t("attentionTitle", { count: run.payouts.filter((p) => p.state === "failed" || p.state === "stuck").length })}
+                        </span>
+                      ) : null}
                     </td>
                     <td className="text-right tabular-nums">{euros(runTotalCents(run))}</td>
                   </tr>

@@ -16,19 +16,22 @@ import { needsFollowUp } from "./proofs";
 import { QuoteTable } from "./QuoteTable";
 import { getPayoutRunRepository } from "./get-repository";
 import { PotSummary } from "./PotSummary";
-import { availableRoutes, formatCode, runTotalCents, type PayoutRoute, type PayoutState } from "./run";
+import { AttentionCard } from "./AttentionCard";
+import { availableRoutes, formatCode, runTotalCents, stuckDays, type PayoutRoute, type PayoutState } from "./run";
 import { chooseRouteAction } from "./route-actions";
 import { TransferStepsCard } from "./TransferStepsCard";
 
-const STATE_TONE: Record<PayoutState, string> = { planned: "info", blocked: "risk", failed: "risk", paid_out: "warning", confirmed: "success" };
+const STATE_TONE: Record<PayoutState, string> = { planned: "info", blocked: "risk", failed: "risk", stuck: "risk", paid_out: "warning", confirmed: "success" };
 const NOTICES = ["paid_out", "paid_out_some_blocked", "all_blocked_now", "paid_out_some_failed", "all_failed", "nothing_to_pay", "not_test_mode", "account_inactive", "not_connected",
   // US-27
   "document_added", "phone_recorded", "days_simulated", "document_missing", "document_too_large", "document_type", "phone_note_missing", "proof_not_possible",
   // US-29
   "document_shared", "document_hidden", "share_not_allowed",
   // US-26
-  "route_changed", "route_locked", "route_not_available"] as const;
-const GOOD_NOTICES: readonly string[] = ["paid_out", "paid_out_some_blocked", "paid_out_some_failed", "document_added", "phone_recorded", "days_simulated", "document_shared", "document_hidden", "route_changed"];
+  "route_changed", "route_locked", "route_not_available",
+  // US-09
+  "retried", "moved", "retry_insufficient", "retry_not_possible"] as const;
+const GOOD_NOTICES: readonly string[] = ["paid_out", "paid_out_some_blocked", "paid_out_some_failed", "document_added", "phone_recorded", "days_simulated", "document_shared", "document_hidden", "route_changed", "retried", "moved"];
 
 /**
  * US-04: one run: every payout with reference, recipient ID, amount, route and state.
@@ -149,6 +152,8 @@ export async function RunDetailScreen({
         )}
       </Card>
 
+      <AttentionCard locale={locale} run={run} routesOf={routesOf} canPlan={canPlan} now={now} />
+
       <Card className="grid gap-4" data-testid="run-payouts">
         <h2>{t("payoutsTitle")}</h2>
         <div className="overflow-x-auto">
@@ -193,6 +198,14 @@ export async function RunDetailScreen({
                       <span className="block text-sm" data-testid={`failure-${p.reference}`}>
                         {t(`failures.${p.failure.code}`)}
                       </span>
+                    ) : null}
+                    {p.state === "stuck" ? (
+                      <span className="block text-sm" data-testid={`stuck-${p.reference}`}>
+                        {t("stuckShort", { days: stuckDays(p, now, run.simulatedDaysPassed) })}
+                      </span>
+                    ) : null}
+                    {p.attempts?.length ? (
+                      <span className="oc-muted block text-sm">{t("attemptsShort", { count: p.attempts.length })}</span>
                     ) : null}
                     {p.blocks ? <BlockList blocks={p.blocks} testId={`blocks-${p.reference}`} /> : null}
                     {p.exceptionIds?.length ? (

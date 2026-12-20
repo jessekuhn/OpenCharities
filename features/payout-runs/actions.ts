@@ -12,7 +12,7 @@ import { isAccountActive } from "@/features/review/get-repository";
 import { redirect } from "@/i18n/routing";
 import { getRefusedLiveKeyNames } from "@/lib/config";
 import { getConfirmationIndex, getPayoutRunRepository } from "./get-repository";
-import { simulatedProviderFailure } from "./run";
+import { simulatedProviderOutcome } from "./run";
 import type { CreateRunState } from "./state";
 
 /**
@@ -82,10 +82,11 @@ export async function payOutRunAction(runId: string): Promise<void> {
     }),
   );
   // US-20: the simulated provider may reject a transfer; failed payouts get no link and leave the pot untouched.
+  // US-09: or accept it and never complete it ("stuck"): the money stays reserved in the pot.
   const failsNow = new Map(
     planned.flatMap((p) => {
       const recipient = recipients.get(p.recipientId);
-      const failure = recipient && blocksNow.get(p.id)!.length === 0 ? simulatedProviderFailure(recipient, p.route) : null;
+      const failure = recipient && blocksNow.get(p.id)!.length === 0 ? simulatedProviderOutcome(recipient, p.route) : null;
       return failure ? [[p.id, failure] as const] : [];
     }),
   );
@@ -93,11 +94,11 @@ export async function payOutRunAction(runId: string): Promise<void> {
 
   const at = new Date();
   const secrets = await getConfirmationIndex().issue(payable.map((p) => ({ fundraiserId: staff.fundraiserId, runId, payoutId: p.id })));
-  const { paid, blocked, failed } = await runs.payOut(runId, secrets, at, blocksNow, failsNow);
+  const { paid, blocked, failed, stuck } = await runs.payOut(runId, secrets, at, blocksNow, failsNow);
   if (paid.length > 0) await getPotRepository(staff.fundraiserId).addPayouts(paid, staff.accountId, at);
 
   revalidatePath("/[locale]/(cockpit)", "layout");
   if (blocked.length > 0) return back(paid.length > 0 ? "paid_out_some_blocked" : "all_blocked_now");
-  if (failed.length > 0) return back(paid.length > 0 ? "paid_out_some_failed" : "all_failed");
+  if (failed.length > 0 || stuck.length > 0) return back(paid.length > 0 ? "paid_out_some_failed" : "all_failed");
   return back(paid.length > 0 ? "paid_out" : "nothing_to_pay");
 }

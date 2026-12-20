@@ -53,7 +53,8 @@ US-18 is a standing rule, not a one-off story. Every later story is checked agai
 | US-26 Route per payout: bank, mobile money or stablecoin (wallet or off-ramp) (Should) | done | `feature/US-26-route-per-payout` | `features/payout-runs` (run.ts availableRoutes/chooseRoute, settlement.ts, transfer-steps.ts, route-actions.ts, TransferStepsCard), `features/recipients` (mobileMoney) | `features/payout-runs/routes.test.ts` |
 | US-25 Record direct use with receipts; donors see receipt on file or no evidence yet (Should) | done | `feature/US-25-direct-spending` | `features/pot` (ledger parseDirectUse, repository addDirectUse/attachReceipt, DirectUseCard, direct-use-actions), `features/donations/trace.ts`, `pot/receipts/[reference]/route.ts` | `features/pot/direct-use.test.ts` |
 | US-12 Compare cost and speed of bank, MTO, mobile money and stablecoin per corridor (Should) | done | `feature/US-12-route-comparison` | `features/route-comparison` (compare.ts, ComparisonScreen), `app/[locale]/(cockpit)/compare` | `features/route-comparison/compare.test.ts` |
-| US-21 Self-registration; active as soon as the provider approves; individuals' projects published by OC (Should) | in review | `feature/US-21-self-registration` | `features/registration`, `features/auth/registered.ts`, `features/review/cases.ts` (pending, published), `app/[locale]/register` | `features/registration/registration.test.ts` |
+| US-21 Self-registration; active as soon as the provider approves; individuals' projects published by OC (Should) | done | `feature/US-21-self-registration` | `features/registration`, `features/auth/registered.ts`, `features/review/cases.ts` (pending, published), `app/[locale]/register` | `features/registration/registration.test.ts` |
+| US-09 Failed or stuck payouts flagged with reason; retry or switch route, same reference (Should) | in review | `feature/US-09-failed-payouts` | `features/payout-runs` (run.ts: stuck, retryPayout; retry-actions.ts; AttentionCard.tsx; RunsScreen flag) | `features/payout-runs/retry.test.ts` |
 
 ## Manual tests
 
@@ -329,6 +330,17 @@ Builds on US-05 (own list) with the story's wording, reason categories and a sho
 4. Register a second organization and click **Simulate under review** (or **Simulate rejected**): the account stays inactive. Sign in as `oc-admin@example.org` / `test-pass-oc`: the workspace is in the **Review queue** with the provider's reason (only "under review" can be activated by OC).
 5. Register a third time with **Me, for a project** and click **Simulate approved**: the account is active, but the overview says the project is not published yet, and its donate page (Pot → donate link) refuses donations. As OC admin the project is in the queue ("Individual's project, not published yet"); click **Approve and publish project**: the donate page now takes donations.
 6. Wrong input is refused with a plain message (short password, the two passwords differ, an email that already has an account).
+
+### US-09: failed or stuck payouts, retry or switch route
+
+Test details: an IBAN, wallet address or mobile number ending in **0000** makes the simulated provider reject the transfer (failed); ending in **9999** makes it accept the transfer but never complete it (stuck).
+
+1. Sign in as `staff-e@example.org` / `test-pass-e` and click **Reset demo workspace** (pot €3,000).
+2. **Recipients → Add**: country Uganda, bank account with IBAN `UG12 3456 7890 1234 9999`, and a mobile money number (e.g. `+256 700 111 222`). Mark the recipient verified.
+3. **Payout runs**: create a run with this recipient only (e.g. €100) and click **Pay out**: the payout is **Stuck at provider**; the run list shows "1 payout needs attention"; the run shows **Needs attention** with the reason ("the provider accepted the transfer on … but has not completed it (0 days)", money held in the pot). The pot's available amount still holds the €100.
+4. Choose **Mobile money** under "Move PO-… to" and click **Move to this route**: "planned again on the new route, with the same reference"; the payout is **Planned** on Mobile money with "1 earlier attempt".
+5. Click **Pay out**: the payout is paid out under the same PO- reference.
+6. For a failure: a recipient with an IBAN ending `0000` gives **Failed (provider)** with the reason; correct the IBAN on the recipient and click **Retry**, then **Pay out**. Members who cannot plan see the reasons but no buttons.
 
 ## How to run any version
 
