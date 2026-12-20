@@ -675,18 +675,20 @@
     "runTitle": "{fundraiser}: payout run {reference}",
     "lead": "{count, plural, one {# payout} other {# payouts}}, {total} in total, planned on {at}. All payments are simulated in this prototype.",
     "colReference": "Reference",
-    "colRecipient": "Recipient",
+    "colRecipient": "Recipient ID",
     "colCountry": "Country",
     "colAmount": "Amount",
     "colState": "State",
-    "protected": "Protected recipient · ID {id}",
+    "protected": "ID {id}",
     "states": {
       "planned": "Planned",
       "paid_out": "Paid out (simulated)",
       "confirmed": "Confirmed by recipient"
     },
-    "privacyNote": "To protect people at risk, some recipients are shown only with their recipient ID and country.",
-    "document": "Proof document: {name}"
+    "privacyNote": "No personal data: recipients are shown only by recipient ID and country. This page is read-only and needs no account.",
+    "document": "Proof document: {name}",
+    "colProof": "Proof",
+    "noProof": "Not proven yet"
   },
   "Review": {
     "title": "Review queue",
@@ -860,7 +862,10 @@
       "transport": "Transport and logistics",
       "education": "Education",
       "other": "Other"
-    }
+    },
+    "shareTitle": "Share the proof",
+    "shareText": "Anyone with these links can check the payouts of the run: references, amounts, states and proof, no personal data and no account needed.",
+    "shareLink": "Proof of {run}"
   },
   "Oversight": {
     "title": "Runs across fundraisers",

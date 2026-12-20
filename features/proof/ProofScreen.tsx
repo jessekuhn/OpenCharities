@@ -9,6 +9,7 @@ import { loadProof } from "./load";
 export async function ProofScreen({ locale, token }: { locale: string; token: string }) {
   await connection();
   const t = await getTranslations({ locale, namespace: "Proof" });
+  const tk = await getTranslations({ locale, namespace: "Proofs.kinds" });
   const format = await getFormatter({ locale });
   const proof = await loadProof(token);
   const euros = (cents: number) => format.number(cents / 100, { style: "currency", currency: "EUR" });
@@ -48,6 +49,7 @@ export async function ProofScreen({ locale, token }: { locale: string; token: st
                       {t("colAmount")}
                     </th>
                     <th scope="col">{t("colState")}</th>
+                    <th scope="col">{t("colProof")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -57,17 +59,12 @@ export async function ProofScreen({ locale, token }: { locale: string; token: st
                         <code>{p.reference}</code>
                       </td>
                       <td>
-                        {p.name ?? (
-                          <span className="inline-flex items-center gap-1">
-                            <ShieldCheck size={16} aria-hidden="true" />
-                            {t("protected", { id: p.recipientId })}
-                          </span>
-                        )}
+                        <span className="inline-flex items-center gap-1">
+                          <ShieldCheck size={16} aria-hidden="true" />
+                          {t("protected", { id: p.recipientId })}
+                        </span>
                       </td>
-                      <td>
-                        {countryName(p.country)}
-                        {p.region ? <span className="oc-muted text-sm"> · {p.region}</span> : null}
-                      </td>
+                      <td>{countryName(p.country)}</td>
                       <td className="text-right tabular-nums">{euros(p.amountCents)}</td>
                       <td>
                         {t(`states.${p.state}`)}
@@ -78,6 +75,7 @@ export async function ProofScreen({ locale, token }: { locale: string; token: st
                           </a>
                         ))}
                       </td>
+                      <td data-testid={`proof-types-${p.reference}`}>{p.proofTypes.length ? p.proofTypes.map((k) => tk(k)).join(", ") : t("noProof")}</td>
                     </tr>
                   ))}
                 </tbody>
