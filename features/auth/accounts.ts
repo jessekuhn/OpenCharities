@@ -25,6 +25,8 @@ export const FUNDRAISERS: readonly Fundraiser[] = [
   // US-19: the provider rejected C and holds D for review (simulated), so both start inactive.
   { id: "fundraiser-c", name: "Fundraiser C (demo)" },
   { id: "fundraiser-d", name: "Fundraiser D (demo)" },
+  // US-06: a fresh workspace for the timed first run (pot and three verified recipients, no runs).
+  { id: "fundraiser-e", name: "Fundraiser E (demo, first run)" },
   { id: "opencharities", name: "OpenCharities (OC admin)" },
 ];
 
@@ -63,6 +65,13 @@ export const DEMO_ACCOUNTS: readonly StaffAccount[] = [
     name: "Dee (staff, D)",
     fundraiserId: "fundraiser-d",
     demoPassword: "test-pass-d",
+  },
+  {
+    id: "staff-e",
+    email: "staff-e@example.org",
+    name: "Eli (staff, E)",
+    fundraiserId: "fundraiser-e",
+    demoPassword: "test-pass-e",
   },
   {
     id: "oc-admin",

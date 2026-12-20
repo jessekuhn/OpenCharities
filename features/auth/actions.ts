@@ -3,7 +3,9 @@
 import { cookies } from "next/headers";
 import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/routing";
+import { ensureDemoWorkspace, DEMO_FUNDRAISER_ID } from "@/features/first-run/demo-workspace";
 import { isProductionBuild } from "@/lib/config";
+import { getStore } from "@/lib/store";
 import { getSessionRepository, getTeamRepository, SESSION_COOKIE } from "./server";
 import { safeNextPath, SESSION_TTL_MS } from "./sessions";
 import type { SignInState } from "./state";
@@ -26,6 +28,8 @@ export async function signInAction(
   // One message for unknown email and wrong password, so accounts cannot be guessed.
   if (!account) return { status: "refused", email: field(formData, "email") };
 
+  // US-06: the first-run demo workspace has its pot and recipients before any screen opens.
+  if (account.fundraiserId === DEMO_FUNDRAISER_ID) await ensureDemoWorkspace(getStore(), new Date());
   const token = await getSessionRepository().create(account.id, new Date());
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,
