@@ -390,7 +390,8 @@
       "paid_out": "Paid out (simulated)",
       "confirmed": "Confirmed",
       "blocked": "Blocked",
-      "failed": "Failed (provider)"
+      "failed": "Failed (provider)",
+      "stuck": "Stuck at provider"
     },
     "colStatus": "Status",
     "colPaidOut": "Paid out",
@@ -406,8 +407,8 @@
       "paid_out_some_blocked": "Paid out (simulated). Some payouts were blocked at the last check, because a recipient is now unverified or on a restriction list. They were not paid; see the reasons below.",
       "all_blocked_now": "Nothing was paid. Every planned payout was blocked at the last check; see the reasons below.",
       "account_inactive": "Refused: your account is not active, so nothing can be paid out. See the note at the top of the page.",
-      "paid_out_some_failed": "Paid out (simulated). The provider rejected some payouts; their money stays in the pot. See the reasons below.",
-      "all_failed": "Nothing was paid. The provider rejected every planned payout; the money stays in the pot. See the reasons below.",
+      "paid_out_some_failed": "Paid out (simulated). The provider rejected or held some payouts; their money stays in the pot. See Needs attention below.",
+      "all_failed": "Nothing was paid. The provider rejected or held every planned payout; the money stays in the pot. See Needs attention below.",
       "document_added": "Document added as proof of arrival.",
       "phone_recorded": "Phone check recorded as proof of arrival.",
       "days_simulated": "Test mode: this run's pay-out dates were moved back 15 days.",
@@ -422,7 +423,11 @@
       "not_connected": "Refused: no payment account is connected, so OC cannot pay anything out. An administrator can connect one under Settings → Payment settings.",
       "route_changed": "Route changed. The quote shows the new fees and what lands.",
       "route_locked": "The route can only be changed while the payout is planned.",
-      "route_not_available": "This route is not possible for the recipient's payout details."
+      "route_not_available": "This route is not possible for the recipient's payout details.",
+      "retried": "The payout is planned again on the same route, with the same reference. Click Pay out to send it.",
+      "moved": "The payout is planned again on the new route, with the same reference. Click Pay out to send it.",
+      "retry_insufficient": "Refused: the pot no longer has enough available money for this payout. Add money to the pot first.",
+      "retry_not_possible": "Refused: only a failed or stuck payout can be retried."
     },
     "smsTitle": "Simulated SMS to recipients",
     "smsText": "No real SMS is sent. In the real system each recipient would get this message. Open a link (or enter a code) to act as the recipient.",
@@ -463,7 +468,20 @@
     "quoteLanded": "Will land",
     "followUpSummary": "{count, plural, one {# payout has} other {# payouts have}} no proof of arrival 14 days after pay-out: follow up.",
     "routeLabel": "Route of {reference}",
-    "changeRoute": "Change route"
+    "changeRoute": "Change route",
+    "attentionTitle": "{count, plural, one {# payout needs attention} other {# payouts need attention}}",
+    "attentionText": "These payouts did not reach the recipient. Retry on the same route, for example after the recipient's details were corrected, or move the payout to another route. Both keep the reference; the payout is sent with the next Pay out.",
+    "failedReason": "Failed: {reason} ({at})",
+    "stuckReason": "Stuck: the provider accepted the transfer on {at} but has not completed it ({days, plural, one {# day} other {# days}}). The money is held in the pot, not lost.",
+    "stuckShort": "No completion from the provider for {days, plural, one {# day} other {# days}}.",
+    "attemptsShort": "{count, plural, one {# earlier attempt} other {# earlier attempts}}",
+    "attemptRetried": "{outcome} on {route}; retried by {by}, {at}",
+    "attemptMoved": "{outcome} on {route}; moved to {newRoute} by {by}, {at}",
+    "retry": "Retry",
+    "retryLabel": "Retry {reference} on the same route",
+    "moveLabel": "Move {reference} to",
+    "move": "Move to this route",
+    "noOtherRoute": "No other route: the recipient's details allow only this one."
   },
   "Confirm": {
     "_review": "First-pass copy by Group 5, to be reviewed by the team.",

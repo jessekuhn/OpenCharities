@@ -11,7 +11,25 @@ import type { Block } from "@/features/restrictions/lists";
  * Pure rules; amounts are integer euro cents.
  */
 /** "failed" (US-20): the simulated provider rejected the transfer; the money stays in the pot. */
-export type PayoutState = "planned" | "blocked" | "failed" | "paid_out" | "confirmed";
+/**
+ * "stuck" (US-09): the simulated provider accepted the transfer but never completed it; the money
+ * is held in the pot (reserved), not lost, until the payout is retried or moved to another route.
+ */
+export type PayoutState = "planned" | "blocked" | "failed" | "stuck" | "paid_out" | "confirmed";
+
+/** US-09: an earlier attempt that failed or got stuck, kept when the payout was retried or moved. */
+export interface PayoutAttempt {
+  route: PayoutRoute;
+  outcome: "failed" | "stuck";
+  /** The provider's reason, for a failed attempt. */
+  code?: ProviderFailure;
+  at: string;
+  retriedAt: string;
+  retriedBy: string;
+  retriedByName: string;
+  /** The route of the retry (the same route for a plain retry). */
+  newRoute: PayoutRoute;
+}
 
 /**
  * How the money would travel. All are simulated in this prototype (US-18). "swift-simulated" (US-07):
@@ -54,6 +72,10 @@ export interface Payout {
   phoneCheck?: PhoneCheck;
   /** US-20: why the simulated provider rejected it (state "failed"), and when. */
   failure?: { code: ProviderFailure; at: string };
+  /** US-09: when the simulated provider accepted the transfer that then got stuck (state "stuck"). */
+  stuckAt?: string;
+  /** US-09: earlier failed or stuck attempts, oldest first. The reference never changes. */
+  attempts?: PayoutAttempt[];
   /** US-30: OC policy exceptions that let this payout pass, e.g. ["EXC-0001"]. */
   exceptionIds?: string[];
 }
@@ -107,15 +129,72 @@ export function chooseRoute(run: PayoutRun, payoutId: string, route: string, all
  * provider would for a closed account. Lets testers produce failed payouts.
  */
 export type ProviderFailure = "account_closed" | "wallet_rejected" | "mobile_rejected";
-export function simulatedProviderFailure(
-  recipient: Pick<Recipient, "method" | "iban" | "walletAddress"> & Partial<Pick<Recipient, "mobileMoney">>,
-  route?: PayoutRoute,
-): ProviderFailure | null {
+type ProviderDetails = Pick<Recipient, "method" | "iban" | "walletAddress"> & Partial<Pick<Recipient, "mobileMoney">>;
+
+/** The detail the provider pays to on this route, and the failure it would report for it. */
+function providerTarget(recipient: ProviderDetails, route?: PayoutRoute): { detail: string; failure: ProviderFailure } {
   // US-26: mobile money (and the off-ramp paying a mobile number when there is no bank account) checks the number.
   const toMobile = route === "mobile-money-simulated" || (route === "stablecoin-offramp-simulated" && recipient.method !== "bank");
-  if (toMobile) return recipient.mobileMoney?.endsWith("0000") ? "mobile_rejected" : null;
-  if (recipient.method === "bank") return recipient.iban?.endsWith("0000") ? "account_closed" : null;
-  return recipient.walletAddress?.toLowerCase().endsWith("0000") ? "wallet_rejected" : null;
+  if (toMobile) return { detail: recipient.mobileMoney ?? "", failure: "mobile_rejected" };
+  if (recipient.method === "bank") return { detail: recipient.iban ?? "", failure: "account_closed" };
+  return { detail: (recipient.walletAddress ?? "").toLowerCase(), failure: "wallet_rejected" };
+}
+
+export function simulatedProviderFailure(recipient: ProviderDetails, route?: PayoutRoute): ProviderFailure | null {
+  const target = providerTarget(recipient, route);
+  return target.detail.endsWith("0000") ? target.failure : null;
+}
+
+/** US-09: test details ending in 9999 make the simulated provider accept the transfer but never complete it. */
+export function simulatedProviderStuck(recipient: ProviderDetails, route?: PayoutRoute): boolean {
+  return providerTarget(recipient, route).detail.endsWith("9999");
+}
+
+/** US-09: what the simulated provider does with a transfer it is given. */
+export type ProviderOutcome = ProviderFailure | "stuck";
+export function simulatedProviderOutcome(recipient: ProviderDetails, route?: PayoutRoute): ProviderOutcome | null {
+  return simulatedProviderFailure(recipient, route) ?? (simulatedProviderStuck(recipient, route) ? "stuck" : null);
+}
+
+/** US-09: whole days a stuck payout has waited at the provider (test mode may move the clock, US-27). */
+export function stuckDays(p: Pick<Payout, "stuckAt">, now: Date, simulatedDaysPassed = 0): number {
+  if (!p.stuckAt) return 0;
+  return Math.max(0, Math.floor((now.getTime() - new Date(p.stuckAt).getTime()) / 86_400_000)) + simulatedDaysPassed;
+}
+
+export type RetryOutcome = { ok: true; run: PayoutRun; payout: Payout } | { ok: false; reason: "not_found" | "not_retryable" | "route_not_available" };
+
+/**
+ * US-09: a failed or stuck payout goes back to "planned", on the same route (retry) or another
+ * route its recipient's details allow (switch). Same id and reference; the attempt is kept.
+ * It is paid with the run's next pay-out, which checks lists, provider and balance again.
+ */
+export function retryPayout(
+  run: PayoutRun,
+  payoutId: string,
+  route: string,
+  allowed: readonly PayoutRoute[],
+  by: { id: string; name: string },
+  at: Date,
+): RetryOutcome {
+  const payout = run.payouts.find((p) => p.id === payoutId);
+  if (!payout) return { ok: false, reason: "not_found" };
+  if (payout.state !== "failed" && payout.state !== "stuck") return { ok: false, reason: "not_retryable" };
+  const chosen = allowed.find((r) => r === route);
+  if (!chosen) return { ok: false, reason: "route_not_available" };
+  const attempt: PayoutAttempt = {
+    route: payout.route,
+    outcome: payout.state,
+    ...(payout.failure ? { code: payout.failure.code } : {}),
+    at: payout.failure?.at ?? payout.stuckAt ?? at.toISOString(),
+    retriedAt: at.toISOString(),
+    retriedBy: by.id,
+    retriedByName: by.name,
+    newRoute: chosen,
+  };
+  const { failure: _failure, stuckAt: _stuckAt, ...rest } = payout;
+  const next: Payout = { ...rest, state: "planned", route: chosen, attempts: [...(payout.attempts ?? []), attempt] };
+  return { ok: true, run: { ...run, payouts: run.payouts.map((p) => (p.id === payoutId ? next : p)) }, payout: next };
 }
 
 /** What the run pays: blocked and failed payouts hold no money. */
@@ -123,9 +202,9 @@ export function runTotalCents(run: Pick<PayoutRun, "payouts">): number {
   return run.payouts.filter((p) => p.state !== "blocked" && p.state !== "failed").reduce((sum, p) => sum + p.amountCents, 0);
 }
 
-/** Money held for payouts that are planned but not paid out yet. */
+/** Money held for payouts that are planned but not paid out yet, or stuck at the provider (US-09). */
 export function reservedCents(runs: readonly PayoutRun[]): number {
-  return runs.flatMap((r) => r.payouts).filter((p) => p.state === "planned").reduce((sum, p) => sum + p.amountCents, 0);
+  return runs.flatMap((r) => r.payouts).filter((p) => p.state === "planned" || p.state === "stuck").reduce((sum, p) => sum + p.amountCents, 0);
 }
 
 function sequence(prefix: string, n: number): string {
@@ -221,11 +300,12 @@ export function payOutRun(
   secrets: ReadonlyMap<string, ConfirmationSecret>,
   at: Date,
   blocksNow: ReadonlyMap<string, Block[]> = new Map(),
-  failsNow: ReadonlyMap<string, ProviderFailure> = new Map(),
-): { run: PayoutRun; paid: Payout[]; blocked: Payout[]; failed: Payout[] } {
+  failsNow: ReadonlyMap<string, ProviderOutcome> = new Map(),
+): { run: PayoutRun; paid: Payout[]; blocked: Payout[]; failed: Payout[]; stuck: Payout[] } {
   const paid: Payout[] = [];
   const blocked: Payout[] = [];
   const failed: Payout[] = [];
+  const stuck: Payout[] = [];
   const payouts = run.payouts.map((p) => {
     const reasons = blocksNow.get(p.id) ?? [];
     if (p.state === "planned" && reasons.length > 0) {
@@ -234,7 +314,12 @@ export function payOutRun(
       return next;
     }
     const failure = failsNow.get(p.id);
-    if (p.state === "planned" && failure) {
+    if (p.state === "planned" && failure === "stuck") {
+      const next: Payout = { ...p, state: "stuck", stuckAt: at.toISOString() };
+      stuck.push(next);
+      return next;
+    }
+    if (p.state === "planned" && failure && failure !== "stuck") {
       const next: Payout = { ...p, state: "failed", failure: { code: failure, at: at.toISOString() } };
       failed.push(next);
       return next;
@@ -253,7 +338,7 @@ export function payOutRun(
     paid.push(next);
     return next;
   });
-  return { run: { ...run, payouts }, paid, blocked, failed };
+  return { run: { ...run, payouts }, paid, blocked, failed, stuck };
 }
 
 export type ConfirmOutcome =

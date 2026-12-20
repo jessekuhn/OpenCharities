@@ -45,7 +45,8 @@ export function toProofPayout(p: Payout, recipient: ProofRecipient | undefined):
     region: sensitive ? null : (recipient.region ?? null),
     sensitive,
     amountCents: p.amountCents,
-    state: p.state,
+    // US-09: to donors a payout stuck at the provider is simply not paid out yet.
+    state: p.state === "stuck" ? "planned" : p.state,
     paidOutAt: p.paidOutAt ?? null,
     confirmedAt: p.confirmedAt ?? null,
     documents: sensitive ? [] : (p.documents ?? []).filter((d) => d.shareable).map((d) => ({ id: d.id, name: d.name, uploadedAt: d.uploadedAt })),

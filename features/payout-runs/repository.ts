@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Recipient } from "@/features/recipients";
 import type { Block } from "@/features/restrictions/lists";
 import type { DocumentStore } from "@/lib/store";
-import { confirmPayout, payOutRun, planRun, type ConfirmationSecret, type ConfirmOutcome, type Payout, type PayoutRun, type ProviderFailure, type RunRefusal } from "./run";
+import { confirmPayout, payOutRun, planRun, type ConfirmationSecret, type ConfirmOutcome, type Payout, type PayoutRun, type ProviderOutcome, type RunRefusal } from "./run";
 
 interface RunsDocument {
   runs: PayoutRun[];
@@ -37,8 +37,8 @@ export interface PayoutRunRepository {
     secrets: ReadonlyMap<string, ConfirmationSecret>,
     at: Date,
     blocksNow?: ReadonlyMap<string, Block[]>,
-    failsNow?: ReadonlyMap<string, ProviderFailure>,
-  ): Promise<{ paid: Payout[]; blocked: Payout[]; failed: Payout[] }>;
+    failsNow?: ReadonlyMap<string, ProviderOutcome>,
+  ): Promise<{ paid: Payout[]; blocked: Payout[]; failed: Payout[]; stuck: Payout[] }>;
   /**
    * US-13: the recipient confirms. `matches` checks the link token or code against
    * the payout, so an outdated or wrong secret confirms nothing.
@@ -69,14 +69,14 @@ export function createStorePayoutRunRepository(store: DocumentStore, fundraiserI
       return outcome;
     },
     async payOut(runId, secrets, at, blocksNow, failsNow) {
-      let outcome: { paid: Payout[]; blocked: Payout[]; failed: Payout[] } = { paid: [], blocked: [], failed: [] };
+      let outcome: { paid: Payout[]; blocked: Payout[]; failed: Payout[]; stuck: Payout[] } = { paid: [], blocked: [], failed: [], stuck: [] };
       await store.update<RunsDocument>(DOCUMENT, (current) => {
         const all = current?.runs ?? [];
         return {
           runs: all.map((run) => {
             if (run.id !== runId) return run;
             const result = payOutRun(run, secrets, at, blocksNow, failsNow);
-            outcome = { paid: result.paid, blocked: result.blocked, failed: result.failed };
+            outcome = { paid: result.paid, blocked: result.blocked, failed: result.failed, stuck: result.stuck };
             return result.run;
           }),
         };
