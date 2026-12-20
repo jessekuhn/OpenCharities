@@ -47,7 +47,8 @@ US-18 is a standing rule, not a one-off story. Every later story is checked agai
 | US-10 Closing report per run with fees, rates, amounts landed and CSV (Should) | done | `feature/US-10` | `features/payout-runs` (settlement, report, RunReportScreen), `app/[locale]/(cockpit)/runs/[id]/report` | `features/payout-runs/report.test.ts` |
 | US-07 Quote in local currency with rate and every fee before pay-out (Should) | done | `feature/US-07-fx-quote` | `features/payout-runs` (settlement, QuoteTable, money) | `features/payout-runs/report.test.ts` |
 | US-27 Proof types per payout and 14-day follow-up flag (Should) | done | `feature/US-27-proof-types` | `features/payout-runs` (proofs, ProofsCard, proof-actions, documents), `runs/[id]/documents/[docId]/route.ts` | `features/payout-runs/proofs.test.ts` |
-| US-29 Recipient organizations upload proof; shareable with donors unless sensitive (Should) | in review | `feature/US-29-recipient-uploads` | `features/confirm-receipt` (upload-actions, ConfirmScreens), `features/payout-runs` (setShareable, ProofsCard), `features/proof`, `proof/[token]/documents/[docId]/route.ts` | `features/confirm-receipt/uploads.test.ts` |
+| US-29 Recipient organizations upload proof; shareable with donors unless sensitive (Should) | done | `feature/US-29-recipient-uploads` | `features/confirm-receipt` (upload-actions, ConfirmScreens), `features/payout-runs` (setShareable, ProofsCard), `features/proof`, `proof/[token]/documents/[docId]/route.ts` | `features/confirm-receipt/uploads.test.ts` |
+| US-06 First payout run without training (Must) | in review | `feature/US-06-first-run` | `features/first-run` (demo workspace E, checklist, reset), `features/cockpit/OverviewScreen.tsx`, `features/auth` (staff-e) | `features/first-run/first-run.test.ts` |
 
 ## Manual tests
 
@@ -272,6 +273,14 @@ Builds on US-05 (own list) with the story's wording, reason categories and a sho
 3. As staff, the run's **Proof of arrival** shows the file with "uploaded by the recipient", the uploader name, time, hash and **Visible to donors**; the payout now has **Document uploaded**. **Hide from donors** / **Show to donors** toggles it.
 4. Create a **proof link for donors** on the run and open it: the shareable file is listed under the payout and opens; hidden files are not listed and their address returns "Not found".
 5. Mark the recipient **sensitive** (edit recipient). Their payment link no longer offers "Donors may see this file"; on the run the file shows "Protected recipient: never shown to donors" with no share button; the proof page no longer lists it.
+
+### US-06: first payout run without training (timed test)
+
+1. Sign in as `staff-e@example.org` / `test-pass-e` (Fundraiser E, the first-run demo: €3,000 in the pot, three verified recipients, no runs). Start a stopwatch.
+2. The overview shows **Your first payout run** with four steps; 1 and 2 are already ticked. Click **Plan a run →**.
+3. Tick the three recipients, keep or enter an amount (e.g. 500), click **Create payout run**.
+4. On the run, click **Pay out 3 payouts (simulated)**. Stop the stopwatch: it should be well under five minutes.
+5. **Overview** now says **First payout run done**. Click **Reset demo workspace** to put E back (€3,000, three verified recipients, no runs) for the next tester. Other workspaces show no reset button, and the checklist disappears there once a run is paid out.
 
 ## How to run any version
 
