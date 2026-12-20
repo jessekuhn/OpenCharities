@@ -27,7 +27,8 @@ export async function FirstRunCard({ locale, fundraiserId, notice }: { locale: s
   const steps = firstRunSteps({ balanceCents: balanceCents(movements), recipients, runs });
   const allDone = steps.every((s) => s.done);
   const next = steps.find((s) => !s.done);
-  if (allDone && !isDemo) return null;
+  // Outside the demo the checklist is for newcomers only: gone once anything was paid out.
+  if (!isDemo && steps.some((s) => s.id === "pay_out" && s.done)) return null;
 
   return (
     <Card accent="mint" className="grid gap-4" data-testid="first-run">
@@ -51,7 +52,7 @@ export async function FirstRunCard({ locale, fundraiserId, notice }: { locale: s
                 {i + 1}. {t(`steps.${s.id}.title`)}
                 <span className="sr-only"> {s.done ? t("doneLabel") : t("openLabel")}</span>
               </span>
-              <span className="oc-muted text-sm">{t(`steps.${s.id}.text`)}</span>
+              <span className="oc-muted text-sm">{t(isDemo && (s.id === "pot" || s.id === "recipients") ? `steps.${s.id}.textDemo` : `steps.${s.id}.text`)}</span>
               {s === next ? (
                 <Link href={s.href} className="text-sm font-semibold" data-testid="first-run-next">
                   {t(`steps.${s.id}.action`)} →

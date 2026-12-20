@@ -286,7 +286,7 @@ Builds on US-05 (own list) with the story's wording, reason categories and a sho
 ### US-22: connect a payment account
 
 1. Sign in as `staff-b@example.org` / `test-pass-b` (Fundraiser B starts without a payment account) and open **Payment settings**. **Payment account** says **Not connected** and lists only OC's enabled providers (Stripe Connect, Mollie Connect, Adyen for Platforms, all test mode).
-2. Go to **Payout runs**, tick a recipient, click **Create payout run**: refused, "no payment account is connected".
+2. On **Recipients**, click **Verify** on one recipient (B has none verified yet). Then go to **Payout runs**, tick that recipient, click **Create payout run**: refused, "no payment account is connected".
 3. Back in **Payment settings**, click **Connect** next to Mollie Connect. The simulated onboarding page shows the account holder (Fundraiser B) and the account reference. **Cancel** goes back unchanged; **Finish onboarding** shows "Payment account connected" and **Connected · Mollie Connect (test mode)**.
 4. Create the run again: it works now.
 5. Click **Disconnect**: "Payment account disconnected". Both **Create payout run** and **Pay out** on a planned run are refused until you connect again.

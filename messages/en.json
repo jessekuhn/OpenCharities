@@ -846,13 +846,15 @@
     "steps": {
       "pot": {
         "title": "Check your pot",
-        "text": "Money must be in the pot before you plan. The demo pot already holds €3,000 (simulated).",
-        "action": "Open the pot"
+        "text": "Money must be in the pot before you plan. Top it up on the Pot screen if it is empty.",
+        "action": "Open the pot",
+        "textDemo": "Money must be in the pot before you plan. The demo pot already holds €3,000 (simulated)."
       },
       "recipients": {
         "title": "Check your recipients",
-        "text": "Only verified recipients can be paid. The demo has three, already verified.",
-        "action": "Open recipients"
+        "text": "Only verified recipients can be paid. Add recipients and verify them on the Recipients screen.",
+        "action": "Open recipients",
+        "textDemo": "Only verified recipients can be paid. The demo has three, already verified."
       },
       "plan": {
         "title": "Plan a payout run",
