@@ -29,23 +29,32 @@ function payout(over: Partial<Payout> = {}): Payout {
 describe("US-14 sensitive recipients in donor views and proof links", () => {
   it("shows only recipient ID and country for a sensitive recipient", () => {
     const view = toProofPayout(payout(), { name: "Olena Shevchenko", country: "UA", region: "Kharkiv", sensitive: true });
-    expect(view).toMatchObject({ recipientId: "1a2b3c4d", name: null, country: "UA", region: null, sensitive: true });
+    expect(view).toMatchObject({ recipientId: "1a2b3c4d", country: "UA", sensitive: true });
     expect(JSON.stringify(view)).not.toMatch(/Olena|Shevchenko|Kharkiv/);
   });
 
-  it("shows name and region for a recipient who is not sensitive", () => {
-    expect(toProofPayout(payout(), { name: "Jonas Berger", country: "AT", region: "Tyrol" })).toMatchObject({ name: "Jonas Berger", region: "Tyrol" });
+  it("US-17: shows no personal data for any recipient, sensitive or not", () => {
+    const view = toProofPayout(payout(), { name: "Jonas Berger", country: "AT", region: "Tyrol" });
+    expect(view).toMatchObject({ recipientId: "1a2b3c4d", country: "AT", sensitive: false });
+    expect(JSON.stringify(view)).not.toMatch(/Jonas|Berger|Tyrol|Olena/);
+  });
+
+  it("US-17: shows how each payout is proven", () => {
+    expect(toProofPayout(payout(), { name: "X", country: "AT" })?.proofTypes).toEqual(["provider_report"]);
+    const confirmed = payout({ state: "confirmed", confirmedAt: "2026-12-20T10:00:00.000Z", phoneCheck: { at: "", byName: "A", note: "", outcome: "received" } });
+    expect(toProofPayout(confirmed, { name: "X", country: "AT" })?.proofTypes).toEqual(["provider_report", "recipient_confirmed", "phone_sample"]);
+    for (const k of ["provider_report", "recipient_confirmed", "document", "phone_sample"]) expect(en.Proofs.kinds).toHaveProperty(k);
   });
 
   it("treats an unknown recipient as sensitive and leaves blocked payouts out", () => {
-    expect(toProofPayout(payout(), undefined)).toMatchObject({ name: null, sensitive: true });
+    expect(toProofPayout(payout(), undefined)).toMatchObject({ sensitive: true });
     expect(toProofPayout(payout({ state: "blocked" }), { name: "X", country: "AT" })).toBeNull();
   });
 
   it("never copies the payout's stored name, account or confirmation secrets", () => {
     const view = toProofPayout(payout({ confirmToken: "secret-token", confirmCode: "ABCDEF" }), { name: "Olena", country: "UA", sensitive: true });
     expect(Object.keys(view!).sort()).toEqual(
-      ["amountCents", "confirmedAt", "country", "documents", "name", "paidOutAt", "recipientId", "reference", "region", "sensitive", "state"].sort(),
+      ["amountCents", "confirmedAt", "country", "documents", "paidOutAt", "proofTypes", "recipientId", "reference", "sensitive", "state"].sort(),
     );
   });
 
@@ -66,6 +75,15 @@ describe("US-14 sensitive recipients in donor views and proof links", () => {
     const screen = await readFile(path.join(__dirname, "ProofScreen.tsx"), "utf8");
     expect(screen).toContain("loadProof(token)");
     expect(screen).not.toMatch(/getRecipientRepository|getPayoutRunRepository|recipientName/);
+  });
+
+  it("US-17: the public page cannot trigger any action and opens without login", async () => {
+    const screen = await readFile(path.join(__dirname, "ProofScreen.tsx"), "utf8");
+    const page = await readFile(path.join(__dirname, "../../app/[locale]/proof/[token]/page.tsx"), "utf8");
+    for (const src of [screen, page]) {
+      expect(src).not.toMatch(/<form|<button|action=|use server|requireStaff|getCurrentStaff|actions"/);
+    }
+    expect(page).toContain("index: false");
   });
 });
 

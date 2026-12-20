@@ -55,7 +55,8 @@ US-18 is a standing rule, not a one-off story. Every later story is checked agai
 | US-12 Compare cost and speed of bank, MTO, mobile money and stablecoin per corridor (Should) | done | `feature/US-12-route-comparison` | `features/route-comparison` (compare.ts, ComparisonScreen), `app/[locale]/(cockpit)/compare` | `features/route-comparison/compare.test.ts` |
 | US-21 Self-registration; active as soon as the provider approves; individuals' projects published by OC (Should) | done | `feature/US-21-self-registration` | `features/registration`, `features/auth/registered.ts`, `features/review/cases.ts` (pending, published), `app/[locale]/register` | `features/registration/registration.test.ts` |
 | US-09 Failed or stuck payouts flagged with reason; retry or switch route, same reference (Should) | done | `feature/US-09-failed-payouts` | `features/payout-runs` (run.ts: stuck, retryPayout; retry-actions.ts; AttentionCard.tsx; RunsScreen flag) | `features/payout-runs/retry.test.ts` |
-| US-11 Reconciliation: matched vs awaiting confirmation; random phone-check sample with recorded call results (Should) | in review | `feature/US-11-reconciliation` | `features/payout-runs` (reconcile.ts, reconcile-actions.ts, ReconciliationScreen.tsx; proofs.ts call outcome), `app/[locale]/(cockpit)/runs/[id]/reconciliation` | `features/payout-runs/reconcile.test.ts` |
+| US-11 Reconciliation: matched vs awaiting confirmation; random phone-check sample with recorded call results (Should) | done | `feature/US-11-reconciliation` | `features/payout-runs` (reconcile.ts, reconcile-actions.ts, ReconciliationScreen.tsx; proofs.ts call outcome), `app/[locale]/(cockpit)/runs/[id]/reconciliation` | `features/payout-runs/reconcile.test.ts` |
+| US-17 Shareable proof link without login: references, amounts, states, proof types, no personal data, no actions (Could) | in review | `feature/US-17-proof-link` | `features/proof` (proof.ts, ProofScreen.tsx), `app/[locale]/proof/[token]/page.tsx`, `features/donations` (load.ts, DonorScreens.tsx), `features/payout-runs/actions.ts` | `features/proof/proof.test.ts` |
 
 ## Manual tests
 
@@ -351,6 +352,14 @@ Test details: an IBAN, wallet address or mobile number ending in **0000** makes 
 4. Click **Propose a sample**: a random sample of the sent payouts (10%, at least 3, so here all 3), with the number to call where one is on file. **Draw a new sample** works until the first call is recorded.
 5. For one payout choose **Reached, money received**, add a note and click **Record call result**: the result shows with your name and time, and the payout counts as sample-verified (Proof of arrival on the run). **Reached, not received** is flagged for follow-up and does not count as proof.
 6. Staff who cannot pay out see the lists and results but no buttons.
+
+### US-17: shareable proof link
+
+1. Sign in as `staff-e@example.org` / `test-pass-e` and click **Reset demo workspace**. On **Pot**, open the donate page and give €50; keep the donor link.
+2. Back as E, create a run with all three recipients at €1,016 each (€3,048: it spends the €3,000 top-up first, then €48 of the gift) and click **Pay out**. The run gets its proof link at once (**Proof link for donors** on the run).
+3. Open the donor link: **Share the proof** lists "Proof of RUN-0001" with the public link. (A run that only spends the top-up is not listed: the gift did not go there.)
+4. Open that link in a private window (no sign-in): the run's payouts with reference, recipient ID (never a name or region), country, amount, state and proof type ("Transfer report (simulated)"; after a confirmation also "Confirmed by recipient"). No login prompt, no buttons, no forms.
+5. Confirm one payout (simulated SMS on the run) and reload the proof link: its state and proof type change; nothing on the page can change anything.
 
 ## How to run any version
 

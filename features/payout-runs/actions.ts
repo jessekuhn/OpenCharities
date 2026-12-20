@@ -12,6 +12,7 @@ import { isAccountActive } from "@/features/review/get-repository";
 import { redirect } from "@/i18n/routing";
 import { getRefusedLiveKeyNames } from "@/lib/config";
 import { getConfirmationIndex, getPayoutRunRepository } from "./get-repository";
+import { getProofLinkIndex } from "@/features/proof/load";
 import { simulatedProviderOutcome } from "./run";
 import type { CreateRunState } from "./state";
 
@@ -96,6 +97,8 @@ export async function payOutRunAction(runId: string): Promise<void> {
   const secrets = await getConfirmationIndex().issue(payable.map((p) => ({ fundraiserId: staff.fundraiserId, runId, payoutId: p.id })));
   const { paid, blocked, failed, stuck } = await runs.payOut(runId, secrets, at, blocksNow, failsNow);
   if (paid.length > 0) await getPotRepository(staff.fundraiserId).addPayouts(paid, staff.accountId, at);
+  // US-17: a paid-out run gets its public proof link at once, so staff and donors can share it.
+  if (paid.length > 0) await getProofLinkIndex().linkFor({ fundraiserId: staff.fundraiserId, runId });
 
   revalidatePath("/[locale]/(cockpit)", "layout");
   if (blocked.length > 0) return back(paid.length > 0 ? "paid_out_some_blocked" : "all_blocked_now");

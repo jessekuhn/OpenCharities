@@ -1,5 +1,6 @@
 import { ArrowDown, ShieldCheck } from "lucide-react";
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
 import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
@@ -58,6 +59,8 @@ export async function DonationScreen({ locale, token }: { locale: string; token:
       </DonorFrame>
     );
   }
+  const h = await headers();
+  const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host") ?? "localhost:3001"}`;
   const share = d.amountCents > 0 ? Math.floor((d.provenCents / d.amountCents) * 100) : 0;
   const runs = [...new Set(d.payouts.map((p) => p.runReference))];
   const step = (title: string, body: ReactNode, testId: string) => (
@@ -131,6 +134,20 @@ export async function DonationScreen({ locale, token }: { locale: string; token:
         ),
         "step-payouts",
       )}
+      {Object.keys(d.proofLinks).length > 0 ? (
+        <Card accent="mint" className="grid gap-2" data-testid="share-proof">
+          <h2 className="text-lg">{t("shareTitle")}</h2>
+          <p className="m-0 text-sm">{t("shareText")}</p>
+          <ul className="m-0 grid gap-1 pl-5">
+            {Object.entries(d.proofLinks).map(([run, token]) => (
+              <li key={run}>
+                {t("shareLink", { run })}:{" "}
+                <a href={`/${locale}/proof/${token}`} data-testid={`share-${run}`}>{`${origin}/${locale}/proof/${token}`}</a>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
       {d.directUses.length > 0 ? (
         <Card className="grid gap-2" data-testid="step-direct-uses">
           <h2 className="text-lg">{t("stepDirect")}</h2>
