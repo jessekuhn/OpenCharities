@@ -98,6 +98,7 @@ export async function RecipientEditScreen({
             method: recipient.method,
             iban: recipient.iban,
             walletAddress: recipient.walletAddress,
+            mobileMoney: recipient.mobileMoney,
           }}
         />
       </Card>

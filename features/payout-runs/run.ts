@@ -13,8 +13,14 @@ import type { Block } from "@/features/restrictions/lists";
 /** "failed" (US-20): the simulated provider rejected the transfer; the money stays in the pot. */
 export type PayoutState = "planned" | "blocked" | "failed" | "paid_out" | "confirmed";
 
-/** How the money would travel. All are simulated in this prototype (US-18). "swift-simulated" (US-07): bank transfer outside SEPA, in local currency. */
-export type PayoutRoute = "sepa-simulated" | "swift-simulated" | "wallet-testnet-simulated";
+/**
+ * How the money would travel. All are simulated in this prototype (US-18). "swift-simulated" (US-07):
+ * bank transfer outside SEPA, in local currency. US-26: "wallet-testnet-simulated" is the stablecoin
+ * route to the recipient's wallet; "stablecoin-offramp-simulated" converts at an off-ramp into local
+ * currency, paid to the recipient's bank or mobile money; "mobile-money-simulated" pays the mobile number.
+ */
+export type PayoutRoute = "sepa-simulated" | "swift-simulated" | "wallet-testnet-simulated" | "mobile-money-simulated" | "stablecoin-offramp-simulated";
+export const STABLECOIN_ROUTES: readonly PayoutRoute[] = ["wallet-testnet-simulated", "stablecoin-offramp-simulated"];
 
 export interface Payout {
   id: string;
@@ -69,13 +75,45 @@ export function routeFor(recipient: Pick<Recipient, "method"> & Partial<Pick<Rec
   return !recipient.country || SEPA_COUNTRIES.has(recipient.country) ? "sepa-simulated" : "swift-simulated";
 }
 
+type RouteDetails = Pick<Recipient, "method" | "iban" | "walletAddress" | "mobileMoney"> & Partial<Pick<Recipient, "country">>;
+
+/** US-26: the routes a recipient's details allow; the first is the default (`routeFor`). */
+export function availableRoutes(recipient: RouteDetails): PayoutRoute[] {
+  const routes: PayoutRoute[] = [];
+  if (recipient.method === "bank" && recipient.iban) routes.push(routeFor(recipient));
+  if (recipient.method === "wallet" && recipient.walletAddress) routes.push("wallet-testnet-simulated");
+  if (recipient.mobileMoney) routes.push("mobile-money-simulated");
+  // The off-ramp pays local currency, so only outside SEPA and only to a bank account or mobile number.
+  const local = Boolean(recipient.country && !SEPA_COUNTRIES.has(recipient.country));
+  if (local && ((recipient.method === "bank" && recipient.iban) || recipient.mobileMoney)) routes.push("stablecoin-offramp-simulated");
+  return routes;
+}
+
+export type ChooseRouteOutcome = { ok: true; run: PayoutRun } | { ok: false; reason: "not_found" | "not_planned" | "route_not_available" };
+
+/** US-26: changes the route of one planned payout; the route must be one the recipient's details allow. */
+export function chooseRoute(run: PayoutRun, payoutId: string, route: string, allowed: readonly PayoutRoute[]): ChooseRouteOutcome {
+  const payout = run.payouts.find((p) => p.id === payoutId);
+  if (!payout) return { ok: false, reason: "not_found" };
+  if (payout.state !== "planned") return { ok: false, reason: "not_planned" };
+  const chosen = allowed.find((r) => r === route);
+  if (!chosen) return { ok: false, reason: "route_not_available" };
+  return { ok: true, run: { ...run, payouts: run.payouts.map((p) => (p.id === payoutId ? { ...p, route: chosen } : p)) } };
+}
+
 /**
  * US-20: the simulated provider rejects transfers to test details whose last
  * four digits are 0000 (e.g. IBAN DE32 3704 0044 1234 5600 00), as a real
  * provider would for a closed account. Lets testers produce failed payouts.
  */
-export type ProviderFailure = "account_closed" | "wallet_rejected";
-export function simulatedProviderFailure(recipient: Pick<Recipient, "method" | "iban" | "walletAddress">): ProviderFailure | null {
+export type ProviderFailure = "account_closed" | "wallet_rejected" | "mobile_rejected";
+export function simulatedProviderFailure(
+  recipient: Pick<Recipient, "method" | "iban" | "walletAddress"> & Partial<Pick<Recipient, "mobileMoney">>,
+  route?: PayoutRoute,
+): ProviderFailure | null {
+  // US-26: mobile money (and the off-ramp paying a mobile number when there is no bank account) checks the number.
+  const toMobile = route === "mobile-money-simulated" || (route === "stablecoin-offramp-simulated" && recipient.method !== "bank");
+  if (toMobile) return recipient.mobileMoney?.endsWith("0000") ? "mobile_rejected" : null;
   if (recipient.method === "bank") return recipient.iban?.endsWith("0000") ? "account_closed" : null;
   return recipient.walletAddress?.toLowerCase().endsWith("0000") ? "wallet_rejected" : null;
 }

@@ -200,7 +200,8 @@
       "iban_missing": "Please enter an IBAN.",
       "iban_invalid": "This IBAN is not valid. Please check it for typos.",
       "wallet_missing": "Please enter a wallet address.",
-      "wallet_invalid": "A wallet address starts with 0x followed by 40 characters (0-9, a-f)."
+      "wallet_invalid": "A wallet address starts with 0x followed by 40 characters (0-9, a-f).",
+      "mobile_invalid": "The mobile-money number must start with + and the country code, followed by 8 to 15 digits in all."
     },
     "csvTitle": "Import from a CSV file",
     "csvText": "The first line names the columns. Name, country and method are required; fill in iban for bank or wallet_address for wallet.",
@@ -219,7 +220,8 @@
       "iban_missing": "IBAN is missing",
       "iban_invalid": "IBAN is not valid",
       "wallet_missing": "wallet address is missing",
-      "wallet_invalid": "wallet address is not valid"
+      "wallet_invalid": "wallet address is not valid",
+      "mobile_invalid": "mobile-money number is not valid"
     },
     "csvProblems": {
       "file_missing": "Please choose a CSV file.",
@@ -274,7 +276,9 @@
     "restrictDetails": "Details (optional)",
     "restrictNamed": "Restrict {name}",
     "restrictedNotice": "Added to your organization's restriction list. Payouts to this recipient are blocked from now on, also when a planned run is paid out.",
-    "category_missingNotice": "Choose a reason category first."
+    "category_missingNotice": "Choose a reason category first.",
+    "mobileLabel": "Mobile-money number (optional)",
+    "mobileHint": "In international form, for example +256 772 123 456. Lets you pay this recipient by mobile money as well."
   },
   "Runs": {
     "_review": "First-pass copy by Group 5, to be reviewed by the team.",
@@ -325,7 +329,9 @@
     "routes": {
       "sepa-simulated": "SEPA bank transfer (simulated)",
       "swift-simulated": "International bank transfer (simulated)",
-      "wallet-testnet-simulated": "Wallet, testnet (simulated)"
+      "wallet-testnet-simulated": "Stablecoin to recipient wallet (simulated)",
+      "mobile-money-simulated": "Mobile money (simulated)",
+      "stablecoin-offramp-simulated": "Stablecoin via off-ramp, local currency (simulated)"
     },
     "states": {
       "planned": "Planned",
@@ -361,7 +367,10 @@
       "document_shared": "The document is now visible to donors on the proof page.",
       "document_hidden": "The document is hidden from donors again.",
       "share_not_allowed": "Files of protected (sensitive) recipients cannot be shown to donors.",
-      "not_connected": "Refused: no payment account is connected, so OC cannot pay anything out. An administrator can connect one under Settings → Payment settings."
+      "not_connected": "Refused: no payment account is connected, so OC cannot pay anything out. An administrator can connect one under Settings → Payment settings.",
+      "route_changed": "Route changed. The quote shows the new fees and what lands.",
+      "route_locked": "The route can only be changed while the payout is planned.",
+      "route_not_available": "This route is not possible for the recipient's payout details."
     },
     "smsTitle": "Simulated SMS to recipients",
     "smsText": "No real SMS is sent. In the real system each recipient would get this message. Open a link (or enter a code) to act as the recipient.",
@@ -380,14 +389,18 @@
     "exceptionEnded": "Planned under OC policy exception {ids}, which had ended by the time of pay-out.",
     "failures": {
       "account_closed": "Simulated provider: the bank account is closed (test IBANs ending in 0000).",
-      "wallet_rejected": "Simulated provider: the wallet rejected the transfer (test addresses ending in 0000)."
+      "wallet_rejected": "Simulated provider: the wallet rejected the transfer (test addresses ending in 0000).",
+      "mobile_rejected": "Simulated provider: the mobile-money operator rejected the number (test numbers ending in 0000)."
     },
     "reportLink": "Closing report (fees, rates, amounts landed, CSV)",
     "fees": {
       "transfer": "Transfer fee",
       "international_transfer": "International transfer fee",
       "fx_margin": "Currency conversion (1.5%)",
-      "network": "Network fee (1%, at least €0.10)"
+      "network": "Network fee (1%, at least €0.10)",
+      "conversion": "Euro to stablecoin conversion (0.5%)",
+      "mobile_money": "Mobile-money transfer (2%, conversion included)",
+      "offramp": "Off-ramp to local currency (1%)"
     },
     "rateLine": "1 EUR = {rate} {currency}",
     "simulatedRate": "simulated rate, {date}",
@@ -396,7 +409,9 @@
     "quoteFees": "Fees",
     "quoteRate": "Rate",
     "quoteLanded": "Will land",
-    "followUpSummary": "{count, plural, one {# payout has} other {# payouts have}} no proof of arrival 14 days after pay-out: follow up."
+    "followUpSummary": "{count, plural, one {# payout has} other {# payouts have}} no proof of arrival 14 days after pay-out: follow up.",
+    "routeLabel": "Route of {reference}",
+    "changeRoute": "Change route"
   },
   "Confirm": {
     "_review": "First-pass copy by Group 5, to be reviewed by the team.",
@@ -902,5 +917,22 @@
     "finish": "Finish onboarding",
     "cancel": "Cancel",
     "connectNamed": "Connect {provider}"
+  },
+  "TransferSteps": {
+    "title": "Transfer steps (stablecoin route)",
+    "lead": "Euros stay euros in the pot until pay-out; only then are they converted. Each step has its own reference and status. Every step is simulated: no real money or tokens moved.",
+    "kinds": {
+      "eur_debited": "Euros debited from the pot",
+      "converted_to_stablecoin": "Converted to stablecoin (USDC)",
+      "sent_to_wallet": "Sent to the recipient's wallet",
+      "sent_to_offramp": "Sent to the off-ramp",
+      "converted_to_local": "Converted to local currency and paid out"
+    },
+    "completed": "Completed",
+    "simulated": "Simulated",
+    "reference": "Reference",
+    "rate": "rate 1 EUR = {rate} {currency}",
+    "fee": "fee {fee}",
+    "tx": "simulated transaction"
   }
 }

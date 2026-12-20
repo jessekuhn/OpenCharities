@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { DocumentStore } from "@/lib/store";
-import { accountKey, maskAccount, type Recipient, type RecipientInput } from "./recipient";
+import { maskPayoutDetails, payoutDetailsKey, type Recipient, type RecipientInput } from "./recipient";
 
 /** One logged change to a recipient's bank or wallet details (US-03): who, when, from what to what (masked). */
 export interface AccountChange {
@@ -70,7 +70,7 @@ export function createStoreRecipientRepository(store: DocumentStore, fundraiserI
         const doc = current ?? EMPTY;
         const before = doc.recipients.find((r) => r.id === id && r.status === "active");
         if (!before) return doc;
-        const changed = accountKey(before) !== accountKey(input);
+        const changed = payoutDetailsKey(before) !== payoutDetailsKey(input);
         const after: Recipient = {
           id,
           status: before.status,
@@ -87,8 +87,8 @@ export function createStoreRecipientRepository(store: DocumentStore, fundraiserI
                 id: randomUUID(),
                 recipientId: id,
                 recipientName: after.name,
-                from: maskAccount(before),
-                to: maskAccount(after),
+                from: maskPayoutDetails(before),
+                to: maskPayoutDetails(after),
                 changedBy,
                 changedAt: at.toISOString(),
               },

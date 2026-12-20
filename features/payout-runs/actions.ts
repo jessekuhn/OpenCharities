@@ -85,7 +85,7 @@ export async function payOutRunAction(runId: string): Promise<void> {
   const failsNow = new Map(
     planned.flatMap((p) => {
       const recipient = recipients.get(p.recipientId);
-      const failure = recipient && blocksNow.get(p.id)!.length === 0 ? simulatedProviderFailure(recipient) : null;
+      const failure = recipient && blocksNow.get(p.id)!.length === 0 ? simulatedProviderFailure(recipient, p.route) : null;
       return failure ? [[p.id, failure] as const] : [];
     }),
   );

@@ -2,7 +2,7 @@ import { validateRecipient, type FieldProblem, type RecipientInput } from "./rec
 
 /**
  * US-03: CSV import. The first line names the columns (any order, any case):
- * name, country, method, iban, wallet_address, and optionally region (US-05) and sensitive (US-14, yes/no). Rows are numbered as in a
+ * name, country, method, iban, wallet_address, and optionally region (US-05), sensitive (US-14, yes/no) and mobile_money (US-26). Rows are numbered as in a
  * spreadsheet, so the header is row 1 and the first recipient is row 2.
  */
 export const CSV_COLUMNS = ["name", "country", "method", "iban", "wallet_address"] as const;
@@ -81,6 +81,7 @@ export function importRecipientsCsv(text: string): CsvResult {
       method: at(fields, "method"),
       iban: at(fields, "iban"),
       walletAddress: at(fields, "wallet_address"),
+      mobileMoney: at(fields, "mobile_money"),
     });
     if (result.ok) valid.push({ row, recipient: result.recipient });
     else errors.push({ row, problems: result.problems });

@@ -7,7 +7,7 @@ import type { PayoutRoute } from "./run";
  * are fixed-point with 4 decimals (1 EUR = rate / 10,000 units). Rounding:
  * half up, per line. The rates are fixed example values, not market data.
  */
-export type FeeKind = "transfer" | "international_transfer" | "fx_margin" | "network";
+export type FeeKind = "transfer" | "international_transfer" | "fx_margin" | "network" | "conversion" | "mobile_money" | "offramp";
 export interface Fee {
   kind: FeeKind;
   cents: number;
@@ -66,6 +66,10 @@ export const ROUTE_TERMS = {
   fxMarginBp: 150,
   networkBp: 100,
   networkMinCents: 10,
+  // US-26
+  conversionBp: 50,
+  mobileMoneyBp: 200,
+  offrampBp: 100,
 } as const;
 
 /** Integer division rounding half up (both operands non-negative). */
@@ -73,10 +77,16 @@ function divRound(numerator: number, denominator: number): number {
   return Math.floor((numerator * 2 + denominator) / (denominator * 2));
 }
 
+const share = (cents: number, bp: number) => divRound(cents * bp, 10_000);
+
 function feesFor(route: PayoutRoute, sentCents: number): Fee[] {
   if (route === "sepa-simulated") return [{ kind: "transfer", cents: ROUTE_TERMS.sepaTransferCents }];
-  if (route === "wallet-testnet-simulated")
-    return [{ kind: "network", cents: Math.max(ROUTE_TERMS.networkMinCents, divRound(sentCents * ROUTE_TERMS.networkBp, 10_000)) }];
+  // US-26: euros are converted to the stablecoin only now, at pay-out; then sent on the network, then maybe off-ramped.
+  const conversion: Fee = { kind: "conversion", cents: share(sentCents, ROUTE_TERMS.conversionBp) };
+  const network: Fee = { kind: "network", cents: Math.max(ROUTE_TERMS.networkMinCents, share(sentCents, ROUTE_TERMS.networkBp)) };
+  if (route === "wallet-testnet-simulated") return [conversion, network];
+  if (route === "stablecoin-offramp-simulated") return [conversion, network, { kind: "offramp", cents: share(sentCents, ROUTE_TERMS.offrampBp) }];
+  if (route === "mobile-money-simulated") return [{ kind: "mobile_money", cents: share(sentCents, ROUTE_TERMS.mobileMoneyBp) }];
   return [
     { kind: "international_transfer", cents: ROUTE_TERMS.internationalTransferCents },
     { kind: "fx_margin", cents: divRound(sentCents * ROUTE_TERMS.fxMarginBp, 10_000) },

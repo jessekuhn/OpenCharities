@@ -122,7 +122,7 @@ export async function RecipientsScreen({
         <Card accent="lavender" className="grid content-start gap-3">
           <h2>{t("csvTitle")}</h2>
           <p className="m-0 text-sm">{t("csvText")}</p>
-          <pre className="oc-code m-0 text-sm">{"name,country,region,sensitive,method,iban,wallet_address\nAmina Yusuf,KE,,yes,wallet,,0x…\nJonas Berger,AT,Tyrol,no,bank,AT61 1904 3002 3457 3201,"}</pre>
+          <pre className="oc-code m-0 text-sm">{"name,country,region,sensitive,method,iban,wallet_address,mobile_money\nAmina Yusuf,KE,,yes,wallet,,0x…,+254700123456\nJonas Berger,AT,Tyrol,no,bank,AT61 1904 3002 3457 3201,,"}</pre>
           <CsvImportForm />
         </Card>
       </div>
