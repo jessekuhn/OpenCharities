@@ -26,7 +26,7 @@ export interface Member {
   removedAt?: string;
 }
 
-export type TeamAction = "invited" | "invite_renewed" | "invite_withdrawn" | "accepted" | "role_changed" | "removed";
+export type TeamAction = "registered" | "invited" | "invite_renewed" | "invite_withdrawn" | "accepted" | "role_changed" | "removed";
 
 export interface TeamChange {
   id: string;
@@ -121,6 +121,7 @@ type Refused = { ok: false; refusal: TeamRefusal };
 type InviteResult = { ok: true; member: Member; token: string } | Refused;
 type TokenResult = { ok: true; token: string } | Refused;
 type AcceptResult = { ok: true; member: Member } | Refused;
+type RegisterResult = { ok: true; member: Member } | Refused;
 type DoneResult = { ok: true } | Refused;
 
 export interface TeamRepository {
@@ -140,6 +141,8 @@ export interface TeamRepository {
   renewInvite(by: Member, memberId: string, now: Date): Promise<TokenResult>;
   /** The pending invitation behind a link, or null when unknown, used or expired. */
   findInvite(token: string, now: Date): Promise<Member | null>;
+  /** US-21: the first administrator of a workspace that registered itself (active at once, with a password). */
+  register(input: { fundraiserId: string; name: string; email: string; password: string; passwordAgain: string }, now: Date): Promise<RegisterResult>;
   accept(token: string, password: string, passwordAgain: string, now: Date): Promise<AcceptResult>;
   changeRole(by: Member, memberId: string, role: Role, now: Date): Promise<DoneResult>;
   /** Removes access (or withdraws a pending invitation). The last administrator stays. */
@@ -235,6 +238,20 @@ export function createStoreTeamRepository(store: DocumentStore, clock: () => Dat
       const hash = hashToken(token);
       const member = (await read()).members.find((m) => m.status === "invited" && m.inviteTokenHash === hash);
       return member && new Date(member.inviteExpiresAt ?? 0) > now ? member : null;
+    },
+    async register(input, now) {
+      const name = input.name.trim().replace(/\s+/g, " ");
+      const email = normalizeEmail(input.email);
+      if (name === "") return { ok: false, refusal: "name_missing" };
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, refusal: "email_invalid" };
+      if (input.password.length < MIN_PASSWORD_LENGTH) return { ok: false, refusal: "password_too_short" };
+      if (input.password !== input.passwordAgain) return { ok: false, refusal: "passwords_differ" };
+      const passwordHash = hashPassword(input.password);
+      return write<RegisterResult>((doc) => {
+        if (doc.members.some((m) => m.email === email && m.status !== "removed")) return { doc, result: { ok: false as const, refusal: "email_taken" as const } };
+        const member: Member = { id: randomUUID(), email, name, fundraiserId: input.fundraiserId, role: "administrator", status: "active", passwordHash, createdAt: now.toISOString(), acceptedAt: now.toISOString() };
+        return { doc: { members: [...doc.members, member], log: [...doc.log, entry(member, member, "registered", now, { to: "administrator" })] }, result: { ok: true as const, member } };
+      });
     },
     async accept(token, password, passwordAgain, now) {
       if (password.length < MIN_PASSWORD_LENGTH) return { ok: false, refusal: "password_too_short" };

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 import { requireOcAdmin } from "@/features/auth";
-import { FUNDRAISERS, OC_FUNDRAISER_ID } from "@/features/auth/accounts";
+import { allFundraisers, OC_FUNDRAISER_ID } from "@/features/auth/accounts";
 import { redirect } from "@/i18n/routing";
 import { validateException } from "./exceptions";
 import { getExceptionRepository } from "./get-repository";
@@ -18,7 +18,7 @@ function text(formData: FormData, name: string): string {
 export async function grantExceptionAction(_previous: ExceptionFormState, formData: FormData): Promise<ExceptionFormState> {
   const admin = await requireOcAdmin(await getLocale(), "/policy");
   const values = { entryId: text(formData, "entryId"), fundraiserId: text(formData, "fundraiserId"), reason: text(formData, "reason"), endsOn: text(formData, "endsOn") };
-  const fundraisers = FUNDRAISERS.map((f) => f.id).filter((id) => id !== OC_FUNDRAISER_ID);
+  const fundraisers = allFundraisers().map((f) => f.id).filter((id) => id !== OC_FUNDRAISER_ID);
   const result = validateException(values, fundraisers, new Date());
   if (!result.ok) return { status: "invalid", problems: result.problems, values };
   const granted = await getExceptionRepository().grant(result.value, { id: admin.accountId, name: admin.name }, new Date());

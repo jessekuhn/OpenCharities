@@ -7,7 +7,7 @@ import { redirect } from "@/i18n/routing";
 import type { DecisionAction } from "./cases";
 import { getReviewRepository } from "./get-repository";
 
-const ACTIONS: readonly DecisionAction[] = ["contacted", "resubmission_requested", "activated", "closed"];
+const ACTIONS: readonly DecisionAction[] = ["contacted", "resubmission_requested", "activated", "published", "closed"];
 
 function text(formData: FormData, name: string): string {
   const value = formData.get(name);

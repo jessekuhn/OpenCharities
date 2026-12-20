@@ -12,6 +12,8 @@ export const PUBLIC_ACTION_FILES: readonly string[] = [
   "features/donations/actions.ts",
   // US-29: recipient organizations upload proof through their secret payout link.
   "features/confirm-receipt/upload-actions.ts",
+  // US-21: anyone can register an organization or a project (no account yet; refused while a live key is set).
+  "features/registration/actions.ts",
 ];
 
 /**

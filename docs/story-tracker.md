@@ -52,7 +52,8 @@ US-18 is a standing rule, not a one-off story. Every later story is checked agai
 | US-22 Connect a payment account from OC's enabled providers (Should) | done | `feature/US-22-connect-provider` | `features/payment-settings` (providers, connect-actions, ProviderCard, ProviderOnboardingScreen), `settings/payments/connect/[provider]`, `features/payout-runs/actions.ts` | `features/payment-settings/providers.test.ts` |
 | US-26 Route per payout: bank, mobile money or stablecoin (wallet or off-ramp) (Should) | done | `feature/US-26-route-per-payout` | `features/payout-runs` (run.ts availableRoutes/chooseRoute, settlement.ts, transfer-steps.ts, route-actions.ts, TransferStepsCard), `features/recipients` (mobileMoney) | `features/payout-runs/routes.test.ts` |
 | US-25 Record direct use with receipts; donors see receipt on file or no evidence yet (Should) | done | `feature/US-25-direct-spending` | `features/pot` (ledger parseDirectUse, repository addDirectUse/attachReceipt, DirectUseCard, direct-use-actions), `features/donations/trace.ts`, `pot/receipts/[reference]/route.ts` | `features/pot/direct-use.test.ts` |
-| US-12 Compare cost and speed of bank, MTO, mobile money and stablecoin per corridor (Should) | in review | `feature/US-12-route-comparison` | `features/route-comparison` (compare.ts, ComparisonScreen), `app/[locale]/(cockpit)/compare` | `features/route-comparison/compare.test.ts` |
+| US-12 Compare cost and speed of bank, MTO, mobile money and stablecoin per corridor (Should) | done | `feature/US-12-route-comparison` | `features/route-comparison` (compare.ts, ComparisonScreen), `app/[locale]/(cockpit)/compare` | `features/route-comparison/compare.test.ts` |
+| US-21 Self-registration; active as soon as the provider approves; individuals' projects published by OC (Should) | in review | `feature/US-21-self-registration` | `features/registration`, `features/auth/registered.ts`, `features/review/cases.ts` (pending, published), `app/[locale]/register` | `features/registration/registration.test.ts` |
 
 ## Manual tests
 
@@ -319,6 +320,15 @@ Builds on US-05 (own list) with the story's wording, reason categories and a sho
 3. Click the examples **€50** and **€5,000**: the ranking changes with the amount (at €50, the flat bank and MTO fees weigh more).
 4. Choose **EUR → MDL (Moldova)** and click **Compare**: only the bank has data; the other routes show "No data: no verified tariff for this corridor."
 5. The money transfer operator row says "For comparison only: not available for payouts in this prototype." The bank, mobile money and stablecoin figures match the quote on a run's **Pay out** card for the same route and amount.
+
+### US-21: register and get approved by the provider
+
+1. Sign out, and on the sign-in page click **Register your organization or project**.
+2. Choose **An organization**, enter a name (e.g. "Kampala Relief"), your name, an email that is not used yet (e.g. `rae@example.org`) and a password of at least 10 characters twice. **Register**: you are signed in as administrator of the new workspace. The overview says the account is not active yet and shows **Verification by the payment provider** with the test-mode buttons; Pot, runs and pay-outs are refused.
+3. Click **Simulate approved**: "The provider approved your registration: your account is active." The inactive banner is gone; no one at OC had to act.
+4. Register a second organization and click **Simulate under review** (or **Simulate rejected**): the account stays inactive. Sign in as `oc-admin@example.org` / `test-pass-oc`: the workspace is in the **Review queue** with the provider's reason (only "under review" can be activated by OC).
+5. Register a third time with **Me, for a project** and click **Simulate approved**: the account is active, but the overview says the project is not published yet, and its donate page (Pot → donate link) refuses donations. As OC admin the project is in the queue ("Individual's project, not published yet"); click **Approve and publish project**: the donate page now takes donations.
+6. Wrong input is refused with a plain message (short password, the two passwords differ, an email that already has an account).
 
 ## How to run any version
 

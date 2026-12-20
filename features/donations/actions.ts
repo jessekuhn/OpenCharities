@@ -1,9 +1,9 @@
 "use server";
 
-import { FUNDRAISERS, OC_FUNDRAISER_ID } from "@/features/auth/accounts";
+import { isFundraiser } from "@/features/auth/accounts";
 import { getPotRepository } from "@/features/pot/get-repository";
 import { parseEuroAmount } from "@/features/pot/ledger";
-import { isAccountActive } from "@/features/review/get-repository";
+import { getReviewRepository, isAccountActive } from "@/features/review/get-repository";
 import { getRefusedLiveKeyNames } from "@/lib/config";
 import { getDonationLinkIndex } from "./load";
 import type { DonateState } from "./state";
@@ -20,7 +20,9 @@ export async function donateAction(fundraiserId: string, _previous: DonateState,
   const name = typeof formData.get("name") === "string" ? (formData.get("name") as string).trim().replace(/\s+/g, " ") : "";
   const refuse = (problem: Extract<DonateState, { status: "refused" }>["problem"]): DonateState => ({ status: "refused", problem, amount, name });
 
-  if (fundraiserId === OC_FUNDRAISER_ID || !FUNDRAISERS.some((f) => f.id === fundraiserId)) return refuse("unknown_fundraiser");
+  if (!isFundraiser(fundraiserId)) return refuse("unknown_fundraiser");
+  // US-21: a project started by an individual takes donations only once OC has published it.
+  if (!(await getReviewRepository().isPublished(fundraiserId))) return refuse("not_published");
   if (getRefusedLiveKeyNames().length > 0) return refuse("not_test_mode");
   if (!(await isAccountActive(fundraiserId))) return refuse("account_inactive");
   const parsed = parseEuroAmount(amount);
