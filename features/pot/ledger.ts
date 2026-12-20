@@ -4,7 +4,8 @@
  * movement with its reference. Amounts are integer euro cents (no floating-point money).
  */
 /** "payout" (US-13): money leaving the pot when a run is paid out (simulated); negative amount, reference of the payout. */
-export type MovementKind = "top-up" | "payout";
+/** "donation" (US-15): a donor's gift through the public donate page (simulated payment). */
+export type MovementKind = "top-up" | "donation" | "payout";
 
 export interface Movement {
   id: string;
@@ -18,6 +19,8 @@ export interface Movement {
   createdBy: string;
   /** Always true in this prototype: the money is simulated (US-18). */
   simulated: true;
+  /** US-15: the name the donor gave, if any (donations only). */
+  donorName?: string;
 }
 
 /** Largest single top-up: 1,000,000 euros. */
@@ -49,7 +52,7 @@ export function parseEuroAmount(input: string): { ok: true; cents: number } | { 
 }
 
 /** Next top-up reference, counting the top-ups already in the pot: TOPUP-0001, TOPUP-0002, ... (payouts carry their own PO- reference). */
-export function nextReference(movements: readonly Movement[], kind: "top-up"): string {
+export function nextReference(movements: readonly Movement[], kind: "top-up" | "donation"): string {
   const count = movements.filter((m) => m.kind === kind).length + 1;
-  return `TOPUP-${String(count).padStart(4, "0")}`;
+  return `${kind === "donation" ? "DON" : "TOPUP"}-${String(count).padStart(4, "0")}`;
 }

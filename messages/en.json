@@ -148,10 +148,14 @@
     "colAmount": "Amount",
     "kinds": {
       "top-up": "Simulated top-up",
-      "payout": "Payout (simulated)"
+      "payout": "Payout (simulated)",
+      "donation": "Donation (simulated)"
     },
     "reserved": "Reserved for planned payouts: {amount}",
-    "available": "Available for new runs: {amount}"
+    "available": "Available for new runs: {amount}",
+    "anonymousDonor": "Anonymous donor",
+    "donatePageTitle": "Public donate page",
+    "donatePageText": "Share this page with donors. Each donor gets a private link to follow their gift to the payouts it paid for. Payments are simulated."
   },
   "Recipients": {
     "_review": "First-pass copy by Group 5, to be reviewed by the team.",
@@ -641,5 +645,56 @@
     "endedEarly": "Ended early by {name}",
     "endNow": "End now",
     "endedNotice": "Exception ended. Payouts of this fundraiser are blocked by the OC policy entry again."
+  },
+  "Donate": {
+    "title": "Donate to {fundraiser}",
+    "lead": "Your gift goes into the fundraiser's aid pot. You get a private link to follow it to the people it reaches. This is a prototype: no real payment is made.",
+    "amountLabel": "Amount in euros",
+    "nameLabel": "Your name (optional)",
+    "nameHint": "Shown only to the fundraiser's staff, never to recipients or other donors.",
+    "donate": "Donate (simulated)",
+    "thanks": "Thank you! Your donation of {amount} is recorded as {reference}.",
+    "receipt": "In the real system you would get this link by email. Keep it: anyone with the link can see this donation's path.",
+    "follow": "Follow your donation",
+    "problems": {
+      "amount_missing": "Enter an amount.",
+      "amount_invalid": "Enter an amount like 50 or 50.00.",
+      "amount_not_positive": "The amount must be more than zero.",
+      "amount_too_large": "That amount is too large for a single donation.",
+      "name_too_long": "Please use at most 80 characters for your name.",
+      "not_test_mode": "Donations are switched off: a live payment key is in the environment.",
+      "account_inactive": "This fundraiser cannot receive donations right now.",
+      "unknown_fundraiser": "This fundraiser is not known."
+    }
+  },
+  "Donation": {
+    "title": "Your donation",
+    "unknown": "This donation link is not known. Please check the link you were given.",
+    "lead": "Where your gift to {fundraiser} went, step by step. Recipients are shown by ID only, to protect them.",
+    "proven": "{share}% proven: {proven} of {amount} reached people who confirmed receipt",
+    "stepDonation": "1. Your donation",
+    "donationText": "{amount} on {at}, reference {reference}.",
+    "stepPot": "2. Aid pot",
+    "potText": "Your gift joined the pot of {fundraiser}. Payouts spend the pot's money in the order it arrived (first in, first out). Still in the pot from your gift: {inPot}.",
+    "stepRuns": "3. Payout runs and payouts",
+    "noRuns": "Your gift has not been planned for any payout yet.",
+    "runsText": "{count, plural, one {Your gift pays for # payout} other {Your gift pays for # payouts}} in {runs}.",
+    "colPayout": "Payout",
+    "colRecipient": "Recipient",
+    "colFromYou": "From your gift",
+    "colState": "State",
+    "colProof": "Proof",
+    "recipientId": "Recipient ID {id}",
+    "states": {
+      "planned": "Planned",
+      "paid_out": "Paid out (simulated)",
+      "confirmed": "Confirmed by recipient"
+    },
+    "proofs": {
+      "provider_report": "Transfer report (simulated)",
+      "recipient_confirmed": "Confirmed by recipient"
+    },
+    "noProof": "Not paid out yet",
+    "note": "Direct use by the fundraiser (with receipts) will appear here once that feature exists. All payments in this prototype are simulated."
   }
 }

@@ -12,6 +12,8 @@ export interface PotRepository {
   movements(): Promise<Movement[]>;
   /** Adds a simulated top-up and returns the stored movement (with its new reference). */
   addTopUp(amountCents: number, createdBy: string, at: Date): Promise<Movement>;
+  /** US-15: a donor's simulated donation; `createdBy` is "donor". */
+  addDonation(amountCents: number, donorName: string, at: Date): Promise<Movement>;
   /** US-13: one negative movement per paid-out payout, with the payout's reference (PO-0001). */
   addPayouts(payouts: readonly { reference: string; amountCents: number }[], createdBy: string, at: Date): Promise<void>;
 }
@@ -41,6 +43,25 @@ export function createStorePotRepository(store: DocumentStore, fundraiserId: str
           createdAt: at.toISOString(),
           createdBy,
           simulated: true,
+        };
+        return { movements: [...movements, added] };
+      });
+      return added!;
+    },
+    async addDonation(amountCents, donorName, at) {
+      if (!Number.isInteger(amountCents) || amountCents <= 0) throw new Error("A donation must be a positive amount in cents.");
+      let added: Movement | undefined;
+      await store.update<PotDocument>(DOCUMENT, (current) => {
+        const movements = current?.movements ?? [];
+        added = {
+          id: randomUUID(),
+          kind: "donation",
+          amountCents,
+          reference: nextReference(movements, "donation"),
+          createdAt: at.toISOString(),
+          createdBy: "donor",
+          simulated: true,
+          ...(donorName ? { donorName } : {}),
         };
         return { movements: [...movements, added] };
       });
