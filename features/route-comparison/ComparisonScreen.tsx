@@ -50,7 +50,8 @@ export async function ComparisonScreen({ locale, country, amount }: { locale: st
       </section>
 
       <Card accent="blue" className="grid gap-4">
-        <form method="get" className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+        {/* Keyed by the query, so the fields show the new values after an example link (client navigation keeps old inputs). */}
+        <form key={`${corridor}|${amount ?? ""}`} method="get" className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
           <label htmlFor="cmp-country" className="grid gap-1 text-sm font-semibold">
             {t("corridor")}
             <select id="cmp-country" name="country" defaultValue={corridor} className="oc-input font-normal">
