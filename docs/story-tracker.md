@@ -43,7 +43,8 @@ US-18 is a standing rule, not a one-off story. Every later story is checked agai
 | US-23 Our organization's own restriction list (Should) | done | `feature/US-23-own-restriction-list` | `features/restrictions` (categories, restrict from the recipient page), `features/recipients/RecipientEditScreen.tsx` | `features/restrictions/own-list.test.ts`, `features/restrictions/restrictions.test.ts` |
 | US-30 Global legal list (no override) and OC policy exceptions (Must) | done | `feature/US-30-policy-exceptions` | `features/restrictions` (exceptions, PolicyScreen), `app/[locale]/(cockpit)/policy` | `features/restrictions/exceptions.test.ts` |
 | US-15 Donor follows the gift to confirmed payouts (Must) | done | `feature/US-15-donor-view` | `features/donations` (trace, donate page, donor view), `app/[locale]/donate`, `app/[locale]/donation` | `features/donations/donations.test.ts` |
-| US-20 OC admin overview of runs, failed and blocked payouts across fundraisers (Must) | in review | `feature/US-20-reach-report` | `features/oversight`, `app/[locale]/(cockpit)/oversight`, simulated provider failure in `features/payout-runs/run.ts` | `features/oversight/oversight.test.ts` |
+| US-20 OC admin overview of runs, failed and blocked payouts across fundraisers (Must) | done | `feature/US-20-reach-report` | `features/oversight`, `app/[locale]/(cockpit)/oversight`, simulated provider failure in `features/payout-runs/run.ts` | `features/oversight/oversight.test.ts` |
+| US-10 Closing report per run with fees, rates, amounts landed and CSV (Should) | in review | `feature/US-10` | `features/payout-runs` (settlement, report, RunReportScreen), `app/[locale]/(cockpit)/runs/[id]/report` | `features/payout-runs/report.test.ts` |
 
 ## Manual tests
 
@@ -237,6 +238,14 @@ Builds on US-05 (own list) with the story's wording, reason categories and a sho
 3. Sign in as `oc-admin@example.org` / `test-pass-oc` → **Runs across fundraisers**. Per fundraiser: runs, payouts, failed, blocked and paid-out amount, plus a total row.
 4. Click a failed or blocked count: it jumps to that fundraiser's payouts in **Failed and blocked payouts**, each with recipient ID (never a name), state, reason and time. Click a payout: the read-only run record opens with every payout. A run count jumps to **All runs**, each linked to its record.
 5. As staff of any fundraiser, `/en/oversight` is refused (OC admins only).
+
+### US-10: closing report per run
+
+1. Sign in as `staff-d@example.org` / `test-pass-d` (or any fundraiser with a paid-out run). Open a paid-out run: the link **Closing report** appears (it is missing while nothing is paid out).
+2. Each payout line shows payout, recipient ID, route, **Sent** (left the pot), **Fee**, **Rate**, **Landed**, state and proof type. Simulated terms: SEPA €0.35 per transfer at 1.0000; testnet wallet 1% (at least €0.10) at 1.0850 EUR→USDC. Example: €100.00 by SEPA → fee €0.35 → landed €99.65.
+3. Failed and blocked payouts show €0.00 sent and proof "None". The totals row equals the sum of the lines to the cent; landed is totalled per currency.
+4. Status reads **Provisional** while a paid payout is unconfirmed; confirm it as the recipient and it reads **Final**.
+5. **Download CSV**: one row per payout plus TOTAL rows (dot decimals; sent and fee totals only on the first TOTAL row). No recipient names.
 
 ## How to run any version
 

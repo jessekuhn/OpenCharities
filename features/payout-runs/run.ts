@@ -1,4 +1,5 @@
 import type { Recipient } from "@/features/recipients";
+import { settle, type Settlement } from "./settlement";
 import type { Block } from "@/features/restrictions/lists";
 
 /**
@@ -36,6 +37,8 @@ export interface Payout {
   blocks?: Block[];
   /** US-05: when it was blocked (at planning or when the run was paid out). */
   blockedAt?: string;
+  /** US-10: fee, rate and amount landed, fixed when paid out (simulated provider). */
+  settlement?: Settlement;
   /** US-20: why the simulated provider rejected it (state "failed"), and when. */
   failure?: { code: ProviderFailure; at: string };
   /** US-30: OC policy exceptions that let this payout pass, e.g. ["EXC-0001"]. */
@@ -189,7 +192,14 @@ export function payOutRun(
     }
     const secret = secrets.get(p.id);
     if (p.state !== "planned" || !secret) return p;
-    const next: Payout = { ...p, state: "paid_out", paidOutAt: at.toISOString(), confirmToken: secret.token, confirmCode: secret.code };
+    const next: Payout = {
+      ...p,
+      state: "paid_out",
+      paidOutAt: at.toISOString(),
+      confirmToken: secret.token,
+      confirmCode: secret.code,
+      settlement: settle(p.route, p.amountCents),
+    };
     paid.push(next);
     return next;
   });

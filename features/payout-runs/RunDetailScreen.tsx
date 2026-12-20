@@ -71,6 +71,13 @@ export async function RunDetailScreen({
             at: when(run.createdAt),
           })}
         </p>
+        {run.payouts.some((p) => p.state === "paid_out" || p.state === "confirmed") ? (
+          <p className="m-0">
+            <Link href={`/runs/${run.id}/report`} data-testid="run-report-link">
+              {t("reportLink")}
+            </Link>
+          </p>
+        ) : null}
         {blocked > 0 ? (
           <div role="status" className="oc-alert" data-tone="warning" data-testid="run-blocked">
             <Ban size={20} aria-hidden="true" className="oc-alert-icon" />
