@@ -2,16 +2,34 @@ import { FlaskConical } from "lucide-react";
 import { connection } from "next/server";
 import { headers } from "next/headers";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { Card } from "@/components/brand";
+import { Button, Card } from "@/components/brand";
 import { fundraiserName, getStaffNames } from "@/features/auth";
 import { getPayoutRunRepository } from "@/features/payout-runs/get-repository";
 import { reservedCents } from "@/features/payout-runs/run";
 import { getPotRepository } from "./get-repository";
 import { balanceCents } from "./ledger";
 import { TopUpForm } from "./TopUpForm";
+import { attachReceiptAction } from "./direct-use-actions";
+import { DirectUseCard } from "./DirectUseCard";
+
+const DIRECT_NOTICES = ["recorded", "recorded_no_receipt", "receipt_added", "amount_missing", "amount_invalid", "amount_not_positive", "amount_too_large", "category_invalid", "date_invalid", "date_in_future", "note_too_long", "above_available", "not_test_mode", "account_inactive", "document_too_large", "document_type", "document_missing", "not_found"] as const;
+const GOOD = ["recorded", "recorded_no_receipt", "receipt_added"];
 
 /** US-02: the fundraiser's pot: balance in euros, every movement with its reference, and the test-mode marker. */
-export async function PotScreen({ locale, fundraiserId }: { locale: string; fundraiserId: string }) {
+export async function PotScreen({
+  locale,
+  fundraiserId,
+  canPayOut = false,
+  notice,
+  noticeRef,
+}: {
+  locale: string;
+  fundraiserId: string;
+  /** US-25: only administrators and approvers record direct uses. */
+  canPayOut?: boolean;
+  notice?: string;
+  noticeRef?: string;
+}) {
   await connection(); // read the pot per request, never at build time
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host") ?? "localhost:3001"}`;
@@ -21,6 +39,8 @@ export async function PotScreen({ locale, fundraiserId }: { locale: string; fund
   const reserved = reservedCents(runs);
   const staffName = await getStaffNames(fundraiserId);
   const euros = (cents: number) => format.number(cents / 100, { style: "currency", currency: "EUR" });
+  const td = await getTranslations({ locale, namespace: "Pot.direct" });
+  const shown = DIRECT_NOTICES.find((n) => n === notice);
 
   return (
     <>
@@ -28,6 +48,11 @@ export async function PotScreen({ locale, fundraiserId }: { locale: string; fund
         <h1>{t("title")}</h1>
         <p className="oc-lead m-0">{t("lead", { fundraiser: fundraiserName(fundraiserId) })}</p>
       </section>
+      {shown ? (
+        <p role={GOOD.includes(shown) ? "status" : "alert"} className="oc-alert m-0" data-tone={GOOD.includes(shown) ? "success" : undefined} data-testid="direct-notice">
+          {td(`notices.${shown}`, { reference: noticeRef ?? "" })}
+        </p>
+      ) : null}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card accent="yellow" className="grid content-start gap-3" data-testid="pot-balance">
@@ -55,6 +80,8 @@ export async function PotScreen({ locale, fundraiserId }: { locale: string; fund
           <TopUpForm />
         </Card>
       </div>
+
+      {canPayOut ? <DirectUseCard locale={locale} today={new Date().toISOString().slice(0, 10)} /> : null}
 
       <Card accent="mint" className="grid gap-2" data-testid="donate-page">
         <h2>{t("donatePageTitle")}</h2>
@@ -89,7 +116,43 @@ export async function PotScreen({ locale, fundraiserId }: { locale: string; fund
                     <td>
                       <code>{m.reference}</code>
                     </td>
-                    <td>{t(`kinds.${m.kind}`)}</td>
+                    <td>
+                      {t(`kinds.${m.kind}`)}
+                      {m.directUse ? (
+                        <span className="block text-sm" data-testid={`use-${m.reference}`}>
+                          {td(`categories.${m.directUse.category}`)} · {format.dateTime(new Date(`${m.directUse.usedOn}T00:00:00Z`), { dateStyle: "medium", timeZone: "UTC" })}
+                          {m.directUse.note ? <span className="oc-muted block">{m.directUse.note}</span> : null}
+                          {m.directUse.receipt ? (
+                            <span className="block">
+                              <span className="oc-badge" data-tone="success">
+                                {td("receiptOnFile")}
+                              </span>{" "}
+                              <a href={`/${locale}/pot/receipts/${m.reference}`} target="_blank" rel="noreferrer">
+                                {td("open")}
+                              </a>{" "}
+                              <span className="oc-muted">SHA-256 {m.directUse.receipt.sha256.slice(0, 12)}…</span>
+                            </span>
+                          ) : (
+                            <span className="block">
+                              <span className="oc-badge" data-tone="warning">
+                                {td("noEvidence")}
+                              </span>
+                              {canPayOut ? (
+                                <form action={attachReceiptAction.bind(null, m.reference)} className="mt-1 flex flex-wrap items-center gap-2">
+                                  <label htmlFor={`receipt-${m.reference}`} className="sr-only">
+                                    {td("receiptFile", { reference: m.reference })}
+                                  </label>
+                                  <input id={`receipt-${m.reference}`} name="receipt" type="file" required accept="application/pdf,image/jpeg,image/png" />
+                                  <Button type="submit" variant="secondary">
+                                    {td("attach")}
+                                  </Button>
+                                </form>
+                              ) : null}
+                            </span>
+                          )}
+                        </span>
+                      ) : null}
+                    </td>
                     <td>{m.kind === "donation" ? (m.donorName ?? t("anonymousDonor")) : staffName(m.createdBy)}</td>
                     <td className="text-right tabular-nums">{euros(m.amountCents)}</td>
                   </tr>

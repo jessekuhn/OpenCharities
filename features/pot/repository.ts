@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { DocumentStore } from "@/lib/store";
-import { nextReference, type Movement } from "./ledger";
+import { nextReference, type DirectUse, type Movement, type Receipt } from "./ledger";
 
 interface PotDocument {
   movements: Movement[];
@@ -16,6 +16,13 @@ export interface PotRepository {
   addDonation(amountCents: number, donorName: string, at: Date): Promise<Movement>;
   /** US-13: one negative movement per paid-out payout, with the payout's reference (PO-0001). */
   addPayouts(payouts: readonly { reference: string; amountCents: number }[], createdBy: string, at: Date): Promise<void>;
+  /**
+   * US-25: money spent directly by the fundraiser. Refused (null) when it is more than
+   * `availableCents(movements)` allows, checked under the store's lock.
+   */
+  addDirectUse(amountCents: number, use: DirectUse, createdBy: string, at: Date, availableCents: (movements: Movement[]) => number): Promise<Movement | null>;
+  /** US-25: attaches the receipt later; null if the direct use is unknown or already has one. */
+  attachReceipt(reference: string, receipt: Receipt): Promise<Movement | null>;
 }
 
 /**
@@ -66,6 +73,40 @@ export function createStorePotRepository(store: DocumentStore, fundraiserId: str
         return { movements: [...movements, added] };
       });
       return added!;
+    },
+    async addDirectUse(amountCents, use, createdBy, at, availableCents) {
+      if (!Number.isInteger(amountCents) || amountCents <= 0) throw new Error("A direct use must be a positive amount in cents.");
+      let added: Movement | null = null;
+      await store.update<PotDocument>(DOCUMENT, (current) => {
+        const movements = current?.movements ?? [];
+        if (amountCents > availableCents(movements)) return { movements };
+        added = {
+          id: randomUUID(),
+          kind: "direct-use",
+          amountCents: -amountCents,
+          reference: nextReference(movements, "direct-use"),
+          createdAt: at.toISOString(),
+          createdBy,
+          simulated: true,
+          directUse: use,
+        };
+        return { movements: [...movements, added] };
+      });
+      return added;
+    },
+    async attachReceipt(reference, receipt) {
+      let changed: Movement | null = null;
+      await store.update<PotDocument>(DOCUMENT, (current) => {
+        const movements = current?.movements ?? [];
+        return {
+          movements: movements.map((m) => {
+            if (m.kind !== "direct-use" || m.reference !== reference || !m.directUse || m.directUse.receipt) return m;
+            changed = { ...m, directUse: { ...m.directUse, receipt } };
+            return changed;
+          }),
+        };
+      });
+      return changed;
     },
     async addPayouts(payouts, createdBy, at) {
       if (payouts.length === 0) return;
