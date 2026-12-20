@@ -5,7 +5,32 @@
  */
 /** "payout" (US-13): money leaving the pot when a run is paid out (simulated); negative amount, reference of the payout. */
 /** "donation" (US-15): a donor's gift through the public donate page (simulated payment). */
-export type MovementKind = "top-up" | "donation" | "payout";
+/** "direct-use" (US-25): money the fundraiser spends itself, from its own account; negative amount, reference USE-0001. */
+export type MovementKind = "top-up" | "donation" | "payout" | "direct-use";
+
+/** US-25: purpose categories of a direct use. */
+export const DIRECT_USE_CATEGORIES = ["relief_supplies", "food", "medical", "shelter", "transport", "education", "other"] as const;
+export type DirectUseCategory = (typeof DIRECT_USE_CATEGORIES)[number];
+
+export interface Receipt {
+  id: string;
+  name: string;
+  type: string;
+  size: number;
+  /** File fingerprint, as for payout documents (US-27). */
+  sha256: string;
+  uploadedAt: string;
+  uploadedByName: string;
+}
+
+export interface DirectUse {
+  category: DirectUseCategory;
+  /** Short purpose note, may be empty. */
+  note: string;
+  /** Day the money was spent (YYYY-MM-DD); the movement's createdAt is when it was recorded. */
+  usedOn: string;
+  receipt?: Receipt;
+}
 
 export interface Movement {
   id: string;
@@ -21,6 +46,8 @@ export interface Movement {
   simulated: true;
   /** US-15: the name the donor gave, if any (donations only). */
   donorName?: string;
+  /** US-25: details of a direct use. */
+  directUse?: DirectUse;
 }
 
 /** Largest single top-up: 1,000,000 euros. */
@@ -52,7 +79,29 @@ export function parseEuroAmount(input: string): { ok: true; cents: number } | { 
 }
 
 /** Next top-up reference, counting the top-ups already in the pot: TOPUP-0001, TOPUP-0002, ... (payouts carry their own PO- reference). */
-export function nextReference(movements: readonly Movement[], kind: "top-up" | "donation"): string {
+const PREFIX = { "top-up": "TOPUP", donation: "DON", "direct-use": "USE" } as const;
+export function nextReference(movements: readonly Movement[], kind: keyof typeof PREFIX): string {
   const count = movements.filter((m) => m.kind === kind).length + 1;
-  return `${kind === "donation" ? "DON" : "TOPUP"}-${String(count).padStart(4, "0")}`;
+  return `${PREFIX[kind]}-${String(count).padStart(4, "0")}`;
+}
+
+export type DirectUseProblem = AmountProblem | "category_invalid" | "date_invalid" | "date_in_future" | "note_too_long";
+
+/** US-25: checks the direct-use form. The date may not lie in the future (it records money already spent). */
+export function parseDirectUse(
+  input: { amount: string; category: string; usedOn: string; note: string },
+  today: string,
+): { ok: true; cents: number; use: Omit<DirectUse, "receipt"> } | { ok: false; problems: DirectUseProblem[] } {
+  const problems: DirectUseProblem[] = [];
+  const amount = parseEuroAmount(input.amount);
+  if (!amount.ok) problems.push(amount.problem);
+  const category = DIRECT_USE_CATEGORIES.find((c) => c === input.category);
+  if (!category) problems.push("category_invalid");
+  const valid = /^\d{4}-\d{2}-\d{2}$/.test(input.usedOn) && !Number.isNaN(Date.parse(`${input.usedOn}T00:00:00Z`));
+  if (!valid) problems.push("date_invalid");
+  else if (input.usedOn > today) problems.push("date_in_future");
+  const note = input.note.trim().replace(/\s+/g, " ");
+  if (note.length > 200) problems.push("note_too_long");
+  if (problems.length > 0 || !amount.ok || !category) return { ok: false, problems };
+  return { ok: true, cents: amount.cents, use: { category, note, usedOn: input.usedOn } };
 }

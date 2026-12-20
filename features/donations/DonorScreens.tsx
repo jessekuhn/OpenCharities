@@ -122,6 +122,22 @@ export async function DonationScreen({ locale, token }: { locale: string; token:
         ),
         "step-payouts",
       )}
+      {d.directUses.length > 0 ? (
+        <Card className="grid gap-2" data-testid="step-direct-uses">
+          <h2 className="text-lg">{t("stepDirect")}</h2>
+          <p className="m-0">{t("directText", { fundraiser: d.fundraiser })}</p>
+          <ul className="m-0 grid gap-2 pl-5">
+            {d.directUses.map((u) => (
+              <li key={u.reference} data-testid={`direct-${u.reference}`}>
+                <code>{u.reference}</code> · {t(`categories.${u.category}`)} · {euros(u.cents)} ·{" "}
+                <span className="oc-badge" data-tone={u.receiptOnFile ? "success" : "warning"}>
+                  {t(u.receiptOnFile ? "directReceipt" : "directNoEvidence")}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
       <p className="oc-muted m-0 text-sm">{t("note")}</p>
     </DonorFrame>
   );

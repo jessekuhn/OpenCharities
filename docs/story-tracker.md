@@ -50,7 +50,8 @@ US-18 is a standing rule, not a one-off story. Every later story is checked agai
 | US-29 Recipient organizations upload proof; shareable with donors unless sensitive (Should) | done | `feature/US-29-recipient-uploads` | `features/confirm-receipt` (upload-actions, ConfirmScreens), `features/payout-runs` (setShareable, ProofsCard), `features/proof`, `proof/[token]/documents/[docId]/route.ts` | `features/confirm-receipt/uploads.test.ts` |
 | US-06 First payout run without training (Must) | done (v0.4) | `feature/US-06-first-run` | `features/first-run` (demo workspace E, checklist, reset), `features/cockpit/OverviewScreen.tsx`, `features/auth` (staff-e) | `features/first-run/first-run.test.ts` |
 | US-22 Connect a payment account from OC's enabled providers (Should) | done | `feature/US-22-connect-provider` | `features/payment-settings` (providers, connect-actions, ProviderCard, ProviderOnboardingScreen), `settings/payments/connect/[provider]`, `features/payout-runs/actions.ts` | `features/payment-settings/providers.test.ts` |
-| US-26 Route per payout: bank, mobile money or stablecoin (wallet or off-ramp) (Should) | in review | `feature/US-26-route-per-payout` | `features/payout-runs` (run.ts availableRoutes/chooseRoute, settlement.ts, transfer-steps.ts, route-actions.ts, TransferStepsCard), `features/recipients` (mobileMoney) | `features/payout-runs/routes.test.ts` |
+| US-26 Route per payout: bank, mobile money or stablecoin (wallet or off-ramp) (Should) | done | `feature/US-26-route-per-payout` | `features/payout-runs` (run.ts availableRoutes/chooseRoute, settlement.ts, transfer-steps.ts, route-actions.ts, TransferStepsCard), `features/recipients` (mobileMoney) | `features/payout-runs/routes.test.ts` |
+| US-25 Record direct use with receipts; donors see receipt on file or no evidence yet (Should) | in review | `feature/US-25-direct-spending` | `features/pot` (ledger parseDirectUse, repository addDirectUse/attachReceipt, DirectUseCard, direct-use-actions), `features/donations/trace.ts`, `pot/receipts/[reference]/route.ts` | `features/pot/direct-use.test.ts` |
 
 ## Manual tests
 
@@ -300,6 +301,15 @@ Builds on US-05 (own list) with the story's wording, reason categories and a sho
 3. Click **Pay out**. **Transfer steps (stablecoin route)** appears: euros debited, converted to USDC (rate, fee), sent to the off-ramp (simulated transaction ID), converted to UGX; each with its own reference (`PO-…-S1` to `-S4`), **Completed** and **Simulated**. The same card is on the run's **Closing report**.
 4. A recipient with a wallet (e.g. Amina Yusuf in B) on **Stablecoin to recipient wallet** shows three steps (no off-ramp). Recipients in SEPA countries without a mobile number have only one route, so no dropdown. After pay-out the route can no longer be changed.
 5. Test numbers ending in `0000` are rejected by the simulated mobile operator (payout "failed", money stays in the pot).
+
+### US-25: direct use by the fundraiser
+
+1. Sign in as `staff-e@example.org` / `test-pass-e` and click **Reset demo workspace** on the overview (pot €3,000 from a top-up, no runs).
+2. Open the donate page from **Pot** (link under "Your donate page") and give €50. Keep the donor link it shows.
+3. Back on **Pot** (as E), **Record a direct use**: amount `3,020`, today's date, purpose **Relief supplies**, note "Blankets", no receipt. **Record direct use**: "Direct use USE-0001 recorded without a receipt"; the balance falls from €3,050 to €30; the movement shows **No evidence yet**. A date in the future, or more than is available, is refused.
+4. Open the donor link: under **Used directly by the fundraiser**, `USE-0001 · Relief supplies · €20.00 · No evidence yet` (the first €3,000 came from the top-up, first in, first out).
+5. On **Pot**, choose a PDF/JPG/PNG next to USE-0001 and click **Attach receipt**: "Receipt attached"; the row shows **Receipt on file**, **Open receipt** and the SHA-256. The donor link now says "Used directly by the fundraiser, receipt on file" and counts the €20 as proven. Donors never get the receipt file.
+6. Members (e.g. invited with the member role) see the pot but no direct-use form and no attach button.
 
 ## How to run any version
 

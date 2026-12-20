@@ -150,13 +150,61 @@
     "kinds": {
       "top-up": "Simulated top-up",
       "payout": "Payout (simulated)",
-      "donation": "Donation (simulated)"
+      "donation": "Donation (simulated)",
+      "direct-use": "Direct use by the fundraiser"
     },
     "reserved": "Reserved for planned payouts: {amount}",
     "available": "Available for new runs: {amount}",
     "anonymousDonor": "Anonymous donor",
     "donatePageTitle": "Public donate page",
-    "donatePageText": "Share this page with donors. Each donor gets a private link to follow their gift to the payouts it paid for. Payments are simulated."
+    "donatePageText": "Share this page with donors. Each donor gets a private link to follow their gift to the payouts it paid for. Payments are simulated.",
+    "direct": {
+      "title": "Record a direct use",
+      "text": "Money your organization spent itself from its own account, e.g. buying supplies. It leaves the pot like a payout; attach the receipt so donors see the evidence.",
+      "amount": "Amount in euros",
+      "usedOn": "Date spent",
+      "category": "Purpose",
+      "categories": {
+        "relief_supplies": "Relief supplies",
+        "food": "Food",
+        "medical": "Medical",
+        "shelter": "Shelter",
+        "transport": "Transport and logistics",
+        "education": "Education",
+        "other": "Other"
+      },
+      "note": "Note (optional)",
+      "noteHint": "For example: 200 blankets for the shelter in Lviv.",
+      "receipt": "Receipt (PDF, JPG or PNG, optional)",
+      "receiptHint": "Up to 5 MB. You can attach it later.",
+      "submit": "Record direct use",
+      "onlyPayOut": "Only administrators and approvers record direct uses.",
+      "receiptOnFile": "Receipt on file",
+      "noEvidence": "No evidence yet",
+      "attach": "Attach receipt",
+      "receiptFile": "Receipt for {reference}",
+      "open": "Open receipt",
+      "notices": {
+        "recorded": "Direct use {reference} recorded. The pot balance fell by this amount.",
+        "recorded_no_receipt": "Direct use {reference} recorded without a receipt: donors see \"no evidence yet\" until you attach one.",
+        "receipt_added": "Receipt attached. Donors now see \"receipt on file\".",
+        "amount_missing": "Please enter an amount.",
+        "amount_invalid": "Please enter an amount in euros, for example 250 or 1,250.50.",
+        "amount_not_positive": "The amount must be more than €0.",
+        "amount_too_large": "The amount is too large.",
+        "category_invalid": "Please choose a purpose.",
+        "date_invalid": "Please enter a valid date.",
+        "date_in_future": "The date may not be in the future: record money already spent.",
+        "note_too_long": "The note may be at most 200 characters.",
+        "above_available": "Refused: this is more than the pot has available (balance minus money reserved for planned payouts).",
+        "not_test_mode": "Refused: a live payment key is in the environment, so no money moves, not even simulated.",
+        "account_inactive": "Refused: your account is not active.",
+        "document_too_large": "The receipt is larger than 5 MB. Nothing was recorded.",
+        "document_type": "The receipt must be a PDF, JPG or PNG file (checked by content). Nothing was recorded.",
+        "document_missing": "Please choose a receipt file.",
+        "not_found": "This direct use was not found or already has a receipt."
+      }
+    }
   },
   "Recipients": {
     "_review": "First-pass copy by Group 5, to be reviewed by the team.",
@@ -767,7 +815,20 @@
       "recipient_confirmed": "Confirmed by recipient"
     },
     "noProof": "Not paid out yet",
-    "note": "Direct use by the fundraiser (with receipts) will appear here once that feature exists. All payments in this prototype are simulated."
+    "note": "Direct use by the fundraiser (with receipts) will appear here once that feature exists. All payments in this prototype are simulated.",
+    "stepDirect": "Used directly by the fundraiser",
+    "directText": "{fundraiser} spent part of your gift itself, from its own account.",
+    "directReceipt": "Used directly by the fundraiser, receipt on file",
+    "directNoEvidence": "No evidence yet",
+    "categories": {
+      "relief_supplies": "Relief supplies",
+      "food": "Food",
+      "medical": "Medical",
+      "shelter": "Shelter",
+      "transport": "Transport and logistics",
+      "education": "Education",
+      "other": "Other"
+    }
   },
   "Oversight": {
     "title": "Runs across fundraisers",

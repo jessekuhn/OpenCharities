@@ -1,4 +1,4 @@
-import type { Movement } from "@/features/pot/ledger";
+import type { DirectUseCategory, Movement } from "@/features/pot/ledger";
 import type { PayoutRun, PayoutState } from "@/features/payout-runs/run";
 
 /**
@@ -20,14 +20,25 @@ export interface TracedPayout {
   proofTypes: ProofType[];
 }
 
+/** US-25: part of a donation the fundraiser spent itself. Donors see the category and whether a receipt is on file. */
+export interface TracedDirectUse {
+  reference: string;
+  category: DirectUseCategory;
+  usedOn: string;
+  cents: number;
+  receiptOnFile: boolean;
+}
+
 export interface DonationTrace {
   reference: string;
   amountCents: number;
   at: string;
   payouts: TracedPayout[];
+  /** US-25: direct uses by the fundraiser that this donation paid for. */
+  directUses: TracedDirectUse[];
   /** Not yet planned for any payout: still in the pot. */
   inPotCents: number;
-  /** Part of the donation in payouts the recipient confirmed: the share already proven. */
+  /** Part of the donation in payouts the recipient confirmed, or in direct uses with a receipt on file: the share already proven. */
   provenCents: number;
 }
 
@@ -42,7 +53,7 @@ export function proofTypesFor(state: PayoutState): ProofType[] {
  * @param runs the fundraiser's runs in any order
  */
 export function traceDonation(reference: string, movements: readonly Movement[], runs: readonly PayoutRun[]): DonationTrace | null {
-  const inflows = movements.filter((m) => m.kind !== "payout").sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.reference.localeCompare(b.reference));
+  const inflows = movements.filter((m) => m.amountCents > 0).sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.reference.localeCompare(b.reference));
   const donation = inflows.find((m) => m.kind === "donation" && m.reference === reference);
   if (!donation) return null;
 
@@ -55,19 +66,33 @@ export function traceDonation(reference: string, movements: readonly Movement[],
   const start = before;
   const end = before + donation.amountCents;
 
-  const ordered = [...runs].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.reference.localeCompare(b.reference));
+  // US-25: runs (when planned) and direct uses (when recorded) spend the pot in the order they happened.
+  type Outflow = { at: string; order: string; run?: PayoutRun; use?: Movement };
+  const outflows: Outflow[] = [
+    ...runs.map((run) => ({ at: run.createdAt, order: run.reference, run })),
+    ...movements.filter((m) => m.kind === "direct-use" && m.directUse).map((use) => ({ at: use.createdAt, order: use.reference, use })),
+  ].sort((a, b) => a.at.localeCompare(b.at) || a.order.localeCompare(b.order));
   const traced: TracedPayout[] = [];
+  const directUses: TracedDirectUse[] = [];
   let spent = 0;
-  for (const run of ordered) {
-    for (const p of run.payouts) {
+  const take = (cents: number) => {
+    const from = spent;
+    spent += cents;
+    return Math.min(spent, end) - Math.max(from, start);
+  };
+  for (const o of outflows) {
+    if (o.use) {
+      const overlap = take(-o.use.amountCents);
+      if (overlap > 0)
+        directUses.push({ reference: o.use.reference, category: o.use.directUse!.category, usedOn: o.use.directUse!.usedOn, cents: overlap, receiptOnFile: Boolean(o.use.directUse!.receipt) });
+      continue;
+    }
+    for (const p of o.run!.payouts) {
       if (p.state === "blocked" || p.state === "failed") continue;
-      const from = spent;
-      const to = spent + p.amountCents;
-      spent = to;
-      const overlap = Math.min(to, end) - Math.max(from, start);
+      const overlap = take(p.amountCents);
       if (overlap <= 0) continue;
       traced.push({
-        runReference: run.reference,
+        runReference: o.run!.reference,
         payoutReference: p.reference,
         recipientId: p.recipientId.slice(0, 8),
         cents: overlap,
@@ -76,13 +101,16 @@ export function traceDonation(reference: string, movements: readonly Movement[],
       });
     }
   }
-  const used = traced.reduce((sum, t) => sum + t.cents, 0);
+  const used = traced.reduce((sum, t) => sum + t.cents, 0) + directUses.reduce((sum, u) => sum + u.cents, 0);
   return {
     reference: donation.reference,
     amountCents: donation.amountCents,
     at: donation.createdAt,
     payouts: traced,
+    directUses,
     inPotCents: donation.amountCents - used,
-    provenCents: traced.filter((t) => t.state === "confirmed").reduce((sum, t) => sum + t.cents, 0),
+    provenCents:
+      traced.filter((t) => t.state === "confirmed").reduce((sum, t) => sum + t.cents, 0) +
+      directUses.filter((u) => u.receiptOnFile).reduce((sum, u) => sum + u.cents, 0),
   };
 }
