@@ -24,11 +24,11 @@ const run = (payouts: [PayoutRoute, number, PayoutState][]): PayoutRun => ({
 const at = new Date("2026-12-20T09:00:00Z");
 
 describe("US-10 simulated fees and rates", () => {
-  it("deducts a flat SEPA fee and a 1% wallet fee (at least 10 cents), converting the wallet at 1.0850", () => {
+  it("deducts a flat SEPA fee; the wallet pays 0.5% conversion and a 1% network fee (at least 10 cents), at 1.0850", () => {
     expect(settle("sepa-simulated", 50_000, "DE", at)).toMatchObject({ sentCents: 50_000, feeCents: 35, rate: 10_000, currency: "EUR", landedMinor: 49_965 });
-    expect(settle("wallet-testnet-simulated", 10_000, "UG", at)).toMatchObject({ sentCents: 10_000, feeCents: 100, rate: 10_850, currency: "USDC", landedMinor: 10_742 });
-    // 333 cents: 1% = 3.33 → min fee 10; (323 × 1.085) = 350.455 → 350
-    expect(settle("wallet-testnet-simulated", 333, "DE", at)).toMatchObject({ feeCents: 10, landedMinor: 350 });
+    expect(settle("wallet-testnet-simulated", 10_000, "UG", at)).toMatchObject({ sentCents: 10_000, feeCents: 150, rate: 10_850, currency: "USDC", landedMinor: 10_687 });
+    // 333 cents: 0.5% = 1.665 → 2; 1% = 3.33 → min fee 10; (321 × 1.085) = 348.285 → 348 (US-26)
+    expect(settle("wallet-testnet-simulated", 333, "DE", at)).toMatchObject({ feeCents: 12, landedMinor: 348 });
     // A fee never exceeds what was sent.
     expect(settle("sepa-simulated", 20, "DE", at)).toMatchObject({ feeCents: 20, landedMinor: 0 });
   });
@@ -52,11 +52,11 @@ describe("US-10 closing report", () => {
     expect(report.status).toBe("provisional");
     expect(report.lines.map((l) => [l.payoutReference, l.sentCents, l.feeCents, l.landedMinor, l.currency, l.proof])).toEqual([
       ["PO-0001", 50_000, 35, 49_965, "EUR", ["provider_report", "recipient_confirmed"]],
-      ["PO-0002", 33_333, 333, 35_805, "USDC", ["provider_report"]],
+      ["PO-0002", 33_333, 500, 35_624, "USDC", ["provider_report"]],
       ["PO-0003", 0, 0, 0, null, []],
       ["PO-0004", 0, 0, 0, null, []],
     ]);
-    expect(report.totals).toEqual({ sentCents: 83_333, feeCents: 368, landed: { EUR: 49_965, USDC: 35_805 } });
+    expect(report.totals).toEqual({ sentCents: 83_333, feeCents: 535, landed: { EUR: 49_965, USDC: 35_624 } });
     expect(report.totals.sentCents).toBe(report.lines.reduce((s, l) => s + l.sentCents, 0));
   });
 
@@ -70,8 +70,8 @@ describe("US-10 closing report", () => {
     const lines = csv.trim().split("\n");
     expect(lines[0]).toBe("run,payout,recipient_id,route,state,sent_eur,fee_eur,fees,rate,rate_date,landed_amount,landed_currency,proof");
     expect(lines[1]).toBe("RUN-0001,PO-0001,abcdef12,sepa-simulated,confirmed,500.00,0.35,transfer:0.35,1.0000,2026-12-01,499.65,EUR,provider_report;recipient_confirmed");
-    expect(lines[2]).toBe("RUN-0001,PO-0002,abcdef12,wallet-testnet-simulated,paid_out,333.33,3.33,network:3.33,1.0850,2026-12-01,358.05,USDC,provider_report");
-    expect(lines.slice(-2)).toEqual(["RUN-0001,TOTAL,,,provisional,833.33,3.68,,,,499.65,EUR,", "RUN-0001,TOTAL,,,provisional,,,,,,358.05,USDC,"]);
+    expect(lines[2]).toBe("RUN-0001,PO-0002,abcdef12,wallet-testnet-simulated,paid_out,333.33,5.00,conversion:1.67;network:3.33,1.0850,2026-12-01,356.24,USDC,provider_report");
+    expect(lines.slice(-2)).toEqual(["RUN-0001,TOTAL,,,provisional,833.33,5.35,,,,499.65,EUR,", "RUN-0001,TOTAL,,,provisional,,,,,,356.24,USDC,"]);
     expect(csv).not.toContain("Secret Name");
   });
 });

@@ -18,6 +18,8 @@ export interface RecipientInput {
   iban?: string;
   /** Set when method is "wallet". */
   walletAddress?: string;
+  /** US-26: optional mobile-money number besides the main method, E.164 without spaces (e.g. +256772123456). */
+  mobileMoney?: string;
 }
 
 export interface Recipient extends RecipientInput {
@@ -41,7 +43,8 @@ export type FieldProblem =
   | "iban_missing"
   | "iban_invalid"
   | "wallet_missing"
-  | "wallet_invalid";
+  | "wallet_invalid"
+  | "mobile_invalid";
 
 const REGIONS = new Intl.DisplayNames(["en"], { type: "region" });
 
@@ -80,6 +83,12 @@ export interface RawRecipient {
   sensitive?: string;
   iban?: string;
   walletAddress?: string;
+  mobileMoney?: string;
+}
+
+/** US-26: a mobile-money number in international form, "+" and 8 to 15 digits. */
+export function isValidMobileNumber(number: string): boolean {
+  return /^\+[1-9]\d{7,14}$/.test(number);
 }
 
 /** Cleans and checks one recipient. Returns the recipient or every problem found (in a fixed order). */
@@ -91,6 +100,7 @@ export function validateRecipient(raw: RawRecipient): { ok: true; recipient: Rec
   const method = (raw.method ?? "").trim().toLowerCase();
   const iban = (raw.iban ?? "").replace(/\s+/g, "").toUpperCase();
   const walletAddress = (raw.walletAddress ?? "").trim();
+  const mobileMoney = (raw.mobileMoney ?? "").replace(/[\s()-]/g, "");
 
   if (!name) problems.push("name_missing");
   if (!country) problems.push("country_missing");
@@ -104,10 +114,11 @@ export function validateRecipient(raw: RawRecipient): { ok: true; recipient: Rec
   } else {
     problems.push("method_invalid");
   }
+  if (mobileMoney && !isValidMobileNumber(mobileMoney)) problems.push("mobile_invalid");
 
   if (problems.length > 0) return { ok: false, problems };
   const sensitive = ["on", "yes", "true", "1", "y"].includes((raw.sensitive ?? "").trim().toLowerCase());
-  const place = { name, country, ...(region ? { region } : {}), ...(sensitive ? { sensitive } : {}) };
+  const place = { name, country, ...(region ? { region } : {}), ...(sensitive ? { sensitive } : {}), ...(mobileMoney ? { mobileMoney } : {}) };
   return {
     ok: true,
     recipient: method === "bank" ? { ...place, method: "bank", iban } : { ...place, method: "wallet", walletAddress },
@@ -121,6 +132,19 @@ export function maskAccount(recipient: Pick<RecipientInput, "method" | "iban" | 
     return `${recipient.walletAddress.slice(0, 4)}…${recipient.walletAddress.slice(-4)}`;
   }
   return "–";
+}
+
+/** US-26: every payout detail (main account and mobile money), for change detection and the change log. */
+export function payoutDetailsKey(recipient: Pick<RecipientInput, "method" | "iban" | "walletAddress" | "mobileMoney">): string {
+  return `${accountKey(recipient)}${recipient.mobileMoney ? `|mobile:${recipient.mobileMoney}` : ""}`;
+}
+
+export function maskPayoutDetails(recipient: Pick<RecipientInput, "method" | "iban" | "walletAddress" | "mobileMoney">): string {
+  return recipient.mobileMoney ? `${maskAccount(recipient)} · ${maskMobile(recipient.mobileMoney)}` : maskAccount(recipient);
+}
+
+export function maskMobile(number: string): string {
+  return `${number.slice(0, 4)} …${number.slice(-4)}`;
 }
 
 /** The account the payout goes to, as one comparable string (method plus IBAN or wallet). */

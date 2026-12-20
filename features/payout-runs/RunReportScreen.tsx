@@ -3,6 +3,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Card } from "@/components/brand";
 import { Link } from "@/i18n/routing";
 import { CsvDownload } from "./CsvDownload";
+import { TransferStepsCard } from "./TransferStepsCard";
 import { getPayoutRunRepository } from "./get-repository";
 import { buildRunReport, reportCsv } from "./report";
 import { moneyIn } from "./money";
@@ -132,6 +133,7 @@ export async function RunReportScreen({ locale, fundraiserId, id }: { locale: st
           <CsvDownload csv={reportCsv(report)} filename={`${run.reference}-report.csv`} label={t("csv")} />
         </div>
       </Card>
+      <TransferStepsCard locale={locale} payouts={run.payouts} />
     </>
   );
 }

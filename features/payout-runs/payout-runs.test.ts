@@ -104,7 +104,7 @@ describe("US-04 payout runs", () => {
     for (const key of ["amount_missing", "amount_invalid", "amount_not_positive", "amount_too_large", "no_recipients", "recipient_unknown", "above_available", "not_test_mode"]) {
       expect(en.Runs.refusals).toHaveProperty(key);
     }
-    expect(Object.keys(en.Runs.routes)).toEqual(["sepa-simulated", "swift-simulated", "wallet-testnet-simulated"]);
+    expect(Object.keys(en.Runs.routes)).toEqual(["sepa-simulated", "swift-simulated", "wallet-testnet-simulated", "mobile-money-simulated", "stablecoin-offramp-simulated"]);
     expect(Object.keys(en.Runs.states)).toEqual(["planned", "paid_out", "confirmed", "blocked", "failed"]);
   });
 });

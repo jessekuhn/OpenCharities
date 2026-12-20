@@ -62,6 +62,15 @@ export function RecipientForm({ recipient }: { recipient?: RecipientInput & { id
           spellCheck={false}
         />
       )}
+      <Input
+        id="r-mobile"
+        name="mobileMoney"
+        type="tel"
+        label={t("mobileLabel")}
+        hint={t("mobileHint")}
+        defaultValue={values?.mobileMoney ?? ""}
+        autoComplete="off"
+      />
       <div>
         <Button type="submit" disabled={pending} aria-busy={pending || undefined}>
           {pending ? t("saving") : editing ? t("saveChanges") : t("add")}

@@ -16,15 +16,19 @@ import { needsFollowUp } from "./proofs";
 import { QuoteTable } from "./QuoteTable";
 import { getPayoutRunRepository } from "./get-repository";
 import { PotSummary } from "./PotSummary";
-import { formatCode, runTotalCents, type PayoutState } from "./run";
+import { availableRoutes, formatCode, runTotalCents, type PayoutRoute, type PayoutState } from "./run";
+import { chooseRouteAction } from "./route-actions";
+import { TransferStepsCard } from "./TransferStepsCard";
 
 const STATE_TONE: Record<PayoutState, string> = { planned: "info", blocked: "risk", failed: "risk", paid_out: "warning", confirmed: "success" };
 const NOTICES = ["paid_out", "paid_out_some_blocked", "all_blocked_now", "paid_out_some_failed", "all_failed", "nothing_to_pay", "not_test_mode", "account_inactive", "not_connected",
   // US-27
   "document_added", "phone_recorded", "days_simulated", "document_missing", "document_too_large", "document_type", "phone_note_missing", "proof_not_possible",
   // US-29
-  "document_shared", "document_hidden", "share_not_allowed"] as const;
-const GOOD_NOTICES: readonly string[] = ["paid_out", "paid_out_some_blocked", "paid_out_some_failed", "document_added", "phone_recorded", "days_simulated", "document_shared", "document_hidden"];
+  "document_shared", "document_hidden", "share_not_allowed",
+  // US-26
+  "route_changed", "route_locked", "route_not_available"] as const;
+const GOOD_NOTICES: readonly string[] = ["paid_out", "paid_out_some_blocked", "paid_out_some_failed", "document_added", "phone_recorded", "days_simulated", "document_shared", "document_hidden", "route_changed"];
 
 /**
  * US-04: one run: every payout with reference, recipient ID, amount, route and state.
@@ -66,9 +70,10 @@ export async function RunDetailScreen({
   const now = new Date();
   const followUps = run.payouts.filter((p) => needsFollowUp(p, now));
   // US-29: files of sensitive (or no longer known) recipients are never shown to donors.
-  const shareableRecipients = new Set(
-    (await getRecipientRepository(fundraiserId).list({ includeArchived: true })).filter((r) => !r.sensitive).map((r) => r.id),
-  );
+  const allRecipients = await getRecipientRepository(fundraiserId).list({ includeArchived: true });
+  const shareableRecipients = new Set(allRecipients.filter((r) => !r.sensitive).map((r) => r.id));
+  // US-26: the routes each planned payout may take, from its recipient's current details.
+  const routesOf = new Map(allRecipients.map((r) => [r.id, availableRoutes(r)]));
 
   return (
     <>
@@ -173,7 +178,13 @@ export async function RunDetailScreen({
                     <code title={p.recipientId}>{p.recipientId.slice(0, 8)}</code>
                   </td>
                   <td className="text-right tabular-nums">{p.state === "blocked" || p.state === "failed" ? <s>{euros(p.amountCents)}</s> : euros(p.amountCents)}</td>
-                  <td>{t(`routes.${p.route}`)}</td>
+                  <td>
+                    {p.state === "planned" && canPlan && (routesOf.get(p.recipientId)?.length ?? 0) > 1 ? (
+                      <RouteChooser runId={run.id} payoutId={p.id} reference={p.reference} current={p.route} routes={routesOf.get(p.recipientId)!} label={t("routeLabel", { reference: p.reference })} change={t("changeRoute")} names={Object.fromEntries(routesOf.get(p.recipientId)!.map((r) => [r, t(`routes.${r}`)]))} />
+                    ) : (
+                      t(`routes.${p.route}`)
+                    )}
+                  </td>
                   <td>
                     <span className="oc-badge" data-tone={STATE_TONE[p.state]} data-testid={`state-${p.reference}`}>
                       {t(`states.${p.state}`)}
@@ -199,6 +210,7 @@ export async function RunDetailScreen({
         </div>
       </Card>
 
+      <TransferStepsCard locale={locale} payouts={run.payouts} />
       <ProofsCard
         locale={locale}
         run={run}
@@ -259,5 +271,29 @@ export async function RunDetailScreen({
         <PotSummary locale={locale} fundraiserId={fundraiserId} />
       </Card>
     </>
+  );
+}
+
+/** US-26: route of one planned payout; the quote above follows the choice. */
+function RouteChooser(props: { runId: string; payoutId: string; reference: string; current: PayoutRoute; routes: PayoutRoute[]; label: string; change: string; names: Record<string, string> }) {
+  const id = `route-${props.reference}`;
+  return (
+    <form action={chooseRouteAction.bind(null, props.runId, props.payoutId)} className="grid gap-1" data-testid={id}>
+      <label htmlFor={id} className="sr-only">
+        {props.label}
+      </label>
+      <select id={id} name="route" defaultValue={props.current} className="oc-input font-normal">
+        {props.routes.map((r) => (
+          <option key={r} value={r}>
+            {props.names[r]}
+          </option>
+        ))}
+      </select>
+      <div>
+        <Button type="submit" variant="secondary">
+          {props.change}
+        </Button>
+      </div>
+    </form>
   );
 }

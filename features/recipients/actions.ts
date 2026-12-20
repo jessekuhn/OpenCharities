@@ -27,6 +27,7 @@ function rawRecipient(formData: FormData): RawRecipient {
     method: text(formData, "method"),
     iban: text(formData, "iban"),
     walletAddress: text(formData, "walletAddress"),
+    mobileMoney: text(formData, "mobileMoney"),
   };
 }
 
