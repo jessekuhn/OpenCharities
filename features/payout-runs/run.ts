@@ -8,7 +8,8 @@ import type { Block } from "@/features/restrictions/lists";
  * reasons, holds no money and is never paid; the rest of the run goes ahead.
  * Pure rules; amounts are integer euro cents.
  */
-export type PayoutState = "planned" | "blocked" | "paid_out" | "confirmed";
+/** "failed" (US-20): the simulated provider rejected the transfer; the money stays in the pot. */
+export type PayoutState = "planned" | "blocked" | "failed" | "paid_out" | "confirmed";
 
 /** How the money would travel. Both are simulated in this prototype (US-18). */
 export type PayoutRoute = "sepa-simulated" | "wallet-testnet-simulated";
@@ -35,6 +36,8 @@ export interface Payout {
   blocks?: Block[];
   /** US-05: when it was blocked (at planning or when the run was paid out). */
   blockedAt?: string;
+  /** US-20: why the simulated provider rejected it (state "failed"), and when. */
+  failure?: { code: ProviderFailure; at: string };
   /** US-30: OC policy exceptions that let this payout pass, e.g. ["EXC-0001"]. */
   exceptionIds?: string[];
 }
@@ -53,9 +56,20 @@ export function routeFor(recipient: Pick<Recipient, "method">): PayoutRoute {
   return recipient.method === "bank" ? "sepa-simulated" : "wallet-testnet-simulated";
 }
 
-/** What the run pays: blocked payouts hold no money. */
+/**
+ * US-20: the simulated provider rejects transfers to test details whose last
+ * four digits are 0000 (e.g. IBAN DE32 3704 0044 1234 5600 00), as a real
+ * provider would for a closed account. Lets testers produce failed payouts.
+ */
+export type ProviderFailure = "account_closed" | "wallet_rejected";
+export function simulatedProviderFailure(recipient: Pick<Recipient, "method" | "iban" | "walletAddress">): ProviderFailure | null {
+  if (recipient.method === "bank") return recipient.iban?.endsWith("0000") ? "account_closed" : null;
+  return recipient.walletAddress?.toLowerCase().endsWith("0000") ? "wallet_rejected" : null;
+}
+
+/** What the run pays: blocked and failed payouts hold no money. */
 export function runTotalCents(run: Pick<PayoutRun, "payouts">): number {
-  return run.payouts.filter((p) => p.state !== "blocked").reduce((sum, p) => sum + p.amountCents, 0);
+  return run.payouts.filter((p) => p.state !== "blocked" && p.state !== "failed").reduce((sum, p) => sum + p.amountCents, 0);
 }
 
 /** Money held for payouts that are planned but not paid out yet. */
@@ -155,14 +169,22 @@ export function payOutRun(
   secrets: ReadonlyMap<string, ConfirmationSecret>,
   at: Date,
   blocksNow: ReadonlyMap<string, Block[]> = new Map(),
-): { run: PayoutRun; paid: Payout[]; blocked: Payout[] } {
+  failsNow: ReadonlyMap<string, ProviderFailure> = new Map(),
+): { run: PayoutRun; paid: Payout[]; blocked: Payout[]; failed: Payout[] } {
   const paid: Payout[] = [];
   const blocked: Payout[] = [];
+  const failed: Payout[] = [];
   const payouts = run.payouts.map((p) => {
     const reasons = blocksNow.get(p.id) ?? [];
     if (p.state === "planned" && reasons.length > 0) {
       const next: Payout = { ...p, state: "blocked", blocks: reasons, blockedAt: at.toISOString() };
       blocked.push(next);
+      return next;
+    }
+    const failure = failsNow.get(p.id);
+    if (p.state === "planned" && failure) {
+      const next: Payout = { ...p, state: "failed", failure: { code: failure, at: at.toISOString() } };
+      failed.push(next);
       return next;
     }
     const secret = secrets.get(p.id);
@@ -171,7 +193,7 @@ export function payOutRun(
     paid.push(next);
     return next;
   });
-  return { run: { ...run, payouts }, paid, blocked };
+  return { run: { ...run, payouts }, paid, blocked, failed };
 }
 
 export type ConfirmOutcome =

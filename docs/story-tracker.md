@@ -42,7 +42,8 @@ US-18 is a standing rule, not a one-off story. Every later story is checked agai
 | US-19 OC review queue for provider-rejected or held accounts (Must) | done | `feature/US-19-review-queue` | `features/review`, `features/auth` (OC admin, demo fundraisers C and D), `app/[locale]/(cockpit)/review` | `features/review/review.test.ts`, `features/auth/guard.test.ts` |
 | US-23 Our organization's own restriction list (Should) | done | `feature/US-23-own-restriction-list` | `features/restrictions` (categories, restrict from the recipient page), `features/recipients/RecipientEditScreen.tsx` | `features/restrictions/own-list.test.ts`, `features/restrictions/restrictions.test.ts` |
 | US-30 Global legal list (no override) and OC policy exceptions (Must) | done | `feature/US-30-policy-exceptions` | `features/restrictions` (exceptions, PolicyScreen), `app/[locale]/(cockpit)/policy` | `features/restrictions/exceptions.test.ts` |
-| US-15 Donor follows the gift to confirmed payouts (Must) | in review | `feature/US-15-donor-view` | `features/donations` (trace, donate page, donor view), `app/[locale]/donate`, `app/[locale]/donation` | `features/donations/donations.test.ts` |
+| US-15 Donor follows the gift to confirmed payouts (Must) | done | `feature/US-15-donor-view` | `features/donations` (trace, donate page, donor view), `app/[locale]/donate`, `app/[locale]/donation` | `features/donations/donations.test.ts` |
+| US-20 OC admin overview of runs, failed and blocked payouts across fundraisers (Must) | in review | `feature/US-20-reach-report` | `features/oversight`, `app/[locale]/(cockpit)/oversight`, simulated provider failure in `features/payout-runs/run.ts` | `features/oversight/oversight.test.ts` |
 
 ## Manual tests
 
@@ -228,6 +229,14 @@ Builds on US-05 (own list) with the story's wording, reason categories and a sho
 4. As staff A, **Pot**: the donation is listed as "Donation (simulated)" with the donor's name. Plan and pay out runs until the pot's older money is used up and your €50 is reached (tip: one run for about the current balance).
 5. Reload the donor link: the payouts paid from your gift are listed with run and payout references, **Recipient ID** (8 characters, never a name), state and proof type. Confirm a payout as the recipient (receipt link on the run): the donor page then shows its part as proven, e.g. "100% proven".
 6. A wrong donor link says "not known". `/en/donate/opencharities` is not found.
+
+### US-20: OC admin overview across fundraisers
+
+1. As `staff-b@example.org` / `test-pass-b`, add a recipient with the test IBAN `DE32 3704 0044 1234 5600 00` (ends in 0000: the simulated provider says the account is closed) and mark them verified. Top up the pot if needed, create a run with them and pay it out: the payout is **Failed (provider)** with the reason; the pot balance is unchanged.
+2. Optionally, as `staff-a@example.org` / `test-pass-a`, create a run that includes a blocked recipient (e.g. country `KP`), so a third fundraiser has runs.
+3. Sign in as `oc-admin@example.org` / `test-pass-oc` → **Runs across fundraisers**. Per fundraiser: runs, payouts, failed, blocked and paid-out amount, plus a total row.
+4. Click a failed or blocked count: it jumps to that fundraiser's payouts in **Failed and blocked payouts**, each with recipient ID (never a name), state, reason and time. Click a payout: the read-only run record opens with every payout. A run count jumps to **All runs**, each linked to its record.
+5. As staff of any fundraiser, `/en/oversight` is refused (OC admins only).
 
 ## How to run any version
 

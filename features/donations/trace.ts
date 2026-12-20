@@ -5,7 +5,7 @@ import type { PayoutRun, PayoutState } from "@/features/payout-runs/run";
  * US-15: follows one donation from the pot to the payouts it paid for.
  * First in, first out: payouts spend the pot's money in the order it arrived
  * (top-ups and donations alike), so each euro of a donation lands in concrete
- * payouts. Blocked payouts hold no money and are skipped. Pure.
+ * payouts. Blocked and failed payouts hold no money and are skipped. Pure.
  */
 export type ProofType = "provider_report" | "recipient_confirmed";
 
@@ -16,7 +16,7 @@ export interface TracedPayout {
   recipientId: string;
   /** The part of this payout paid from the donation. */
   cents: number;
-  state: Exclude<PayoutState, "blocked">;
+  state: Exclude<PayoutState, "blocked" | "failed">;
   proofTypes: ProofType[];
 }
 
@@ -60,7 +60,7 @@ export function traceDonation(reference: string, movements: readonly Movement[],
   let spent = 0;
   for (const run of ordered) {
     for (const p of run.payouts) {
-      if (p.state === "blocked") continue;
+      if (p.state === "blocked" || p.state === "failed") continue;
       const from = spent;
       const to = spent + p.amountCents;
       spent = to;

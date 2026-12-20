@@ -28,7 +28,8 @@
       "approved": "Your account is not active. You cannot fund the pot or create or pay out runs. Please contact OpenCharities."
     },
     "accountClosed": "This account was closed by OpenCharities. You can still read your data, but you cannot fund the pot or create or pay out runs.",
-    "navPolicy": "Global lists and exceptions"
+    "navPolicy": "Global lists and exceptions",
+    "navOversight": "Runs across fundraisers"
   },
   "NotFound": {
     "title": "Page not found",
@@ -328,7 +329,8 @@
       "planned": "Planned",
       "paid_out": "Paid out (simulated)",
       "confirmed": "Confirmed",
-      "blocked": "Blocked"
+      "blocked": "Blocked",
+      "failed": "Failed (provider)"
     },
     "colStatus": "Status",
     "colPaidOut": "Paid out",
@@ -343,7 +345,9 @@
       "not_test_mode": "Refused: a live payment key is in the environment, so no money moves, not even simulated. Remove the key and restart the app.",
       "paid_out_some_blocked": "Paid out (simulated). Some payouts were blocked at the last check, because a recipient is now unverified or on a restriction list. They were not paid; see the reasons below.",
       "all_blocked_now": "Nothing was paid. Every planned payout was blocked at the last check; see the reasons below.",
-      "account_inactive": "Refused: your account is not active, so nothing can be paid out. See the note at the top of the page."
+      "account_inactive": "Refused: your account is not active, so nothing can be paid out. See the note at the top of the page.",
+      "paid_out_some_failed": "Paid out (simulated). The provider rejected some payouts; their money stays in the pot. See the reasons below.",
+      "all_failed": "Nothing was paid. The provider rejected every planned payout; the money stays in the pot. See the reasons below."
     },
     "smsTitle": "Simulated SMS to recipients",
     "smsText": "No real SMS is sent. In the real system each recipient would get this message. Open a link (or enter a code) to act as the recipient.",
@@ -359,7 +363,11 @@
     "proofCreate": "Create proof link",
     "proofNone": "No proof link yet. Someone who can plan runs can create one.",
     "passedByException": "Passed by OC policy exception {ids}",
-    "exceptionEnded": "Planned under OC policy exception {ids}, which had ended by the time of pay-out."
+    "exceptionEnded": "Planned under OC policy exception {ids}, which had ended by the time of pay-out.",
+    "failures": {
+      "account_closed": "Simulated provider: the bank account is closed (test IBANs ending in 0000).",
+      "wallet_rejected": "Simulated provider: the wallet rejected the transfer (test addresses ending in 0000)."
+    }
   },
   "Confirm": {
     "_review": "First-pass copy by Group 5, to be reviewed by the team.",
@@ -696,5 +704,33 @@
     },
     "noProof": "Not paid out yet",
     "note": "Direct use by the fundraiser (with receipts) will appear here once that feature exists. All payments in this prototype are simulated."
+  },
+  "Oversight": {
+    "title": "Runs across fundraisers",
+    "lead": "Where payouts break, per fundraiser: runs, failed payouts (rejected by the provider) and blocked payouts (restriction lists or verification). Every number links to its record. Read-only; recipients are shown by ID only.",
+    "summaryTitle": "Per fundraiser",
+    "colFundraiser": "Fundraiser",
+    "colRuns": "Runs",
+    "colPayouts": "Payouts",
+    "colFailed": "Failed",
+    "colBlocked": "Blocked",
+    "colPaid": "Paid out (simulated)",
+    "total": "All fundraisers",
+    "problemsTitle": "Failed and blocked payouts",
+    "noProblems": "No failed or blocked payouts.",
+    "colPayout": "Payout",
+    "colRun": "Run",
+    "colRecipient": "Recipient ID",
+    "colState": "State",
+    "colReason": "Reason",
+    "colWhen": "When",
+    "colAmount": "Amount",
+    "runsTitle": "All runs",
+    "noRuns": "No runs yet.",
+    "colCreated": "Created",
+    "runTitle": "{run} of {fundraiser}",
+    "back": "Back to runs across fundraisers",
+    "runLead": "Read-only record for OC admins. The fundraiser's staff pay out and follow up in their own workspace.",
+    "unknown": "This run is not known."
   }
 }

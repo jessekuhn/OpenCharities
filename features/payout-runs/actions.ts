@@ -11,6 +11,7 @@ import { isAccountActive } from "@/features/review/get-repository";
 import { redirect } from "@/i18n/routing";
 import { getRefusedLiveKeyNames } from "@/lib/config";
 import { getConfirmationIndex, getPayoutRunRepository } from "./get-repository";
+import { simulatedProviderFailure } from "./run";
 import type { CreateRunState } from "./state";
 
 /**
@@ -76,14 +77,23 @@ export async function payOutRunAction(runId: string): Promise<void> {
       return [p.id, recipient ? check(recipient) : [{ source: "verification" as const, match: "", reason: "The recipient no longer exists." }]];
     }),
   );
-  const payable = planned.filter((p) => blocksNow.get(p.id)!.length === 0);
+  // US-20: the simulated provider may reject a transfer; failed payouts get no link and leave the pot untouched.
+  const failsNow = new Map(
+    planned.flatMap((p) => {
+      const recipient = recipients.get(p.recipientId);
+      const failure = recipient && blocksNow.get(p.id)!.length === 0 ? simulatedProviderFailure(recipient) : null;
+      return failure ? [[p.id, failure] as const] : [];
+    }),
+  );
+  const payable = planned.filter((p) => blocksNow.get(p.id)!.length === 0 && !failsNow.has(p.id));
 
   const at = new Date();
   const secrets = await getConfirmationIndex().issue(payable.map((p) => ({ fundraiserId: staff.fundraiserId, runId, payoutId: p.id })));
-  const { paid, blocked } = await runs.payOut(runId, secrets, at, blocksNow);
+  const { paid, blocked, failed } = await runs.payOut(runId, secrets, at, blocksNow, failsNow);
   if (paid.length > 0) await getPotRepository(staff.fundraiserId).addPayouts(paid, staff.accountId, at);
 
   revalidatePath("/[locale]/(cockpit)", "layout");
   if (blocked.length > 0) return back(paid.length > 0 ? "paid_out_some_blocked" : "all_blocked_now");
+  if (failed.length > 0) return back(paid.length > 0 ? "paid_out_some_failed" : "all_failed");
   return back(paid.length > 0 ? "paid_out" : "nothing_to_pay");
 }
