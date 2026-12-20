@@ -37,6 +37,8 @@ export const NAV_SECTIONS: NavSection[] = [
       { href: "/pot", labelKey: "navPot", icon: "pot" },
       { href: "/recipients", labelKey: "navRecipients", icon: "recipients" },
       { href: "/runs", labelKey: "navRuns", icon: "runs" },
+      // US-12
+      { href: "/compare", labelKey: "navCompare", icon: "runs" },
       { href: "/restrictions", labelKey: "navRestrictions", icon: "restrictions" },
     ],
   },

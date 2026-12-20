@@ -51,7 +51,8 @@ US-18 is a standing rule, not a one-off story. Every later story is checked agai
 | US-06 First payout run without training (Must) | done (v0.4) | `feature/US-06-first-run` | `features/first-run` (demo workspace E, checklist, reset), `features/cockpit/OverviewScreen.tsx`, `features/auth` (staff-e) | `features/first-run/first-run.test.ts` |
 | US-22 Connect a payment account from OC's enabled providers (Should) | done | `feature/US-22-connect-provider` | `features/payment-settings` (providers, connect-actions, ProviderCard, ProviderOnboardingScreen), `settings/payments/connect/[provider]`, `features/payout-runs/actions.ts` | `features/payment-settings/providers.test.ts` |
 | US-26 Route per payout: bank, mobile money or stablecoin (wallet or off-ramp) (Should) | done | `feature/US-26-route-per-payout` | `features/payout-runs` (run.ts availableRoutes/chooseRoute, settlement.ts, transfer-steps.ts, route-actions.ts, TransferStepsCard), `features/recipients` (mobileMoney) | `features/payout-runs/routes.test.ts` |
-| US-25 Record direct use with receipts; donors see receipt on file or no evidence yet (Should) | in review | `feature/US-25-direct-spending` | `features/pot` (ledger parseDirectUse, repository addDirectUse/attachReceipt, DirectUseCard, direct-use-actions), `features/donations/trace.ts`, `pot/receipts/[reference]/route.ts` | `features/pot/direct-use.test.ts` |
+| US-25 Record direct use with receipts; donors see receipt on file or no evidence yet (Should) | done | `feature/US-25-direct-spending` | `features/pot` (ledger parseDirectUse, repository addDirectUse/attachReceipt, DirectUseCard, direct-use-actions), `features/donations/trace.ts`, `pot/receipts/[reference]/route.ts` | `features/pot/direct-use.test.ts` |
+| US-12 Compare cost and speed of bank, MTO, mobile money and stablecoin per corridor (Should) | in review | `feature/US-12-route-comparison` | `features/route-comparison` (compare.ts, ComparisonScreen), `app/[locale]/(cockpit)/compare` | `features/route-comparison/compare.test.ts` |
 
 ## Manual tests
 
@@ -310,6 +311,14 @@ Builds on US-05 (own list) with the story's wording, reason categories and a sho
 4. Open the donor link: under **Used directly by the fundraiser**, `USE-0001 · Relief supplies · €20.00 · No evidence yet` (the first €3,000 came from the top-up, first in, first out).
 5. On **Pot**, choose a PDF/JPG/PNG next to USE-0001 and click **Attach receipt**: "Receipt attached"; the row shows **Receipt on file**, **Open receipt** and the SHA-256. The donor link now says "Used directly by the fundraiser, receipt on file" and counts the €20 as proven. Donors never get the receipt file.
 6. Members (e.g. invited with the member role) see the pot but no direct-use form and no attach button.
+
+### US-12: compare routes
+
+1. Sign in as any staff member (e.g. `staff-a@example.org` / `test-pass-a`) and click **Compare routes** in the menu.
+2. The default is **EUR → UGX (Uganda)** and €500. The table lists bank transfer, money transfer operator, mobile money and stablecoin via off-ramp with **On-ramp**, **Network / transfer fee**, **Off-ramp**, **FX spread**, **Total cost**, what the recipient gets and **Typical speed**, cheapest first (mobile money €10.00, marked **Cheapest**; bank €12.00; stablecoin €12.50; MTO €16.49). Each figure has a source mark [1] or [2]; the sources and their dates are listed below the table.
+3. Click the examples **€50** and **€5,000**: the ranking changes with the amount (at €50, the flat bank and MTO fees weigh more).
+4. Choose **EUR → MDL (Moldova)** and click **Compare**: only the bank has data; the other routes show "No data: no verified tariff for this corridor."
+5. The money transfer operator row says "For comparison only: not available for payouts in this prototype." The bank, mobile money and stablecoin figures match the quote on a run's **Pay out** card for the same route and amount.
 
 ## How to run any version
 
