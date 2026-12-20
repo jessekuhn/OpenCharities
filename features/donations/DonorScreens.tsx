@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { Card, Wordmark } from "@/components/brand";
 import { fundraiserName } from "@/features/auth";
 import { isFundraiser } from "@/features/auth/accounts";
+import { getReviewRepository } from "@/features/review/get-repository";
 import { DonateForm } from "./DonateForm";
 import { loadDonation } from "./load";
 
@@ -17,6 +18,8 @@ function DonorFrame({ children }: { children: ReactNode }) {
 export async function DonateScreen({ locale, fundraiserId }: { locale: string; fundraiserId: string }) {
   if (!isFundraiser(fundraiserId)) notFound();
   const t = await getTranslations({ locale, namespace: "Donate" });
+  // US-21: a project started by an individual is published only after OC's approval.
+  const published = await getReviewRepository().isPublished(fundraiserId);
   return (
     <DonorFrame>
       <Wordmark />
@@ -25,7 +28,13 @@ export async function DonateScreen({ locale, fundraiserId }: { locale: string; f
         <p className="oc-lead m-0">{t("lead")}</p>
       </section>
       <Card accent="mint" className="grid gap-4">
-        <DonateForm fundraiserId={fundraiserId} />
+        {published ? (
+          <DonateForm fundraiserId={fundraiserId} />
+        ) : (
+          <p className="m-0" data-testid="not-published">
+            {t("problems.not_published")}
+          </p>
+        )}
       </Card>
     </DonorFrame>
   );
