@@ -1,7 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import { Button, Card } from "@/components/brand";
 import { getReviewRepository } from "@/features/review/get-repository";
-import { simulateVerificationAction } from "./verification-actions";
+import { canResubmit } from "@/features/review/cases";
+import { resubmitAction, simulateVerificationAction } from "./verification-actions";
 
 const STATUSES = ["approved", "review", "rejected"] as const;
 
@@ -12,16 +13,16 @@ const STATUSES = ["approved", "review", "rejected"] as const;
  */
 export async function VerificationCard({ locale, fundraiserId, canSimulate, notice }: { locale: string; fundraiserId: string; canSimulate: boolean; notice?: string }) {
   const c = await getReviewRepository().get(fundraiserId);
-  if (!c || !c.kind) return null;
+  if (!c) return null;
   const t = await getTranslations({ locale, namespace: "Register" });
-  const known = notice && ["verified_approved", "verified_review", "verified_rejected", "verify_refused"].includes(notice) ? notice : undefined;
+  const known = notice && ["verified_approved", "verified_review", "verified_rejected", "verify_refused", "resubmitted", "resubmit_refused"].includes(notice) ? notice : undefined;
   const unpublished = c.kind === "individual" && !c.published && c.account !== "closed";
-  if (c.provider.status !== "pending" && !unpublished && !known) return null;
+  if (c.provider.status !== "pending" && !unpublished && !known && !canResubmit(c)) return null;
   return (
     <Card accent="yellow" className="grid gap-3" data-testid="verification">
       <h2>{t("verificationTitle")}</h2>
       {known ? (
-        <p role="status" className="oc-alert m-0" data-tone={known === "verified_approved" ? "success" : undefined} data-testid="verification-notice">
+        <p role="status" className="oc-alert m-0" data-tone={known === "verified_approved" || known === "resubmitted" ? "success" : undefined} data-testid="verification-notice">
           {t(`notices.${known}`)}
         </p>
       ) : null}
@@ -38,6 +39,16 @@ export async function VerificationCard({ locale, fundraiserId, canSimulate, noti
                   </Button>
                 ))}
               </div>
+            </form>
+          ) : null}
+        </>
+      ) : null}
+      {canResubmit(c) ? (
+        <>
+          <p className="m-0">{t("resubmitText")}</p>
+          {canSimulate ? (
+            <form action={resubmitAction}>
+              <Button type="submit">{t("resubmit")}</Button>
             </form>
           ) : null}
         </>

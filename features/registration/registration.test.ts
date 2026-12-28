@@ -58,6 +58,31 @@ describe("US-21 self-registration", () => {
     expect(allowedActions(c!).includes("activated")).toBe(status === "review");
   });
 
+  it("a rejected account can be resubmitted and then approved; OC's decisions stay on record", async () => {
+    const r = await register(input(), deps, now);
+    if (!r.ok) throw new Error(r.problem);
+    expect(await deps.reviews.resubmit(r.fundraiserId, now)).toBeNull(); // still pending
+    await deps.reviews.verify(r.fundraiserId, "rejected", now);
+    await deps.reviews.decide(r.fundraiserId, { action: "resubmission_requested", note: "" }, oc, now);
+    const again = (await deps.reviews.resubmit(r.fundraiserId, now))!;
+    expect(again).toMatchObject({ account: "inactive", provider: { status: "pending", reason: "" } });
+    expect([again.decisions.length, needsReview(again)]).toEqual([1, false]);
+    expect((await deps.reviews.verify(r.fundraiserId, "approved", now))?.account).toBe("active");
+    expect(await deps.reviews.resubmit(r.fundraiserId, now)).toBeNull();
+  });
+
+  it("a held account can be resubmitted only after OC asked for it; a closed one never", async () => {
+    const r = await register(input(), deps, now);
+    if (!r.ok) throw new Error(r.problem);
+    await deps.reviews.verify(r.fundraiserId, "review", now);
+    expect(await deps.reviews.resubmit(r.fundraiserId, now)).toBeNull();
+    await deps.reviews.decide(r.fundraiserId, { action: "resubmission_requested", note: "" }, oc, now);
+    expect((await deps.reviews.resubmit(r.fundraiserId, now))?.provider.status).toBe("pending");
+    await deps.reviews.verify(r.fundraiserId, "rejected", now);
+    await deps.reviews.decide(r.fundraiserId, { action: "closed", note: "Fraud" }, oc, now);
+    expect(await deps.reviews.resubmit(r.fundraiserId, now)).toBeNull();
+  });
+
   it("an individual's project is active after approval but published only once OC approves it", async () => {
     const r = await register(input({ kind: "individual", email: "ivy@example.org" }), deps, now);
     if (!r.ok) throw new Error(r.problem);

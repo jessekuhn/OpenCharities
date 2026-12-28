@@ -21,7 +21,8 @@ export async function ReviewQueueScreen({ locale }: { locale: string }) {
   const format = await getFormatter({ locale });
   const cases = await getReviewRepository().all();
   const open = cases.filter(needsReview);
-  const settled = cases.filter((c) => !needsReview(c));
+  const settled = cases.filter((c) => !needsReview(c) && c.provider.status !== "pending");
+  const waiting = cases.filter((c) => c.provider.status === "pending");
 
   return (
     <>
@@ -78,6 +79,7 @@ export async function ReviewQueueScreen({ locale }: { locale: string }) {
       <Card accent="mint" className="grid gap-2">
         <h2>{t("settledTitle")}</h2>
         <p className="m-0 text-sm">{settled.map((c) => fundraiserName(c.fundraiserId)).join(", ") || "–"}</p>
+        {waiting.length > 0 ? <p className="m-0 text-sm">{t("waiting", { names: waiting.map((c) => fundraiserName(c.fundraiserId)).join(", ") })}</p> : null}
         <p className="oc-muted m-0 text-sm">{t("individualsNote")}</p>
       </Card>
     </>
@@ -134,7 +136,7 @@ export async function ReviewCaseScreen({ locale, fundraiserId, notice }: { local
       <Card accent="blue" className="grid gap-4" data-testid="case-decide">
         <h2>{t("decideTitle")}</h2>
         {actions.length === 0 ? (
-          <p className="m-0">{t("closedText")}</p>
+          <p className="m-0">{t(c.account === "closed" ? "closedText" : c.provider.status === "pending" ? "pendingText" : "settledText")}</p>
         ) : (
           <form action={decideAction} className="grid gap-4">
             <input type="hidden" name="fundraiserId" value={c.fundraiserId} />

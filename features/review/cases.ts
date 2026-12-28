@@ -70,6 +70,21 @@ export function applyVerification(c: ReviewCase, status: SimulatedVerification, 
   return { ...c, provider: { ...c.provider, status, reason: SIMULATED_REASONS[status], at: at.toISOString() }, account: status === "approved" ? "active" : "inactive" };
 }
 
+/**
+ * A rejected fundraiser may send corrected documents to the provider at any time; one held for
+ * review only after OC asked for it. Otherwise a rejected account could never become active.
+ */
+export function canResubmit(c: ReviewCase): boolean {
+  if (c.account !== "inactive") return false;
+  if (c.provider.status === "rejected") return true;
+  return c.provider.status === "review" && c.decisions.some((d) => d.action === "resubmission_requested" && d.at >= c.provider.at);
+}
+
+/** Back to waiting for the provider: out of OC's queue until it answers. OC's decisions stay on record. */
+export function resubmit(c: ReviewCase, at: Date): ReviewCase | null {
+  return canResubmit(c) ? { ...c, provider: { ...c.provider, status: "pending", reason: "", at: at.toISOString() } } : null;
+}
+
 /** The demo cases (simulated provider results). A and B passed the provider's check. */
 export const SEED_CASES: readonly ReviewCase[] = [
   {

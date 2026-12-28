@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { DocumentStore } from "@/lib/store";
-import { applyVerification, decide, isPublished, SEED_CASES, type DecisionAction, type DecisionRefusal, type ReviewCase, type SimulatedVerification } from "./cases";
+import { applyVerification, decide, isPublished, resubmit, SEED_CASES, type DecisionAction, type DecisionRefusal, type ReviewCase, type SimulatedVerification } from "./cases";
 
 interface ReviewDocument {
   cases: Record<string, ReviewCase>;
@@ -16,6 +16,8 @@ export interface ReviewRepository {
   isPublished(fundraiserId: string): Promise<boolean>;
   /** US-21: adds the case of a new registration (never replaces one). */
   register(c: ReviewCase): Promise<boolean>;
+  /** Sends a rejected or held account to the provider again; null if that is not possible now. */
+  resubmit(fundraiserId: string, at: Date): Promise<ReviewCase | null>;
   /** US-21: the provider's simulated answer to a pending registration; null if it is not pending. */
   verify(fundraiserId: string, status: SimulatedVerification, at: Date): Promise<ReviewCase | null>;
   decide(
@@ -62,6 +64,16 @@ export function createStoreReviewRepository(store: DocumentStore): ReviewReposit
         return { cases: { ...doc.cases, [c.fundraiserId]: c } };
       });
       return added;
+    },
+    async resubmit(fundraiserId, at) {
+      let updated: ReviewCase | null = null;
+      await store.update<ReviewDocument>(DOCUMENT, (current) => {
+        const doc = withSeeds(current ?? null);
+        if (!Object.hasOwn(doc.cases, fundraiserId)) return doc;
+        updated = resubmit(doc.cases[fundraiserId], at);
+        return updated ? { cases: { ...doc.cases, [fundraiserId]: updated } } : doc;
+      });
+      return updated;
     },
     async verify(fundraiserId, status, at) {
       let updated: ReviewCase | null = null;

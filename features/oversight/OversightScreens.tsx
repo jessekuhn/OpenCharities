@@ -38,6 +38,7 @@ export async function OversightScreen({ locale }: { locale: string }) {
                 <th scope="col" className="text-right">{t("colRuns")}</th>
                 <th scope="col" className="text-right">{t("colPayouts")}</th>
                 <th scope="col" className="text-right">{t("colFailed")}</th>
+                <th scope="col" className="text-right">{t("colStuck")}</th>
                 <th scope="col" className="text-right">{t("colBlocked")}</th>
                 <th scope="col" className="text-right">{t("colPaid")}</th>
               </tr>
@@ -49,6 +50,7 @@ export async function OversightScreen({ locale }: { locale: string }) {
                   <td className="text-right tabular-nums">{r.runs > 0 ? <a href={anchor(r.fundraiserId, "runs")}>{r.runs}</a> : 0}</td>
                   <td className="text-right tabular-nums">{r.payouts}</td>
                   <td className="text-right tabular-nums">{r.failed > 0 ? <a href={anchor(r.fundraiserId, "problems")}>{r.failed}</a> : 0}</td>
+                  <td className="text-right tabular-nums">{r.stuck > 0 ? <a href={anchor(r.fundraiserId, "problems")}>{r.stuck}</a> : 0}</td>
                   <td className="text-right tabular-nums">{r.blocked > 0 ? <a href={anchor(r.fundraiserId, "problems")}>{r.blocked}</a> : 0}</td>
                   <td className="text-right tabular-nums">{euros(r.paidCents)}</td>
                 </tr>
@@ -58,6 +60,7 @@ export async function OversightScreen({ locale }: { locale: string }) {
                 <td className="text-right tabular-nums font-semibold">{total.runs}</td>
                 <td className="text-right tabular-nums font-semibold">{total.payouts}</td>
                 <td className="text-right tabular-nums font-semibold">{total.failed}</td>
+                <td className="text-right tabular-nums font-semibold">{total.stuck}</td>
                 <td className="text-right tabular-nums font-semibold">{total.blocked}</td>
                 <td className="text-right tabular-nums font-semibold">{euros(total.paidCents)}</td>
               </tr>
@@ -102,7 +105,7 @@ export async function OversightScreen({ locale }: { locale: string }) {
                     </td>
                     <td className="text-right tabular-nums">{euros(p.amountCents)}</td>
                     <td>{tr(`states.${p.state}`)}</td>
-                    <td>{p.failure ? tr(`failures.${p.failure}`) : p.blocks ? <BlockList blocks={p.blocks} /> : null}</td>
+                    <td>{p.state === "stuck" ? t("stuckReason") : p.failure ? tr(`failures.${p.failure}`) : p.blocks ? <BlockList blocks={p.blocks} /> : null}</td>
                     <td>{when(p.at)}</td>
                   </tr>
                 ))}
@@ -126,6 +129,7 @@ export async function OversightScreen({ locale }: { locale: string }) {
                   <th scope="col">{t("colCreated")}</th>
                   <th scope="col" className="text-right">{t("colPayouts")}</th>
                   <th scope="col" className="text-right">{t("colFailed")}</th>
+                  <th scope="col" className="text-right">{t("colStuck")}</th>
                   <th scope="col" className="text-right">{t("colBlocked")}</th>
                 </tr>
               </thead>
@@ -141,6 +145,7 @@ export async function OversightScreen({ locale }: { locale: string }) {
                     <td>{when(r.createdAt)}</td>
                     <td className="text-right tabular-nums">{r.payouts}</td>
                     <td className="text-right tabular-nums">{r.failed}</td>
+                    <td className="text-right tabular-nums">{r.stuck}</td>
                     <td className="text-right tabular-nums">{r.blocked}</td>
                   </tr>
                 ))}
@@ -215,6 +220,7 @@ export async function OversightRunScreen({ locale, fundraiserId, runId }: { loca
                   <td>
                     <span className="oc-badge">{tr(`states.${p.state}`)}</span>
                     {p.failure ? <span className="block text-sm">{tr(`failures.${p.failure.code}`)}</span> : null}
+                    {p.state === "stuck" ? <span className="block text-sm">{t("stuckReason")}</span> : null}
                     {p.blocks ? <BlockList blocks={p.blocks} /> : null}
                   </td>
                   <td>{when(p.paidOutAt)}</td>

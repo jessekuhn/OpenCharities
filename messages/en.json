@@ -759,7 +759,10 @@
       "published": "Approved and published the project"
     },
     "individualUnpublished": "Individual's project, not published yet",
-    "individualPublished": "Individual's project, published"
+    "individualPublished": "Individual's project, published",
+    "waiting": "Waiting for the provider: {names}",
+    "pendingText": "The provider has not answered yet. There is nothing for OpenCharities to decide.",
+    "settledText": "This account is settled. There is nothing to decide."
   },
   "Policy": {
     "title": "Global restriction lists",
@@ -869,7 +872,7 @@
   },
   "Oversight": {
     "title": "Runs across fundraisers",
-    "lead": "Where payouts break, per fundraiser: runs, failed payouts (rejected by the provider) and blocked payouts (restriction lists or verification). Every number links to its record. Read-only; recipients are shown by ID only.",
+    "lead": "Where payouts break, per fundraiser: runs, failed payouts (rejected by the provider), stuck payouts (accepted but never completed) and blocked payouts (restriction lists or verification). Every number links to its record. Read-only; recipients are shown by ID only.",
     "summaryTitle": "Per fundraiser",
     "colFundraiser": "Fundraiser",
     "colRuns": "Runs",
@@ -878,8 +881,8 @@
     "colBlocked": "Blocked",
     "colPaid": "Paid out (simulated)",
     "total": "All fundraisers",
-    "problemsTitle": "Failed and blocked payouts",
-    "noProblems": "No failed or blocked payouts.",
+    "problemsTitle": "Failed, stuck and blocked payouts",
+    "noProblems": "No failed, stuck or blocked payouts.",
     "colPayout": "Payout",
     "colRun": "Run",
     "colRecipient": "Recipient ID",
@@ -893,7 +896,9 @@
     "runTitle": "{run} of {fundraiser}",
     "back": "Back to runs across fundraisers",
     "runLead": "Read-only record for OC admins. The fundraiser's staff pay out and follow up in their own workspace.",
-    "unknown": "This run is not known."
+    "unknown": "This run is not known.",
+    "colStuck": "Stuck",
+    "stuckReason": "The provider accepted the transfer but has not completed it."
   },
   "Report": {
     "title": "Closing report {reference}",
@@ -1119,9 +1124,13 @@
       "verified_approved": "The provider approved your registration: your account is active.",
       "verified_review": "The provider holds your registration for review: your account stays inactive and OpenCharities reviews it.",
       "verified_rejected": "The provider rejected your registration: your account stays inactive and OpenCharities reviews it.",
-      "verify_refused": "Nothing changed: the registration is no longer waiting for the provider."
+      "verify_refused": "Nothing changed: the registration is no longer waiting for the provider.",
+      "resubmitted": "Your registration was sent to the payment provider again (simulated).",
+      "resubmit_refused": "Nothing changed: this registration cannot be resubmitted now."
     },
-    "unpublishedText": "Your project is not published yet: OpenCharities approves projects started by individuals before donors can give to them. You can already set up recipients."
+    "unpublishedText": "Your project is not published yet: OpenCharities approves projects started by individuals before donors can give to them. You can already set up recipients.",
+    "resubmit": "Resubmit to the provider",
+    "resubmitText": "You can correct your details at the payment provider and send your registration again. Your account stays inactive until the provider approves it."
   },
   "Reconcile": {
     "back": "Back to {run}",

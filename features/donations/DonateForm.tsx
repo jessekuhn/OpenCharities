@@ -30,7 +30,7 @@ export function DonateForm({ fundraiserId }: { fundraiserId: string }) {
   }
   return (
     <form action={formAction} className="grid gap-4">
-      <Input id="d-amount" name="amount" inputMode="decimal" autoComplete="off" required label={t("amountLabel")} defaultValue={state.status === "refused" ? state.amount : "50"} />
+      <Input id="d-amount" name="amount" inputMode="decimal" autoComplete="off" required label={t("amountLabel")} defaultValue={state.status === "refused" ? state.amount : ""} />
       <Input id="d-name" name="name" maxLength={80} label={t("nameLabel")} hint={t("nameHint")} defaultValue={state.status === "refused" ? state.name : ""} />
       <div>
         <Button type="submit" disabled={pending} aria-busy={pending || undefined}>
