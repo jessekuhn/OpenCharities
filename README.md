@@ -50,6 +50,15 @@ The starter's demo pages (Stripe, Privy, Firebase, API playground) were removed 
 
 `npm run dev` · `npm run lint` · `npm run typecheck` · `npm test` · `npm run build`
 
+## Hosted draft for testers
+
+GitHub Pages cannot run this app (it needs a Node server). `render.yaml` describes a free web service on [Render](https://render.com):
+
+1. Sign in to Render with GitHub, choose **New > Blueprint**, pick this repository and apply.
+2. Share the `onrender.com` link. Render deploys `main` again after each merge, once CI is green.
+
+The free service sleeps after 15 minutes without visitors (the next visit takes about a minute), and all entered data is lost on every sleep, restart and deploy. Testers share the demo accounts shown on the sign-in page: do not enter real names, bank details or documents.
+
 ## Read next
 
 - `INTEGRATION.md` — how to build so we can port your work (read this first)
