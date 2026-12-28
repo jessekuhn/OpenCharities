@@ -1,0 +1,17 @@
+# Hosted draft for testers on Render (https://render.com): New > Blueprint > this repository.
+# Free plan: sleeps after 15 minutes without visitors, and all entered data (.data/) is lost
+# on every sleep, restart and deploy. Test mode only: never add live payment keys here.
+services:
+  - type: web
+    name: opencharities-aid-draft
+    runtime: node # Node version comes from "engines" in package.json
+    plan: free
+    branch: main
+    autoDeployTrigger: checksPass # deploy a merge to main only after CI is green
+    # The tags are needed for the version line in the top bar.
+    buildCommand: (git fetch --tags --unshallow || git fetch --tags || true) && npm ci --include=dev && npm run build
+    startCommand: npx next start --port $PORT
+    healthCheckPath: /en/sign-in
+    envVars:
+      - key: OC_DATA_SOURCE
+        value: fixture
