@@ -147,8 +147,8 @@ Archiving: since US-04, a recipient who appears in any payout run is archived in
 "Verified" here means an active recipient whose IBAN or wallet passed the US-03 checks; a separate verification step comes with later stories. Nothing is paid out in US-04: payouts stay "planned" until they are paid out (simulated) in US-13.
 
 1. Sign in as B (`staff-b@example.org` / `test-pass-b`, a clean fundraiser). **Pot**: add a simulated top-up of `10,000`. **Recipients**: import `docs/recipients-example.csv` (3 recipients).
-2. Click **Payout runs**. Expected: Pot card shows Balance €10,000.00, Reserved €0.00, Available €10,000.00; all three recipients are ticked; amount `500`.
-3. Click "Create payout run". Expected: page "Payout run RUN-0001" with three payouts `PO-0001` … `PO-0003`, each with recipient, recipient ID, €500.00, route (SEPA for bank, wallet testnet for Amina) and state "Planned". Pot card: Reserved €1,500.00, Available €8,500.00.
+2. Click **Payout runs**. Expected: Pot card shows Balance €10,000.00, Reserved €0.00, Available €10,000.00; all three recipients are ticked; the amount is empty.
+3. Enter `500` and click "Create payout run". Expected: page "Payout run RUN-0001" with three payouts `PO-0001` … `PO-0003`, each with recipient, recipient ID, €500.00, route (SEPA for bank, wallet testnet for Amina) and state "Planned". Pot card: Reserved €1,500.00, Available €8,500.00.
 4. **Pot** screen: under the balance "Reserved for planned payouts: €1,500.00" and "Available for new runs: €8,500.00". The balance itself stays €10,000.00 (nothing paid out yet).
 5. Back on **Payout runs**, enter `4,000` (3 × €4,000 = €12,000) and create. Expected: refused, "this run needs €12,000.00, but only €8,500.00 is available (balance €10,000.00 minus €1,500.00 already reserved …)". No run is added. Untick all recipients and create: "Choose at least one recipient."
 6. **Recipients**: remove one of the three. Expected: "Recipient archived …" (they are in RUN-0001), not deleted; the run still shows their payout.
@@ -286,7 +286,7 @@ Builds on US-05 (own list) with the story's wording, reason categories and a sho
 
 1. Sign in as `staff-e@example.org` / `test-pass-e` (Fundraiser E, the first-run demo: €3,000 in the pot, three verified recipients, no runs). Start a stopwatch.
 2. The overview shows **Your first payout run** with four steps; 1 and 2 are already ticked. Click **Plan a run →**.
-3. Tick the three recipients, keep or enter an amount (e.g. 500), click **Create payout run**.
+3. Tick the three recipients, enter an amount (e.g. 500), click **Create payout run**.
 4. On the run, click **Pay out 3 payouts (simulated)**. Stop the stopwatch: it should be well under five minutes.
 5. **Overview** now says **First payout run done**. Click **Reset demo workspace** to put E back (€3,000, three verified recipients, no runs) for the next tester. Other workspaces show no reset button, and the checklist disappears there once a run is paid out.
 
@@ -360,6 +360,15 @@ Test details: an IBAN, wallet address or mobile number ending in **0000** makes 
 3. Open the donor link: **Share the proof** lists "Proof of RUN-0001" with the public link. (A run that only spends the top-up is not listed: the gift did not go there.)
 4. Open that link in a private window (no sign-in): the run's payouts with reference, recipient ID (never a name or region), country, amount, state and proof type ("Transfer report (simulated)"; after a confirmation also "Confirmed by recipient"). No login prompt, no buttons, no forms.
 5. Confirm one payout (simulated SMS on the run) and reload the proof link: its state and proof type change; nothing on the page can change anything.
+
+### v1.0 bug fixes
+
+1. **Resubmission.** Sign in as `staff-c@example.org` / `test-pass-c` (rejected by the provider) and click **Resubmit to the provider**. Expected: "sent to the payment provider again"; the simulate buttons appear.
+2. As `oc-admin@example.org` / `test-pass-oc`, open **Review queue**. Expected: C is no longer an open case but listed under "Waiting for the provider"; its earlier decisions are still there. Back as C, **Simulate approved** activates the account; **Simulate rejected** puts it back in the queue.
+3. **Empty amounts.** The donate page and the new payout run start with an empty amount.
+4. **Stuck payouts.** As `staff-e@example.org` / `test-pass-e`, click **Reset demo workspace**. Edit Stichting Voedselhulp (the last recipient, so the gift reaches it): IBAN `NL20 INGB 0001 2399 99`, save, then mark it as verified. On **Pot**, open the donate page, give €100 and keep the donor link. Create a run with all three recipients at €1,016 each and pay it out.
+5. As OC admin, open **Runs across fundraisers**. Expected: E shows 1 under **Stuck**, and the payout is listed with its reason and links to the run record.
+6. Open the donor link. Expected: a payout stuck at the provider is shown as "Planned" and "Not paid out yet".
 
 ## How to run any version
 

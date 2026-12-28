@@ -40,6 +40,14 @@ const run = (reference: string, at: string, payouts: [string, number, PayoutStat
 describe("US-15 following a donation (first in, first out)", () => {
   const movements = [m("TOPUP-0001", "top-up", 100, "2026-12-01T10:00:00Z"), m("DON-0001", "donation", 50, "2026-12-02T10:00:00Z")];
 
+  it("shows a payout stuck at the provider (US-09) as planned, and every state shown has a text", () => {
+    const states: PayoutState[] = ["planned", "paid_out", "confirmed", "stuck"];
+    const all = states.map((state, i): [string, number, PayoutState] => [`PO-${i}`, 10, state]);
+    const t = traceDonation("DON-0001", [movements[1]], [run("RUN-0001", "2026-12-03T10:00:00Z", all)])!;
+    expect(t.payouts.map((x) => x.state)).toEqual(["planned", "paid_out", "confirmed", "planned"]);
+    for (const x of t.payouts) expect(en.Donation.states).toHaveProperty(x.state);
+  });
+
   it("spends earlier money first, then traces the donation into concrete payouts with IDs only", () => {
     const runs = [
       run("RUN-0001", "2026-12-03T10:00:00Z", [

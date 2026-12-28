@@ -55,7 +55,7 @@ export function CreateRunForm({ recipients }: { recipients: RecipientOption[] })
         required
         label={t("amountLabel")}
         hint={t("amountHint")}
-        defaultValue={state.status === "refused" ? state.amount : "500"}
+        defaultValue={state.status === "refused" ? state.amount : ""}
       />
       <div>
         <Button type="submit" disabled={pending} aria-busy={pending || undefined}>

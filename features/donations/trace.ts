@@ -16,7 +16,8 @@ export interface TracedPayout {
   recipientId: string;
   /** The part of this payout paid from the donation. */
   cents: number;
-  state: Exclude<PayoutState, "blocked" | "failed">;
+  /** A payout stuck at the provider (US-09) is shown as planned: it is not paid out yet. */
+  state: Exclude<PayoutState, "blocked" | "failed" | "stuck">;
   proofTypes: ProofType[];
 }
 
@@ -96,7 +97,7 @@ export function traceDonation(reference: string, movements: readonly Movement[],
         payoutReference: p.reference,
         recipientId: p.recipientId.slice(0, 8),
         cents: overlap,
-        state: p.state,
+        state: p.state === "stuck" ? "planned" : p.state,
         proofTypes: proofTypesFor(p.state),
       });
     }

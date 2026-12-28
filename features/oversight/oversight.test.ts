@@ -60,6 +60,13 @@ describe("US-20 overview across fundraisers", () => {
     expect(s.total).toMatchObject({ runs: 3, payouts: 6, failed: 1, blocked: 3, paidCents: 2000 });
   });
 
+  it("counts and lists payouts stuck at the provider (US-09)", () => {
+    const s = summarize([{ fundraiserId: "fundraiser-a", runs: [run("a9", "2026-12-01T10:00:00Z", ["stuck", "paid_out"])] }]);
+    expect(s.total).toMatchObject({ payouts: 2, failed: 0, stuck: 1, blocked: 0, paidCents: 1000 });
+    expect(s.runs[0].stuck).toBe(1);
+    expect(s.problems.map((p) => [p.payoutReference, p.state])).toEqual([["PO-a9-0", "stuck"]]);
+  });
+
   it("lists every failed and blocked payout with its run record, recipients by ID only", () => {
     const s = summarize(data);
     expect(s.problems.map((p) => [p.fundraiserId, p.runId, p.payoutReference, p.state])).toEqual([

@@ -10,6 +10,15 @@ import { getRefusedLiveKeyNames } from "@/lib/config";
 
 const STATUSES: readonly SimulatedVerification[] = ["approved", "review", "rejected"];
 
+/** Sends a rejected account (or a held one OC asked to resubmit) to the provider again. Administrators only. */
+export async function resubmitAction(): Promise<void> {
+  const locale = await getLocale();
+  const staff = await requireStaff(locale, "/overview", "manage_team");
+  const done = getRefusedLiveKeyNames().length === 0 ? await getReviewRepository().resubmit(staff.fundraiserId, new Date()) : null;
+  revalidatePath("/[locale]/(cockpit)", "layout");
+  redirect({ href: { pathname: "/overview", query: { notice: done ? "resubmitted" : "resubmit_refused" } }, locale });
+}
+
 /** US-21 (test mode): the payment provider's answer to this workspace's registration. Administrators only. */
 export async function simulateVerificationAction(formData: FormData): Promise<void> {
   const locale = await getLocale();
