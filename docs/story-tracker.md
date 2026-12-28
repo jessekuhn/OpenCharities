@@ -342,7 +342,7 @@ Test details: an IBAN, wallet address or mobile number ending in **0000** makes 
 3. **Payout runs**: create a run with Hope Shelter Vienna only (€100) and click **Pay out**: the payout is **Stuck at provider**; the run list shows "1 payout needs attention"; the run shows **Needs attention** with the reason ("the provider accepted the transfer on … but has not completed it (0 days)", money held in the pot). The pot's available amount still holds the €100.
 4. Choose **Mobile money** under "Move PO-… to" and click **Move to this route**: "planned again on the new route, with the same reference"; the payout is **Planned** on Mobile money with "1 earlier attempt".
 5. Click **Pay out**: the payout is paid out under the same PO- reference.
-6. For a failure: a recipient with an IBAN ending `0000` gives **Failed (provider)** with the reason; correct the IBAN on the recipient and click **Retry**, then **Pay out**. Members who cannot plan see the reasons but no buttons.
+6. For a failure: a recipient with an IBAN ending `0000` gives **Failed (provider)** with the reason; correct the IBAN on the recipient, have it verified again and click **Retry**, then **Pay out**. Members who cannot plan see the reasons but no buttons.
 
 ### US-11: reconciliation and phone checks
 
@@ -369,6 +369,13 @@ Test details: an IBAN, wallet address or mobile number ending in **0000** makes 
 4. **Stuck payouts.** As `staff-e@example.org` / `test-pass-e`, click **Reset demo workspace**. Edit Stichting Voedselhulp (the last recipient, so the gift reaches it): IBAN `NL20 INGB 0001 2399 99`, save, then mark it as verified. On **Pot**, open the donate page, give €100 and keep the donor link. Create a run with all three recipients at €1,016 each and pay it out.
 5. As OC admin, open **Runs across fundraisers**. Expected: E shows 1 under **Stuck**, and the payout is listed with its reason and links to the run record.
 6. Open the donor link. Expected: a payout stuck at the provider is shown as "Planned" and "Not paid out yet".
+
+### v1.0 browser check fixes
+
+1. **Retry needs a verified recipient.** On a run with a failed or stuck payout, change the recipient's IBAN (this resets the verification) and click **Retry**. Expected: refused, "this recipient is not verified …"; the payout stays failed or stuck. Verify the recipient and retry: the payout is planned again.
+2. **One count.** The runs list and the run page show the same "x of y confirmed"; only sent payouts count. A run where nothing was sent shows its state (failed, stuck or blocked).
+3. **Phone check result.** Record **Reached, not received** under Reconciliation. Expected: the run's **Proof of arrival** shows "Phone check by …: Reached, not received".
+4. **Decided cases.** As OC admin, activate a held account. Expected: it leaves the open cases and is listed under **Decided by OpenCharities**, still with its link.
 
 ## How to run any version
 

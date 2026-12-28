@@ -94,8 +94,6 @@
   "Overview": {
     "title": "Aid distribution",
     "lead": "Plan payouts from a funded pot, follow every payout until the recipient confirms it, and report what left and what landed.",
-    "howTitle": "Built one user story at a time",
-    "howText": "Each screen in the menu belongs to a finished user story. New screens appear as the next stories are built.",
     "workspace": "Workspace of {fundraiser}",
     "denied": {
       "plan": "Your role cannot plan payouts. Ask an administrator for a different role.",
@@ -427,7 +425,8 @@
       "retried": "The payout is planned again on the same route, with the same reference. Click Pay out to send it.",
       "moved": "The payout is planned again on the new route, with the same reference. Click Pay out to send it.",
       "retry_insufficient": "Refused: the pot no longer has enough available money for this payout. Add money to the pot first.",
-      "retry_not_possible": "Refused: only a failed or stuck payout can be retried."
+      "retry_not_possible": "Refused: only a failed or stuck payout can be retried.",
+      "retry_blocked": "Refused: this recipient is not verified or is on a restriction list, so the payout would be blocked. Changed details reset the verification: have the recipient verified on the Recipients screen, then try again."
     },
     "smsTitle": "Simulated SMS to recipients",
     "smsText": "No real SMS is sent. In the real system each recipient would get this message. Open a link (or enter a code) to act as the recipient.",
@@ -470,7 +469,7 @@
     "routeLabel": "Route of {reference}",
     "changeRoute": "Change route",
     "attentionTitle": "{count, plural, one {# payout needs attention} other {# payouts need attention}}",
-    "attentionText": "These payouts did not reach the recipient. Retry on the same route, for example after the recipient's details were corrected, or move the payout to another route. Both keep the reference; the payout is sent with the next Pay out.",
+    "attentionText": "These payouts did not reach the recipient. Retry on the same route, for example after the recipient's details were corrected and verified again, or move the payout to another route. Both keep the reference; the payout is sent with the next Pay out.",
     "failedReason": "Failed: {reason} ({at})",
     "stuckReason": "Stuck: the provider accepted the transfer on {at} but has not completed it ({days, plural, one {# day} other {# days}}). The money is held in the pot, not lost.",
     "stuckShort": "No completion from the provider for {days, plural, one {# day} other {# days}}.",
@@ -482,7 +481,8 @@
     "moveLabel": "Move {reference} to",
     "move": "Move to this route",
     "noOtherRoute": "No other route: the recipient's details allow only this one.",
-    "reconcileLink": "Reconciliation and phone checks"
+    "reconcileLink": "Reconciliation and phone checks",
+    "noneSent": "No payout of this run has been sent. The reasons are shown below."
   },
   "Confirm": {
     "_review": "First-pass copy by Group 5, to be reviewed by the team.",
@@ -762,7 +762,8 @@
     "individualPublished": "Individual's project, published",
     "waiting": "Waiting for the provider: {names}",
     "pendingText": "The provider has not answered yet. There is nothing for OpenCharities to decide.",
-    "settledText": "This account is settled. There is nothing to decide."
+    "settledText": "This account is settled. There is nothing to decide.",
+    "decidedTitle": "Decided by OpenCharities"
   },
   "Policy": {
     "title": "Global restriction lists",
@@ -936,7 +937,7 @@
     },
     "followUp": "No proof of arrival {days} days after pay-out. Follow up: call the recipient, upload a receipt, or ask them to confirm.",
     "documentMeta": "· {size} · {by}, {at} · SHA-256 {hash}…",
-    "phoneDone": "Phone check by {by}, {at}: {note}",
+    "phoneDone": "Phone check by {by}, {at}: {outcome}",
     "add": "Add proof",
     "documentLabel": "Document (receipt, bank statement, signed list)",
     "documentHint": "PDF, JPG or PNG, up to 5 MB. Only your team can open it.",

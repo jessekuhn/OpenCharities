@@ -204,6 +204,18 @@ export function runTotalCents(run: Pick<PayoutRun, "payouts">): number {
   return run.payouts.filter((p) => p.state !== "blocked" && p.state !== "failed").reduce((sum, p) => sum + p.amountCents, 0);
 }
 
+export type RunStatus = { kind: "planned" } | { kind: "sent"; confirmed: number; count: number } | { kind: "none_sent"; state: "failed" | "stuck" | "blocked" };
+
+/** One status for the runs list and the run page. Only payouts that were sent count toward "x of y confirmed". */
+export function runStatus(run: Pick<PayoutRun, "payouts">): RunStatus {
+  const has = (state: PayoutState) => run.payouts.some((p) => p.state === state);
+  if (has("planned")) return { kind: "planned" };
+  const confirmed = run.payouts.filter((p) => p.state === "confirmed").length;
+  const count = confirmed + run.payouts.filter((p) => p.state === "paid_out").length;
+  if (count > 0) return { kind: "sent", confirmed, count };
+  return { kind: "none_sent", state: has("stuck") ? "stuck" : has("failed") ? "failed" : "blocked" };
+}
+
 /** Money held for payouts that are planned but not paid out yet, or stuck at the provider (US-09). */
 export function reservedCents(runs: readonly PayoutRun[]): number {
   return runs.flatMap((r) => r.payouts).filter((p) => p.state === "planned" || p.state === "stuck").reduce((sum, p) => sum + p.amountCents, 0);

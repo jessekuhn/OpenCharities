@@ -1,12 +1,27 @@
 import { describe, expect, it } from "vitest";
 import en from "@/messages/en.json";
-import { payOutRun, reservedCents, retryPayout, runTotalCents, simulatedProviderOutcome, stuckDays, type Payout, type PayoutRun } from "./run";
+import { payOutRun, reservedCents, retryPayout, runStatus, runTotalCents, simulatedProviderOutcome, stuckDays, type Payout, type PayoutRun } from "./run";
 
 const at = new Date("2026-12-20T10:00:00Z");
 const by = { id: "staff-a", name: "Alex (staff, A)" };
 const payout = (over: Partial<Payout>): Payout => ({ id: "p1", reference: "PO-0007", recipientId: "r1", recipientName: "Amina", amountCents: 10_000, route: "swift-simulated", country: "UG", state: "planned", ...over });
 const run = (...payouts: Payout[]): PayoutRun => ({ id: "run1", reference: "RUN-0003", amountEachCents: 10_000, createdAt: at.toISOString(), createdBy: "staff-a", payouts });
 const secret = new Map([["p1", { token: "t", code: "123456" }]]);
+
+describe("one run status for the list and the run page", () => {
+  const states = (...s: Payout["state"][]) => runStatus(run(...s.map((state, i) => payout({ id: `p${i}`, state }))));
+  it("counts only sent payouts as confirmable", () => {
+    expect(states("confirmed", "paid_out", "failed", "stuck", "blocked")).toEqual({ kind: "sent", confirmed: 1, count: 2 });
+    expect(states("paid_out", "planned")).toEqual({ kind: "planned" });
+  });
+  it("names the state when nothing was sent", () => {
+    expect([states("failed", "blocked"), states("stuck"), states("blocked")]).toEqual([
+      { kind: "none_sent", state: "failed" },
+      { kind: "none_sent", state: "stuck" },
+      { kind: "none_sent", state: "blocked" },
+    ]);
+  });
+});
 
 describe("US-09 failed or stuck payouts: retry or switch route", () => {
   it("the simulated provider fails details ending 0000 and holds those ending 9999", () => {

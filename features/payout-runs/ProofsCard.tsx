@@ -25,6 +25,7 @@ export async function ProofsCard({
   sensitiveRecipients: ReadonlySet<string>;
 }) {
   const t = await getTranslations({ locale, namespace: "Proofs" });
+  const tc = await getTranslations({ locale, namespace: "Reconcile" });
   const format = await getFormatter({ locale });
   const when = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" });
   const paid = run.payouts.filter((p) => p.paidOutAt && (p.state === "paid_out" || p.state === "confirmed"));
@@ -87,7 +88,10 @@ export async function ProofsCard({
                 </ul>
               ) : null}
               {p.phoneCheck ? (
-                <p className="m-0 text-sm">{t("phoneDone", { by: p.phoneCheck.byName, at: when(p.phoneCheck.at), note: p.phoneCheck.note })}</p>
+                <p className="m-0 text-sm" data-testid={`phone-${p.reference}`}>
+                  {t("phoneDone", { by: p.phoneCheck.byName, at: when(p.phoneCheck.at), outcome: tc(`outcomes.${p.phoneCheck.outcome ?? "received"}`) })}
+                  {p.phoneCheck.note ? ` (${p.phoneCheck.note})` : null}
+                </p>
               ) : null}
               {canPayOut ? (
                 <details>

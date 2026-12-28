@@ -129,6 +129,11 @@ export function needsReview(c: ReviewCase): boolean {
   return c.provider.status !== "approved" || c.account !== "active" || awaitsPublishing(c);
 }
 
+/** OC has decided: the account is closed, or active with nothing left to publish. Still listed, no longer an open case. */
+export function isDecided(c: ReviewCase): boolean {
+  return needsReview(c) && (c.account === "closed" || (c.account === "active" && !awaitsPublishing(c)));
+}
+
 export type DecisionRefusal = "provider_rejected" | "already_active" | "account_closed" | "note_missing" | "not_in_review" | "not_publishable";
 
 /** Which decisions the OC admin can take on this case right now. */

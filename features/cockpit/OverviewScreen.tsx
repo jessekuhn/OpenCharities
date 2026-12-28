@@ -1,6 +1,5 @@
 import { Ban } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { Card } from "@/components/brand";
 import { fundraiserName } from "@/features/auth";
 import { FirstRunCard } from "@/features/first-run";
 import { VerificationCard } from "@/features/registration";
@@ -29,10 +28,6 @@ export async function OverviewScreen({ locale, fundraiserId, denied, notice, can
       ) : null}
       <VerificationCard locale={locale} fundraiserId={fundraiserId} canSimulate={canSimulate} notice={notice} />
       <FirstRunCard locale={locale} fundraiserId={fundraiserId} notice={notice} />
-      <Card accent="blue" className="grid gap-2">
-        <h2>{t("howTitle")}</h2>
-        <p className="m-0">{t("howText")}</p>
-      </Card>
     </>
   );
 }

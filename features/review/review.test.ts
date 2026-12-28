@@ -6,7 +6,7 @@ import { isOcAdmin } from "@/features/auth/accounts";
 import { createStoreTeamRepository } from "@/features/auth/team";
 import { createJsonFileStore } from "@/lib/store/json-file-store";
 import en from "@/messages/en.json";
-import { allowedActions, decide, needsReview, SEED_CASES, type ReviewCase } from "./cases";
+import { allowedActions, decide, isDecided, needsReview, SEED_CASES, type ReviewCase } from "./cases";
 import { createStoreReviewRepository } from "./repository";
 
 const at = new Date("2026-12-19T12:00:00Z");
@@ -17,6 +17,15 @@ const ids = { decisionId: "d1" };
 describe("US-19 review rules", () => {
   it("queues only accounts the provider did not settle", () => {
     expect(SEED_CASES.filter(needsReview).map((c) => c.fundraiserId)).toEqual(["fundraiser-c", "fundraiser-d"]);
+  });
+
+  it("an activated or closed account is decided, not an open case; asking to resubmit keeps it open", () => {
+    const after = (action: "activated" | "closed" | "resubmission_requested") => {
+      const r = decide(seed("fundraiser-d"), { action, note: "Checked." }, admin, ids, at);
+      if (!r.ok) throw new Error(r.refusal);
+      return isDecided(r.case);
+    };
+    expect([after("activated"), after("closed"), after("resubmission_requested"), isDecided(seed("fundraiser-c")), isDecided(seed("fundraiser-a"))]).toEqual([true, true, false, false, false]);
   });
 
   it("never activates an account the provider rejected", () => {
