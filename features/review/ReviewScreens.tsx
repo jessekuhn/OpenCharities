@@ -6,7 +6,7 @@ import { Card } from "@/components/brand";
 import { fundraiserName } from "@/features/auth";
 import { Link } from "@/i18n/routing";
 import { decideAction } from "./actions";
-import { allowedActions, needsReview, type AccountStatus, type ProviderStatus } from "./cases";
+import { allowedActions, isDecided, needsReview, type AccountStatus, type ProviderStatus } from "./cases";
 import { getReviewRepository } from "./get-repository";
 
 const PROVIDER_TONE: Record<ProviderStatus, string> = { pending: "info", approved: "success", review: "warning", rejected: "risk" };
@@ -20,7 +20,8 @@ export async function ReviewQueueScreen({ locale }: { locale: string }) {
   const t = await getTranslations({ locale, namespace: "Review" });
   const format = await getFormatter({ locale });
   const cases = await getReviewRepository().all();
-  const open = cases.filter(needsReview);
+  const open = cases.filter((c) => needsReview(c) && !isDecided(c));
+  const decided = cases.filter(isDecided);
   const settled = cases.filter((c) => !needsReview(c) && c.provider.status !== "pending");
   const waiting = cases.filter((c) => c.provider.status === "pending");
 
@@ -76,6 +77,18 @@ export async function ReviewQueueScreen({ locale }: { locale: string }) {
           </div>
         )}
       </Card>
+      {decided.length > 0 ? (
+        <Card accent="lavender" className="grid gap-2" data-testid="review-decided">
+          <h2>{t("decidedTitle")}</h2>
+          <ul className="m-0 grid gap-1 pl-5">
+            {decided.map((c) => (
+              <li key={c.fundraiserId}>
+                <Link href={`/review/${c.fundraiserId}`}>{fundraiserName(c.fundraiserId)}</Link> · {t(`account.${c.account}`)}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
       <Card accent="mint" className="grid gap-2">
         <h2>{t("settledTitle")}</h2>
         <p className="m-0 text-sm">{settled.map((c) => fundraiserName(c.fundraiserId)).join(", ") || "–"}</p>

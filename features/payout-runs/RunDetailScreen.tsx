@@ -17,7 +17,7 @@ import { QuoteTable } from "./QuoteTable";
 import { getPayoutRunRepository } from "./get-repository";
 import { PotSummary } from "./PotSummary";
 import { AttentionCard } from "./AttentionCard";
-import { availableRoutes, formatCode, runTotalCents, stuckDays, type PayoutRoute, type PayoutState } from "./run";
+import { availableRoutes, formatCode, runStatus, runTotalCents, stuckDays, type PayoutRoute, type PayoutState } from "./run";
 import { chooseRouteAction } from "./route-actions";
 import { TransferStepsCard } from "./TransferStepsCard";
 
@@ -30,7 +30,7 @@ const NOTICES = ["paid_out", "paid_out_some_blocked", "all_blocked_now", "paid_o
   // US-26
   "route_changed", "route_locked", "route_not_available",
   // US-09
-  "retried", "moved", "retry_insufficient", "retry_not_possible"] as const;
+  "retried", "moved", "retry_insufficient", "retry_blocked", "retry_not_possible"] as const;
 const GOOD_NOTICES: readonly string[] = ["paid_out", "paid_out_some_blocked", "paid_out_some_failed", "document_added", "phone_recorded", "days_simulated", "document_shared", "document_hidden", "route_changed", "retried", "moved"];
 
 /**
@@ -66,7 +66,7 @@ export async function RunDetailScreen({
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host") ?? "localhost:3001"}`;
   const planned = run.payouts.filter((p) => p.state === "planned").length;
-  const confirmed = run.payouts.filter((p) => p.state === "confirmed").length;
+  const status = runStatus(run);
   const blocked = run.payouts.filter((p) => p.state === "blocked").length;
   const shownNotice = NOTICES.find((n) => n === notice);
   const proofToken = await getProofLinkIndex().existing({ fundraiserId, runId: run.id });
@@ -151,7 +151,7 @@ export async function RunDetailScreen({
           </p>
         ) : (
           <p className="m-0 text-sm" data-testid="run-confirmed-count">
-            {t("confirmedCount", { confirmed, count: run.payouts.length - blocked })}
+            {status.kind === "sent" ? t("confirmedCount", { confirmed: status.confirmed, count: status.count }) : t("noneSent")}
           </p>
         )}
       </Card>

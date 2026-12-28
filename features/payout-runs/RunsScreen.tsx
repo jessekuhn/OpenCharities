@@ -8,13 +8,17 @@ import { Link } from "@/i18n/routing";
 import { CreateRunForm } from "./CreateRunForm";
 import { getPayoutRunRepository } from "./get-repository";
 import { PotSummary } from "./PotSummary";
-import { runTotalCents } from "./run";
+import { runStatus, runTotalCents, type PayoutRun } from "./run";
 
 /** US-04: plan a payout run from the pot and the recipient list; earlier runs below. */
 export async function RunsScreen({ locale, fundraiserId }: { locale: string; fundraiserId: string }) {
   await connection();
   const t = await getTranslations({ locale, namespace: "Runs" });
   const format = await getFormatter({ locale });
+  const statusText = (run: PayoutRun) => {
+    const s = runStatus(run);
+    return s.kind === "sent" ? t("confirmedCount", { confirmed: s.confirmed, count: s.count }) : t(`states.${s.kind === "planned" ? "planned" : s.state}`);
+  };
   const [recipients, runs, check] = await Promise.all([
     getRecipientRepository(fundraiserId).list(),
     getPayoutRunRepository(fundraiserId).list(),
@@ -85,14 +89,7 @@ export async function RunsScreen({ locale, fundraiserId }: { locale: string; fun
                     <td>{format.dateTime(new Date(run.createdAt), { dateStyle: "medium", timeStyle: "short" })}</td>
                     <td>{t("payoutCount", { count: run.payouts.length })}</td>
                     <td>
-                      {run.payouts.some((p) => p.state === "planned")
-                        ? t("states.planned")
-                        : run.payouts.every((p) => p.state === "blocked" || p.state === "failed")
-                          ? t("states.blocked")
-                          : t("confirmedCount", {
-                            confirmed: run.payouts.filter((p) => p.state === "confirmed").length,
-                            count: run.payouts.filter((p) => p.state !== "blocked" && p.state !== "failed").length,
-                          })}
+                      {statusText(run)}
                       {/* US-09: failed or stuck payouts are flagged here too, so their money does not sit unseen. */}
                       {run.payouts.some((p) => p.state === "failed" || p.state === "stuck") ? (
                         <span className="oc-badge ml-2" data-tone="risk" data-testid={`attention-${run.reference}`}>
