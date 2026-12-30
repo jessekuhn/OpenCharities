@@ -1,6 +1,6 @@
 {
   "name": "innsbruck-template",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "OpenCharities starter for University of Innsbruck student prototypes",
   "engines": {
@@ -13,7 +13,9 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "demo:reset": "node --env-file-if-exists=.env.local scripts/reset-data.mjs",
+    "data:clear": "node --env-file-if-exists=.env.local scripts/reset-data.mjs --empty"
   },
   "dependencies": {
     "lucide-react": "^1.66.0",

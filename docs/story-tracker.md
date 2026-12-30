@@ -33,10 +33,10 @@ US-18 is a standing rule, not a one-off story. Every later story is checked agai
 | US-18 Test mode, live keys refused (Must) | done | `feature/US-18-test-mode` | `features/test-mode`, `features/payment-settings`, `lib/config/live-keys.ts`, `instrumentation.ts` | `features/payment-settings/check.test.ts`, `features/payment-settings/repository.test.ts`, `lib/config/live-keys.test.ts`, `features/test-mode/fence.test.ts`, `app/messages-parity.test.ts` |
 | US-01 Sign in to the fundraiser workspace (Must) | done (v0.1) | `feature/US-01-sign-in` | `features/auth`, `app/[locale]/sign-in`, per-fundraiser `features/payment-settings/repository.ts` | `features/auth/auth.test.ts`, `features/auth/guard.test.ts`, `features/payment-settings/repository.test.ts` |
 | US-02 Funded pot and balance (Must) | done (v0.1) | `feature/US-02-funded-pot` | `features/pot`, `app/[locale]/(cockpit)/pot` | `features/pot/pot.test.ts` |
-| US-03 Manage recipients, one by one or by CSV (Must) | in review | `feature/US-03-recipients` | `features/recipients`, `app/[locale]/(cockpit)/recipients` | `features/recipients/recipients.test.ts` |
-| US-04 Create a payout run (Must) | in review | `feature/US-04-payout-runs` | `features/payout-runs`, `app/[locale]/(cockpit)/runs`, reserved/available on `features/pot/PotScreen.tsx` | `features/payout-runs/payout-runs.test.ts` |
-| US-13 Recipient confirms receipt in one step (Must) | in review | `feature/US-13-recipient-confirms` | `features/confirm-receipt`, `app/[locale]/confirm`, pay-out in `features/payout-runs` | `features/payout-runs/confirm.test.ts`, `features/auth/guard.test.ts` |
-| US-33 Invite staff, assign roles, remove access (Must) | in review | `feature/US-33-team-roles` | `features/auth/roles.ts`, `features/auth/team.ts`, `features/team`, `app/[locale]/(cockpit)/team`, `app/[locale]/invite` | `features/auth/team.test.ts`, `features/auth/auth.test.ts`, `features/auth/guard.test.ts` |
+| US-03 Manage recipients, one by one or by CSV (Must) | done | `feature/US-03-recipients` | `features/recipients`, `app/[locale]/(cockpit)/recipients` | `features/recipients/recipients.test.ts` |
+| US-04 Create a payout run (Must) | done | `feature/US-04-payout-runs` | `features/payout-runs`, `app/[locale]/(cockpit)/runs`, reserved/available on `features/pot/PotScreen.tsx` | `features/payout-runs/payout-runs.test.ts` |
+| US-13 Recipient confirms receipt in one step (Must) | done | `feature/US-13-recipient-confirms` | `features/confirm-receipt`, `app/[locale]/confirm`, pay-out in `features/payout-runs` | `features/payout-runs/confirm.test.ts`, `features/auth/guard.test.ts` |
+| US-33 Invite staff, assign roles, remove access (Must) | done | `feature/US-33-team-roles` | `features/auth/roles.ts`, `features/auth/team.ts`, `features/team`, `app/[locale]/(cockpit)/team`, `app/[locale]/invite` | `features/auth/team.test.ts`, `features/auth/auth.test.ts`, `features/auth/guard.test.ts` |
 | US-05 Block unverified or restricted recipients, countries, regions (Must) | done | `feature/US-05-restrictions` | `features/restrictions`, `features/recipients` (verified, region), `features/payout-runs` (blocked state), `app/[locale]/(cockpit)/restrictions` | `features/restrictions/restrictions.test.ts`, `features/payout-runs/*.test.ts` |
 | US-14 Hide sensitive recipients from donors and public proof (Must) | done | `feature/US-14-sensitive-recipients` | `features/proof`, `features/recipients` (sensitive flag), `app/[locale]/proof/[token]` | `features/proof/proof.test.ts` |
 | US-19 OC review queue for provider-rejected or held accounts (Must) | done | `feature/US-19-review-queue` | `features/review`, `features/auth` (OC admin, demo fundraisers C and D), `app/[locale]/(cockpit)/review` | `features/review/review.test.ts`, `features/auth/guard.test.ts` |
@@ -56,7 +56,8 @@ US-18 is a standing rule, not a one-off story. Every later story is checked agai
 | US-21 Self-registration; active as soon as the provider approves; individuals' projects published by OC (Should) | done | `feature/US-21-self-registration` | `features/registration`, `features/auth/registered.ts`, `features/review/cases.ts` (pending, published), `app/[locale]/register` | `features/registration/registration.test.ts` |
 | US-09 Failed or stuck payouts flagged with reason; retry or switch route, same reference (Should) | done | `feature/US-09-failed-payouts` | `features/payout-runs` (run.ts: stuck, retryPayout; retry-actions.ts; AttentionCard.tsx; RunsScreen flag) | `features/payout-runs/retry.test.ts` |
 | US-11 Reconciliation: matched vs awaiting confirmation; random phone-check sample with recorded call results (Should) | done | `feature/US-11-reconciliation` | `features/payout-runs` (reconcile.ts, reconcile-actions.ts, ReconciliationScreen.tsx; proofs.ts call outcome), `app/[locale]/(cockpit)/runs/[id]/reconciliation` | `features/payout-runs/reconcile.test.ts` |
-| US-17 Shareable proof link without login: references, amounts, states, proof types, no personal data, no actions (Could) | in review | `feature/US-17-proof-link` | `features/proof` (proof.ts, ProofScreen.tsx), `app/[locale]/proof/[token]/page.tsx`, `features/donations` (load.ts, DonorScreens.tsx), `features/payout-runs/actions.ts` | `features/proof/proof.test.ts` |
+| US-17 Shareable proof link without login: references, amounts, states, proof types, no personal data, no actions (Could) | done | `feature/US-17-proof-link` | `features/proof` (proof.ts, ProofScreen.tsx), `app/[locale]/proof/[token]/page.tsx`, `features/donations` (load.ts, DonorScreens.tsx), `features/payout-runs/actions.ts` | `features/proof/proof.test.ts` |
+| Not built (all Could): US-08, US-16, US-24 (partly covered by US-22), US-28, US-31, US-34 | not planned | – | see "Known gaps" in `HANDOVER.md` | – |
 
 ## Manual tests
 
@@ -401,6 +402,12 @@ Test details: an IBAN, wallet address or mobile number ending in **0000** makes 
 4. **Connect from the builder.** Click **Connect** next to the grey Kotani Pay and finish. Expected: back in the builder; Kotani Pay can be used, and with it Cash pickup.
 5. **Pay out.** Expected: the transfer steps name the providers. If a planned provider was disconnected, the run says "No working route yet" and pay-out is refused.
 
+### v1.0 demo data
+
+1. **Prepare the demo.** With the app running, run `npm run demo:reset`. Expected: "Demo data is ready" and where the old data is kept; the page asks you to sign in again. Fundraiser A has €290.00, eight recipients and two runs.
+2. **Demo script.** Go through `docs/demo-script.md`. Expected: every step works as written; after step 10 the donor sees "10% proven".
+3. **Clear.** Run `npm run data:clear`. Expected: all workspaces start as on the first day (B is empty, E has its demo workspace), and another backup exists.
+
 ## How to run any version
 
 ```powershell
@@ -408,7 +415,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3001/en. The module starts at http://localhost:3001/en/overview. Data the module saves lives in `.data/` (git-ignored); delete that folder to start from a clean state.
+Open http://localhost:3001/en. The module starts at http://localhost:3001/en/overview. Data the module saves lives in `.data/` (git-ignored). `npm run data:clear` starts from a clean state, `npm run demo:reset` prepares the demo (`docs/demo-script.md`); both keep the old data in `.data-backups/`.
 
 Automated checks (all four must pass before a pull request is merged):
 

@@ -16,10 +16,10 @@ function git(args: string): string {
 /**
  * Version shown in the test-mode bar: the latest tag (or "dev" before the first one),
  * the user story (from the branch name, else the latest "US-xx:" commit), the commit
- * and its time. Read once when `npm run dev` / `npm run build` starts.
+ * and its time. On a tagged commit "release" replaces the story. Read once when `npm run dev` / `npm run build` starts.
  */
 const branch = git("rev-parse --abbrev-ref HEAD");
-const story = branch.match(/US-\d{2}/)?.[0] ?? git("log -50 --format=%s").match(/\bUS-\d{2}\b/)?.[0] ?? "";
+const story = git("describe --tags --exact-match HEAD") ? "release" : (branch.match(/US-\d{2}/)?.[0] ?? git("log -50 --format=%s").match(/\bUS-\d{2}\b/)?.[0] ?? "");
 
 const nextConfig: NextConfig = {
   // US-27: proof documents up to 5 MB are uploaded through a server action.
