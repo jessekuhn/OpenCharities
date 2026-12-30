@@ -15,6 +15,8 @@ export interface TransferStep {
   simulated: true;
   amountMinor: number;
   currency: string;
+  /** The provider that carries out this step, when one is stored. */
+  providerId?: string;
   /** 1 EUR = rate / 10,000 units of the step's currency. */
   rate?: number;
   /** Fee of this step, in euro cents. */
@@ -36,7 +38,7 @@ export function simulatedTxId(seed: string): string {
 
 const usdc = (eurCents: number) => Math.floor((eurCents * SIMULATED_RATES.USDC * 2 + 10_000) / 20_000);
 
-export function transferSteps(payout: Pick<Payout, "id" | "reference" | "route">, s: Settlement): TransferStep[] | null {
+export function transferSteps(payout: Pick<Payout, "id" | "reference" | "route" | "walletId" | "offrampId" | "destination">, s: Settlement): TransferStep[] | null {
   const offramp = payout.route === "stablecoin-offramp-simulated";
   if (payout.route !== "wallet-testnet-simulated" && !offramp) return null;
   const fee = (kind: string) => s.fees.filter((f) => f.kind === kind).reduce((sum, f) => sum + f.cents, 0);
@@ -46,10 +48,11 @@ export function transferSteps(payout: Pick<Payout, "id" | "reference" | "route">
   const base = { status: "completed" as const, simulated: true as const };
   const steps: TransferStep[] = [
     { ...base, kind: "eur_debited", reference: ref(1), amountMinor: s.sentCents, currency: "EUR" },
-    { ...base, kind: "converted_to_stablecoin", reference: ref(2), amountMinor: usdc(s.sentCents - conversion), currency: "USDC", rate: SIMULATED_RATES.USDC, feeCents: conversion },
+    { ...base, kind: "converted_to_stablecoin", ...(payout.walletId ? { providerId: payout.walletId } : {}), reference: ref(2), amountMinor: usdc(s.sentCents - conversion), currency: "USDC", rate: SIMULATED_RATES.USDC, feeCents: conversion },
     {
       ...base,
       kind: offramp ? "sent_to_offramp" : "sent_to_wallet",
+      ...(offramp && payout.offrampId ? { providerId: payout.offrampId } : {}),
       reference: ref(3),
       amountMinor: offramp ? usdc(s.sentCents - conversion - network) : s.landedMinor,
       currency: "USDC",
@@ -57,6 +60,6 @@ export function transferSteps(payout: Pick<Payout, "id" | "reference" | "route">
       txId: simulatedTxId(payout.id),
     },
   ];
-  if (offramp) steps.push({ ...base, kind: "converted_to_local", reference: ref(4), amountMinor: s.landedMinor, currency: s.currency, rate: s.rate, feeCents: fee("offramp") });
+  if (offramp) steps.push({ ...base, kind: "converted_to_local", ...(payout.offrampId ? { providerId: payout.offrampId } : {}), reference: ref(4), amountMinor: s.landedMinor, currency: s.currency, rate: s.rate, feeCents: fee("offramp") });
   return steps;
 }

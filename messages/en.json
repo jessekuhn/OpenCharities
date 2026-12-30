@@ -444,7 +444,8 @@
       "retry_blocked": "Refused: this recipient is not verified or is on a restriction list, so the payout would be blocked. Changed details reset the verification: have the recipient verified on the Recipients screen, then try again.",
       "routes_unchanged": "No route was changed.",
       "routes_some_refused": "Some routes were not saved: the payout is no longer planned, or the route is not possible for the recipient's payout details. The others were saved.",
-      "account_short": "Refused: no single account holds enough for each payout. An administrator can move money between accounts under Settings → Payment settings."
+      "account_short": "Refused: no single account holds enough for each payout. An administrator can move money between accounts under Settings → Payment settings.",
+      "route_not_ready": "Refused: at least one payout has no working route. Choose another route, or connect the missing provider."
     },
     "smsTitle": "Simulated SMS to recipients",
     "smsText": "No real SMS is sent. In the real system each recipient would get this message. Open a link (or enter a code) to act as the recipient.",
@@ -501,16 +502,22 @@
     "reconcileLink": "Reconciliation and phone checks",
     "noneSent": "No payout of this run has been sent. The reasons are shown below.",
     "saveRoutes": "Save all routes",
-    "saveRoutesHint": "Saves every route you changed above. The quote follows after saving.",
+    "saveRoutesHint": "Saves every route you changed above. The route builder shows the steps as boxes.",
     "routeReasonsTitle": "Other routes",
     "routeReasons": {
       "no_iban": "no IBAN on file",
       "no_wallet": "no wallet address on file",
       "no_mobile": "no mobile-money number on file",
-      "no_bank_or_mobile": "needs an IBAN or a mobile-money number",
+      "no_bank_or_mobile": "no connected provider pays to this recipient's details in {country}",
       "sepa_country": "not needed in {country}: a SEPA transfer pays euros directly",
-      "no_coverage": "no provider with verified data for {country}"
-    }
+      "no_coverage": "no provider with verified data for {country}",
+      "connect_provider": "connect a provider first ({providers})"
+    },
+    "openRouteBuilder": "Open route builder",
+    "chooseRoute": "Choose a route",
+    "routeNeedsConnection": "{provider}: not connected",
+    "routeNotReady": "No working route yet",
+    "connectProviders": "Connect more providers"
   },
   "Confirm": {
     "_review": "First-pass copy by Group 5, to be reviewed by the team.",
@@ -1318,5 +1325,69 @@
     "mainAccount": "main account",
     "accountNotConnected": "not connected",
     "noAccounts": "No money account is connected yet."
+  },
+  "RouteBuilder": {
+    "back": "← Back to {reference}",
+    "title": "Route builder",
+    "lead": "Set how the money reaches your recipients: connect the steps from your account to the recipient.",
+    "notices": {
+      "route_changed": "Route saved.",
+      "routes_unchanged": "Nothing changed: this route was already saved, or no recipient was chosen.",
+      "routes_some_refused": "Not saved for every recipient: a payout is no longer planned, or the route does not work for the recipient.",
+      "connected": "Provider connected. You can use it in your routes now."
+    },
+    "nothingPlanned": "This run has no planned payouts, so there is no route to change.",
+    "recipientsTitle": "1. Choose recipients",
+    "recipientsText": "The route you build is used for everyone you tick.",
+    "selectAll": "Select all",
+    "selectNone": "Select none",
+    "now": "Now: {steps}",
+    "noRoute": "No working route yet",
+    "works": "Works",
+    "boardTitle": "2. Build the route",
+    "boardText": "Click the boxes in order, or drag a line from one box to the next. Click a box in the line again to cut the line there.",
+    "startOver": "Start over",
+    "columns": {
+      "account": "From",
+      "wallet": "Your wallet",
+      "offramp": "Off-ramp provider",
+      "end": "Recipient gets it by"
+    },
+    "account": "Your account",
+    "ends": {
+      "bank": "Bank account",
+      "mobile": "Mobile money",
+      "cash": "Cash pickup",
+      "wallet": "Recipient's own wallet"
+    },
+    "alsoOfframp": "Also an off-ramp",
+    "notConnected": "not connected",
+    "connect": "Connect",
+    "connectNamed": "Connect {provider}",
+    "empty": "No steps yet",
+    "stablecoinVia": "Stablecoin: {steps}",
+    "status": {
+      "none": "Choose at least one recipient.",
+      "incomplete": "Good so far. Connect the next step.",
+      "valid": "{count, plural, one {This route works.} other {This route works for all # recipients.}}"
+    },
+    "invalidForSome": "This route does not work for {count} of {total} recipients. The reasons are in the list above.",
+    "save": "{count, plural, one {Save route} other {Save route for # recipients}}",
+    "reasons": {
+      "start_at_account": "Every route starts at your account.",
+      "no_account": "No money account is connected.",
+      "not_connected": "{provider} is not connected.",
+      "wallet_first": "Euros must become stablecoins first: go through one of your wallets.",
+      "cash_needs_offramp": "Cash pickup needs an off-ramp provider.",
+      "offramp_needed": "Stablecoins in your wallet need an off-ramp provider before they reach a bank account, mobile money or cash.",
+      "offramp_pays_local": "An off-ramp pays local currency, not stablecoins. Connect your wallet directly to the recipient's wallet.",
+      "provider_not_in_country": "{provider} does not serve {country}.",
+      "provider_not_to_destination": "{provider} does not pay out this way.",
+      "mobile_not_in_country": "Direct mobile money is not available in {country}.",
+      "no_iban": "This recipient has no IBAN on file.",
+      "no_wallet": "This recipient has no wallet address on file.",
+      "no_mobile": "This recipient has no mobile-money number on file.",
+      "wrong_order": "These steps cannot follow each other."
+    }
   }
 }

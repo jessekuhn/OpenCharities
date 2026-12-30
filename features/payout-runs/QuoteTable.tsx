@@ -1,5 +1,6 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import { moneyIn, type MoneyOptions } from "./money";
+import { getStepNames } from "./route-text";
 import type { Payout } from "./run";
 import { formatRate, settle } from "./settlement";
 
@@ -10,6 +11,7 @@ import { formatRate, settle } from "./settlement";
  */
 export async function QuoteTable({ locale, payouts, at }: { locale: string; payouts: readonly Payout[]; at: Date }) {
   const t = await getTranslations({ locale, namespace: "Runs" });
+  const names = await getStepNames(locale);
   const format = await getFormatter({ locale });
   const num = (v: number, o: MoneyOptions) => format.number(v, o);
   const day = format.dateTime(at, { dateStyle: "medium", timeZone: "UTC" });
@@ -36,7 +38,10 @@ export async function QuoteTable({ locale, payouts, at }: { locale: string; payo
                   <code>{p.reference}</code>
                 </td>
                 <td>{p.recipientName}</td>
-                <td>{t(`routes.${p.route}`)}</td>
+                <td>
+                  {t(`routes.${p.route}`)}
+                  {p.walletId ? <span className="oc-muted block text-sm">{names(p).join(" → ")}</span> : null}
+                </td>
                 <td className="text-right tabular-nums">{moneyIn(num, q.sentCents, "EUR")}</td>
                 <td>
                   <ul className="m-0 list-none p-0 text-sm">

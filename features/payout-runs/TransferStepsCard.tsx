@@ -1,5 +1,6 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Card } from "@/components/brand";
+import { enabledProvider } from "@/features/payment-settings/providers";
 import { moneyIn, type MoneyOptions } from "./money";
 import type { Payout } from "./run";
 import { formatRate, normalizeSettlement } from "./settlement";
@@ -30,7 +31,11 @@ export async function TransferStepsCard({ locale, payouts }: { locale: string; p
           <ol className="m-0 grid gap-2 pl-5">
             {steps.map((s) => (
               <li key={s.reference} data-testid={`step-${s.reference}`}>
-                <span className="font-semibold">{t(`kinds.${s.kind}`)}</span>: {moneyIn(num, s.amountMinor, s.currency)}
+                <span className="font-semibold">
+                  {t(`kinds.${s.kind}`)}
+                  {s.providerId ? ` (${enabledProvider(s.providerId)?.name ?? s.providerId})` : ""}
+                </span>
+                : {moneyIn(num, s.amountMinor, s.currency)}
                 <span className="oc-badge ml-2" data-tone="success">
                   {t("completed")}
                 </span>

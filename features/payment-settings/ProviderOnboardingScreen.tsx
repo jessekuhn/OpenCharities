@@ -7,7 +7,7 @@ import { finishConnectAction } from "./connect-actions";
 import { enabledProvider } from "./providers";
 
 /** US-22: the provider's onboarding, simulated. Only providers on OC's enabled list have one. */
-export async function ProviderOnboardingScreen({ locale, fundraiserId, providerId }: { locale: string; fundraiserId: string; providerId: string }) {
+export async function ProviderOnboardingScreen({ locale, fundraiserId, providerId, returnTo }: { locale: string; fundraiserId: string; providerId: string; returnTo?: string }) {
   const provider = enabledProvider(providerId);
   if (!provider) notFound();
   const t = await getTranslations({ locale, namespace: "Providers" });
@@ -30,7 +30,7 @@ export async function ProviderOnboardingScreen({ locale, fundraiserId, providerI
           <dt className="font-semibold">{t("permissionsLabel")}</dt>
           <dd className="m-0">{provider.roles.map((r) => t(`permissions.${r}`)).join(" ")}</dd>
         </dl>
-        <form action={finishConnectAction.bind(null, provider.id)} className="flex flex-wrap items-center gap-4">
+        <form action={finishConnectAction.bind(null, provider.id, returnTo)} className="flex flex-wrap items-center gap-4">
           <Button type="submit">{t("finish")}</Button>
           <Link href="/settings/payments">{t("cancel")}</Link>
         </form>

@@ -31,7 +31,7 @@ describe("US-22 connect a payment account", () => {
     const repo = createStoreProviderConnectionRepository(createJsonFileStore(dir), "fundraiser-b");
     expect(await repo.connect("paypal", "Bo", at)).toBeNull();
     expect(await repo.get()).toEqual({ list: [], mainAccountId: null });
-    expect(await repo.connect("mollie-connect", "Bo", at)).toMatchObject({ state: "connected", providerId: "mollie-connect", accountRef: "acct_sim_fundraiser-b", connectedBy: "Bo" });
+    expect(await repo.connect("mollie-connect", "Bo", at)).toMatchObject({ state: "connected", providerId: "mollie-connect", accountRef: "acct_sim_mollie_fundraiser-b", connectedBy: "Bo" });
     expect(mainAccount(await repo.get())?.name).toMatch(/Mollie/); // the first money account is the main one
     expect((await repo.disconnect("mollie-connect", "Bo", at))?.state).toBe("disconnected");
     expect(isConnected(await repo.get())).toBe(false);

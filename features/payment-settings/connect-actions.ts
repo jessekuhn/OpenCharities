@@ -15,18 +15,25 @@ import { connectedProviders, enabledProvider, firstAccountId } from "./providers
 
 const PATH = "/settings/payments";
 
+/** Only a run's route builder may be returned to after connecting; anything else goes to the settings. */
+const RETURN_TO = /^\/runs\/[a-z0-9-]+\/routes$/;
+
 async function back(notice: string, name = "") {
   revalidatePath("/[locale]/(cockpit)", "layout");
   return redirect({ href: { pathname: PATH, query: { notice, ...(name ? { name } : {}) } }, locale: await getLocale() });
 }
 
 /** US-22: finishes the (simulated) provider onboarding; only enabled providers, only approved accounts. */
-export async function finishConnectAction(providerId: string): Promise<void> {
+export async function finishConnectAction(providerId: string, returnTo = ""): Promise<void> {
   const locale = await getLocale();
   const staff = await requireStaff(locale, PATH, "manage_payment_settings");
   if (!enabledProvider(providerId)) return back("provider_not_enabled");
   if (!(await isAccountActive(staff.fundraiserId))) return back("account_inactive");
   await getProviderConnectionRepository(staff.fundraiserId).connect(providerId, staff.name, new Date());
+  if (RETURN_TO.test(returnTo)) {
+    revalidatePath("/[locale]/(cockpit)", "layout");
+    return redirect({ href: { pathname: returnTo, query: { notice: "connected" } }, locale });
+  }
   return back("connected", providerId);
 }
 
