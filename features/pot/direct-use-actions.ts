@@ -6,10 +6,12 @@ import { requireStaff } from "@/features/auth";
 import { storeDocument } from "@/features/payout-runs/documents";
 import { getPayoutRunRepository } from "@/features/payout-runs/get-repository";
 import { reservedCents } from "@/features/payout-runs/run";
+import { loadAccounts } from "@/features/payment-settings/accounts";
 import { isAccountActive } from "@/features/review/get-repository";
 import { redirect } from "@/i18n/routing";
 import { getRefusedLiveKeyNames } from "@/lib/config";
 import { getPotRepository } from "./get-repository";
+import { assignAccounts } from "./accounts";
 import { balanceCents, parseDirectUse, type Receipt } from "./ledger";
 
 const text = (formData: FormData, name: string) => {
@@ -46,7 +48,10 @@ export async function recordDirectUseAction(formData: FormData): Promise<void> {
   if (!file.ok) return back(file.problem);
   const reserved = reservedCents(await getPayoutRunRepository(staff.fundraiserId).list());
   const use = file.receipt ? { ...parsed.use, receipt: file.receipt } : parsed.use;
-  const added = await getPotRepository(staff.fundraiserId).addDirectUse(parsed.cents, use, staff.accountId, now, (m) => balanceCents(m) - reserved);
+  const { balances, order } = await loadAccounts(staff.fundraiserId);
+  const from = assignAccounts([{ amountCents: parsed.cents }], balances, order).assigned[0];
+  if (!from) return back(order.length === 0 ? "not_connected" : "above_account");
+  const added = await getPotRepository(staff.fundraiserId).addDirectUse(parsed.cents, use, staff.accountId, now, (m) => balanceCents(m) - reserved, from.accountId);
   if (!added) return back("above_available");
   return back(file.receipt ? "recorded" : "recorded_no_receipt", added.reference);
 }

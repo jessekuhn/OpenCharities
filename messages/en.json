@@ -49,8 +49,8 @@
   },
   "PaymentSettings": {
     "title": "Payment settings",
-    "lead": "This module only ever runs in test mode. A live key, the live mode or a live network is refused, and nothing changes.",
-    "currentTitle": "Current configuration",
+    "lead": "Connect the accounts and providers your organization uses. This module only ever runs in test mode: a live key, the live mode or a live network is refused.",
+    "currentTitle": "Test mode configuration",
     "mode": "Mode",
     "modeTest": "Test mode",
     "network": "Payout network",
@@ -128,7 +128,7 @@
     "testMode": "Test mode",
     "balanceNote": "Simulated euros only. No real money is held or moved.",
     "topUpTitle": "Simulated top-up",
-    "topUpText": "Adds simulated euros to the pot, as a donation payout would in the real system.",
+    "topUpText": "Adds simulated euros to your main account, as a donation payout would in the real system.",
     "amountLabel": "Amount in euros",
     "amountHint": "For example 10,000 or 2,500.50 (up to €1,000,000 per top-up).",
     "topUp": "Add simulated top-up",
@@ -140,7 +140,8 @@
       "amount_not_positive": "The amount must be more than €0.",
       "amount_too_large": "A single top-up can be at most €1,000,000.",
       "not_test_mode": "Refused: a live payment key is in the environment, so no money moves, not even simulated. Remove the key and restart the app.",
-      "account_inactive": "Refused: your account is not active, so the pot cannot be funded. See the note at the top of the page."
+      "account_inactive": "Refused: your account is not active, so the pot cannot be funded. See the note at the top of the page.",
+      "not_connected": "Refused: no money account is connected. An administrator can connect one under Settings → Payment settings."
     },
     "movementsTitle": "Movements",
     "noMovements": "No movements yet. Add a simulated top-up to fund the pot.",
@@ -153,7 +154,8 @@
       "top-up": "Simulated top-up",
       "payout": "Payout (simulated)",
       "donation": "Donation (simulated)",
-      "direct-use": "Direct use by the fundraiser"
+      "direct-use": "Direct use by the fundraiser",
+      "transfer": "Transfer between accounts"
     },
     "reserved": "Reserved for planned payouts: {amount}",
     "available": "Available for new runs: {amount}",
@@ -204,9 +206,17 @@
         "document_too_large": "The receipt is larger than 5 MB. Nothing was recorded.",
         "document_type": "The receipt must be a PDF, JPG or PNG file (checked by content). Nothing was recorded.",
         "document_missing": "Please choose a receipt file.",
-        "not_found": "This direct use was not found or already has a receipt."
+        "not_found": "This direct use was not found or already has a receipt.",
+        "not_connected": "Refused: no money account is connected.",
+        "above_account": "Refused: no single account holds this much. Move money between your accounts under Payment settings first."
       }
-    }
+    },
+    "accountsTitle": "In your accounts",
+    "mainAccount": "main account",
+    "notConnected": "not connected",
+    "noAccount": "No money account is connected, so no donation can arrive. An administrator can connect one under Settings → Payment settings.",
+    "transferLine": "{from} → {to}",
+    "transferAmount": "{amount} moved"
   },
   "Recipients": {
     "_review": "First-pass copy by Group 5, to be reviewed by the team.",
@@ -433,7 +443,8 @@
       "retry_not_possible": "Refused: only a failed or stuck payout can be retried.",
       "retry_blocked": "Refused: this recipient is not verified or is on a restriction list, so the payout would be blocked. Changed details reset the verification: have the recipient verified on the Recipients screen, then try again.",
       "routes_unchanged": "No route was changed.",
-      "routes_some_refused": "Some routes were not saved: the payout is no longer planned, or the route is not possible for the recipient's payout details. The others were saved."
+      "routes_some_refused": "Some routes were not saved: the payout is no longer planned, or the route is not possible for the recipient's payout details. The others were saved.",
+      "account_short": "Refused: no single account holds enough for each payout. An administrator can move money between accounts under Settings → Payment settings."
     },
     "smsTitle": "Simulated SMS to recipients",
     "smsText": "No real SMS is sent. In the real system each recipient would get this message. Open a link (or enter a code) to act as the recipient.",
@@ -839,7 +850,8 @@
       "not_test_mode": "Donations are switched off: a live payment key is in the environment.",
       "account_inactive": "This fundraiser cannot receive donations right now.",
       "unknown_fundraiser": "This fundraiser is not known.",
-      "not_published": "This project is not published yet: OpenCharities must approve a project started by an individual before it takes donations."
+      "not_published": "This project is not published yet: OpenCharities must approve a project started by an individual before it takes donations.",
+      "not_connected": "This fundraiser cannot receive donations yet: no money account is connected."
     }
   },
   "Donation": {
@@ -974,7 +986,7 @@
   },
   "FirstRun": {
     "title": "Your first payout run",
-    "lead": "Four steps, a few minutes. Each step opens the right screen; come back here to see what is next.",
+    "lead": "Five steps, a few minutes. Each step opens the right screen; come back here to see what is next.",
     "doneTitle": "First payout run done",
     "doneText": "Your run is paid out (simulated). Recipients confirm with the link or code from their SMS; follow it on the run page.",
     "doneLabel": "(done)",
@@ -1001,6 +1013,12 @@
         "title": "Pay it out",
         "text": "Open the run, check the quote (fees, what lands) and click Pay out.",
         "action": "Open the run and pay out"
+      },
+      "account": {
+        "title": "Connect a money account",
+        "text": "Donations land in this account, and payouts leave from it. An administrator connects it in the payment settings.",
+        "action": "Open payment settings",
+        "textDemo": "Donations land in this account, and payouts leave from it. The demo is already connected to Stripe (simulated)."
       }
     },
     "resetText": "Test mode: put this demo workspace back to its start (€3,000, three verified recipients, no runs) to repeat the timed first run.",
@@ -1009,35 +1027,93 @@
     "resetRefused": "Only the first-run demo workspace can be reset, and only in test mode."
   },
   "Providers": {
-    "title": "Payment account",
-    "lead": "Funds raised on OpenCharities reach an account in your organization's name, and OC instructs payouts through it. Connect one from the providers OC has enabled.",
     "connected": "Connected",
     "connectedMeta": "Account {account} · connected {when}",
     "disconnect": "Disconnect",
-    "disconnectHint": "While disconnected, no new payout run can be created and nothing can be paid out.",
-    "notConnected": "Not connected",
-    "notConnectedText": "New payout runs and pay-outs are refused until a payment account is connected.",
-    "needsApproval": "Your account must be approved by OpenCharities before you can connect a payment account.",
-    "listLabel": "Enabled payment providers",
+    "disconnectHint": "This is your only money account. While it is disconnected, donations, new payout runs and pay-outs are refused.",
+    "notConnectedText": "No money account is connected. Donors cannot give, and payout runs are refused, until you connect one.",
+    "needsApproval": "Your account must be approved by OpenCharities before you can connect a provider.",
     "connect": "Connect",
-    "listNote": "Only providers on OpenCharities' enabled list are offered. In this prototype the list is fixed.",
+    "listNote": "OpenCharities decides which providers are offered. Connections are simulated, and countries and ways to pay are example data, not the providers' real terms.",
     "notices": {
-      "connected": "Payment account connected. New runs and pay-outs are possible again.",
-      "disconnected": "Payment account disconnected. New runs and pay-outs are refused until you connect one.",
-      "not_connected": "Nothing was connected.",
+      "connected": "{provider} is connected.",
+      "disconnected": "{provider} is disconnected.",
+      "not_connected": "{provider} was not connected.",
       "provider_not_enabled": "This provider is not on OpenCharities' enabled list.",
-      "account_inactive": "Refused: your account is not approved yet, so no payment account can be connected."
+      "account_inactive": "Refused: your account is not approved yet.",
+      "main_changed": "{provider} is now your main account. New donations land there.",
+      "still_holds_money": "{provider} still holds money. Move it to another account first, then disconnect.",
+      "transferred": "Money moved between your accounts (simulated).",
+      "not_test_mode": "Refused: a live payment key is in the environment, so no money moves, not even simulated.",
+      "same_account": "Choose two different accounts.",
+      "account_not_connected": "Both accounts must be connected.",
+      "above_balance": "This account does not hold that much.",
+      "amount_missing": "Please enter an amount.",
+      "amount_invalid": "Please enter an amount in euros, for example 250 or 1,250.50.",
+      "amount_not_positive": "The amount must be more than €0.",
+      "amount_too_large": "The amount is too large."
     },
     "onboardingEyebrow": "Provider onboarding (simulated)",
     "onboardingTitle": "Connect {provider}",
     "onboardingLead": "In the real flow the provider asks for your organization's details and verifies them. Here it is simulated: check the details and finish.",
     "holder": "Account holder",
-    "account": "Account at the provider",
+    "account": "Customer reference",
     "permissionsLabel": "OpenCharities may",
-    "permissions": "receive donations into this account and instruct payouts from it.",
+    "permissions": {
+      "account": "receive donations into this account and instruct payouts from it.",
+      "wallet": "convert euros to stablecoins and hold them in this wallet for payouts.",
+      "offramp": "send stablecoins to this provider to be paid out in local currency."
+    },
     "finish": "Finish onboarding",
     "cancel": "Cancel",
-    "connectNamed": "Connect {provider}"
+    "connectNamed": "Connect {provider}",
+    "aProvider": "The provider",
+    "main": "Main account",
+    "makeMain": "Make main account",
+    "makeMainNamed": "Make {provider} the main account",
+    "disconnectNamed": "Disconnect {provider}",
+    "balance": "Balance: {amount}",
+    "balanceDisconnected": "Still holds {amount}. Connect it again to use this money.",
+    "serves": "Pays to: {destinations}. Countries: {countries}.",
+    "destinations": {
+      "bank": "bank account",
+      "mobile": "mobile money",
+      "cash": "cash pickup"
+    },
+    "groups": {
+      "account": {
+        "title": "Money accounts",
+        "lead": "Donations from the OpenCharities platform go directly to your main account, and payouts leave from your accounts. You can connect several and move money between them."
+      },
+      "wallet": {
+        "title": "Wallets for stablecoin payouts",
+        "lead": "For stablecoin routes, euros are converted and held in this wallet. From there they go to an off-ramp provider or directly to a recipient's own wallet."
+      },
+      "offramp": {
+        "title": "Off-ramp providers",
+        "lead": "An off-ramp turns stablecoins into local currency and pays the recipient's bank account, mobile money or cash. Each serves certain countries."
+      },
+      "combined": {
+        "title": "Wallet and off-ramp in one",
+        "lead": "These providers cover both steps, so you need only one connection."
+      }
+    },
+    "about": {
+      "stripe-connect": "Account for card payments and bank transfers.",
+      "mollie-connect": "Account for European payment methods.",
+      "adyen-platforms": "Account for payments in many countries.",
+      "bridge": "Holds stablecoins for organizations and converts euros.",
+      "privy": "Wallet for organizations and individuals; the conversion runs through Bridge.",
+      "yellow-card": "Pays local currency in African countries.",
+      "kotani-pay": "Pays mobile money and cash in African countries.",
+      "hercle": "Converts, holds and pays out. Check with Hercle whether it accepts non-profits."
+    },
+    "transferTitle": "Move money between your accounts",
+    "transferText": "The pot stays the same; only the account changes. Simulated, no fee.",
+    "from": "From",
+    "to": "To",
+    "amount": "Amount in euros",
+    "transfer": "Move money"
   },
   "TransferSteps": {
     "title": "Transfer steps (stablecoin route)",
@@ -1237,6 +1313,10 @@
       "stuck": "Payout to {name} is stuck at the provider: {amount} ({reference})"
     },
     "runsTitle": "Latest payout runs",
-    "noRuns": "No payout runs yet."
+    "noRuns": "No payout runs yet.",
+    "accountsTitle": "Account balances",
+    "mainAccount": "main account",
+    "accountNotConnected": "not connected",
+    "noAccounts": "No money account is connected yet."
   }
 }

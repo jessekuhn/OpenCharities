@@ -7,6 +7,8 @@ import { getPotRepository } from "@/features/pot/get-repository";
 import { balanceCents, parseEuroAmount } from "@/features/pot/ledger";
 import { getRecipientRepository } from "@/features/recipients/get-repository";
 import { getExceptionMarks, getRestrictionCheck } from "@/features/restrictions/get-repository";
+import { loadAccounts } from "@/features/payment-settings/accounts";
+import { assignAccounts } from "@/features/pot/accounts";
 import { isProviderConnected } from "@/features/payment-settings/get-repository";
 import { isAccountActive } from "@/features/review/get-repository";
 import { redirect } from "@/i18n/routing";
@@ -93,10 +95,16 @@ export async function payOutRunAction(runId: string): Promise<void> {
   );
   const payable = planned.filter((p) => blocksNow.get(p.id)!.length === 0 && !failsNow.has(p.id));
 
+  // Each payout leaves one connected account, the main one first; otherwise money must be moved first.
+  const { balances, order } = await loadAccounts(staff.fundraiserId);
+  const { assigned, short } = assignAccounts(payable, balances, order);
+  if (short.length > 0) return back("account_short");
+  const accountOf = new Map(assigned.map((a) => [a.payment.reference, a.accountId]));
+
   const at = new Date();
   const secrets = await getConfirmationIndex().issue(payable.map((p) => ({ fundraiserId: staff.fundraiserId, runId, payoutId: p.id })));
   const { paid, blocked, failed, stuck } = await runs.payOut(runId, secrets, at, blocksNow, failsNow);
-  if (paid.length > 0) await getPotRepository(staff.fundraiserId).addPayouts(paid, staff.accountId, at);
+  if (paid.length > 0) await getPotRepository(staff.fundraiserId).addPayouts(paid.map((p) => ({ ...p, accountId: accountOf.get(p.reference) })), staff.accountId, at);
   // US-17: a paid-out run gets its public proof link at once, so staff and donors can share it.
   if (paid.length > 0) await getProofLinkIndex().linkFor({ fundraiserId: staff.fundraiserId, runId });
 

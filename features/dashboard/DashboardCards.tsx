@@ -1,6 +1,8 @@
 import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Card } from "@/components/brand";
+import { accountViews } from "@/features/payment-settings/accounts";
+import { getProviderConnectionRepository } from "@/features/payment-settings/get-repository";
 import { getPayoutRunRepository } from "@/features/payout-runs/get-repository";
 import { runStatus } from "@/features/payout-runs/run";
 import { getPotRepository } from "@/features/pot/get-repository";
@@ -11,7 +13,7 @@ import { buildDashboard, type Activity } from "./figures";
 /** The overview after the first steps: what is in the pot, what is happening, what needs a look. */
 export async function DashboardCards({ locale, fundraiserId }: { locale: string; fundraiserId: string }) {
   await connection();
-  const [movements, runs] = await Promise.all([getPotRepository(fundraiserId).movements(), getPayoutRunRepository(fundraiserId).list()]);
+  const [movements, runs, connections] = await Promise.all([getPotRepository(fundraiserId).movements(), getPayoutRunRepository(fundraiserId).list(), getProviderConnectionRepository(fundraiserId).get()]);
   if (movements.length === 0 && runs.length === 0) return null;
   const t = await getTranslations({ locale, namespace: "Dashboard" });
   const tr = await getTranslations({ locale, namespace: "Runs" });
@@ -20,6 +22,7 @@ export async function DashboardCards({ locale, fundraiserId }: { locale: string;
   const when = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" });
   const shortDay = (day: string) => format.dateTime(new Date(`${day}T00:00:00Z`), { month: "short", day: "numeric", timeZone: "UTC" });
   const d = buildDashboard(movements, runs, new Date());
+  const accounts = accountViews(connections, movements);
   const moved = d.flow.some((f) => f.inCents > 0 || f.outCents > 0);
   const activityText = (a: Activity) =>
     "name" in a
@@ -50,6 +53,15 @@ export async function DashboardCards({ locale, fundraiserId }: { locale: string;
               value: euros(s.cents),
             }))}
           />
+          <h3 className="mt-2">{t("accountsTitle")}</h3>
+          {accounts.length > 0 ? (
+            <BarList
+              testId="accounts"
+              rows={accounts.map((a) => ({ key: a.id, label: a.name, detail: a.main ? t("mainAccount") : a.connected ? undefined : t("accountNotConnected"), cents: a.balanceCents, value: euros(a.balanceCents) }))}
+            />
+          ) : (
+            <p className="oc-muted m-0 text-sm">{t("noAccounts")}</p>
+          )}
         </Card>
         <Card className="grid content-start gap-3">
           <h2>{t("flowTitle")}</h2>

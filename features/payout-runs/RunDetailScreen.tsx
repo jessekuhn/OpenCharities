@@ -26,7 +26,7 @@ import { TransferStepsCard } from "./TransferStepsCard";
 const ROUTES_FORM = "run-routes";
 
 const STATE_TONE: Record<PayoutState, string> = { planned: "info", blocked: "risk", failed: "risk", stuck: "risk", paid_out: "warning", confirmed: "success" };
-const NOTICES = ["paid_out", "paid_out_some_blocked", "all_blocked_now", "paid_out_some_failed", "all_failed", "nothing_to_pay", "not_test_mode", "account_inactive", "not_connected",
+const NOTICES = ["paid_out", "paid_out_some_blocked", "all_blocked_now", "paid_out_some_failed", "all_failed", "nothing_to_pay", "not_test_mode", "account_inactive", "not_connected", "account_short",
   // US-27
   "document_added", "phone_recorded", "days_simulated", "document_missing", "document_too_large", "document_type", "phone_note_missing", "proof_not_possible",
   // US-29
