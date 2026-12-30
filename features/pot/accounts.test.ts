@@ -50,6 +50,15 @@ describe("money accounts", () => {
     expect(assignAccounts(pay(50), balances, []).short).toHaveLength(1); // nothing connected
   });
 
+  it("pays from the chosen account and sets that money aside before the automatic ones", () => {
+    const balances = new Map([["main", 100], ["second", 100]]);
+    const pay = [{ amountCents: 80 }, { amountCents: 80, accountId: "main" }];
+    expect(assignAccounts(pay, balances, ["main", "second"]).assigned.map((a) => a.accountId)).toEqual(["second", "main"]);
+    // A chosen account is never swapped for another one, even if that one holds enough.
+    expect(assignAccounts([{ amountCents: 120, accountId: "second" }], new Map([["main", 500], ["second", 100]]), ["main", "second"]).short).toHaveLength(1);
+    expect(assignAccounts([{ amountCents: 10, accountId: "gone" }], balances, ["main", "second"]).short).toHaveLength(1);
+  });
+
   it("refuses a transfer to the same or a disconnected account", () => {
     const balances = new Map([["a", 100]]);
     expect(checkTransfer("a", "a", 10, balances, ["a", "b"])).toBe("same_account");

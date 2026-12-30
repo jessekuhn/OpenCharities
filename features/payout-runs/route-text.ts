@@ -7,7 +7,7 @@ export async function getStepNames(locale: string): Promise<(plan: RoutePlan) =>
   const t = await getTranslations({ locale, namespace: "RouteBuilder" });
   const name = (step: StepId) => {
     const [kind, id] = step.split(":");
-    return kind === "account" ? t("account") : kind === "to" ? t(`ends.${id as "bank" | "mobile" | "cash" | "wallet"}`) : (enabledProvider(id)?.name ?? id);
+    return kind === "account" ? (id ? (enabledProvider(id)?.name ?? id) : t("account")) : kind === "to" ? t(`ends.${id as "bank" | "mobile" | "cash" | "wallet"}`) : (enabledProvider(id)?.name ?? id);
   };
   return (plan) => pathOf(plan).map(name);
 }

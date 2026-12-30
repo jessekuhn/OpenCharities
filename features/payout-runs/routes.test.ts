@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 import { payoutDetailsKey, validateRecipient } from "@/features/recipients/recipient";
 import en from "@/messages/en.json";
 import { OFFRAMP_COUNTRIES, startConnections, type Connections } from "@/features/payment-settings/providers";
-import { checkPath, checkPlan, clickStep, completePlan, defaultPlan, missingRoutes, parsePath, pathKey, possiblePlans, providersToConnect, routeRecipient, type PathReason, type RouteRecipient, type StepId } from "./route-plan";
-import { choosePlans, simulatedProviderFailure, type PayoutRun } from "./run";
+import { checkPath, checkPlan, clickStep, completePlan, defaultPlan, missingRoutes, parsePath, pathKey, possiblePlans, providersToConnect, routeRecipient, type PathReason, type RouteRecipient, type StepId, withAccount } from "./route-plan";
+import { choosePlans, retryPayout, simulatedProviderFailure, type PayoutRun } from "./run";
 import { currencyFor, settle } from "./settlement";
 import { COVERAGE } from "./coverage";
 import { transferSteps } from "./transfer-steps";
@@ -107,6 +107,28 @@ describe("US-26 route per payout", () => {
     expect(click("account>wallet:bridge", "wallet:bridge")).toBe("account");
   });
 
+  it("keeps the money account staff chose, next to the route", () => {
+    const uganda = routeRecipient(kampala);
+    const two: Connections = { ...connections, list: [...connections.list, { ...connections.list[0], providerId: "mollie-connect" }] };
+    const chosen = checkPath(parsePath("account:mollie-connect>to:bank"), uganda, two);
+    expect(chosen).toEqual({ status: "valid", plan: { route: "swift-simulated", accountId: "mollie-connect" } });
+    // Not connected any more, or not a money account: the payout cannot be paid until another one is chosen.
+    expect(checkPlan({ route: "swift-simulated", accountId: "mollie-connect" }, uganda, connections)).toEqual({ status: "invalid", reason: "not_connected", providerId: "mollie-connect" });
+    expect(checkPath(parsePath("account:bridge>to:bank"), uganda, two).status).toBe("invalid");
+    expect(checkPath(parsePath("account>account:mollie-connect>to:bank"), uganda, two).status).toBe("invalid");
+    expect(pathKey({ route: "swift-simulated", accountId: "mollie-connect" })).toBe("account>to:bank");
+    expect(withAccount(parsePath("account:mollie-connect>to:bank"), "")).toEqual(["account", "to:bank"]);
+    expect(clickStep(parsePath("account>to:bank"), "account:mollie-connect")).toEqual(["account:mollie-connect", "to:bank"]);
+
+    const run = { payouts: [{ id: "p1", state: "planned", route: "swift-simulated" }] } as PayoutRun;
+    const saved = choosePlans(run, new Map([["p1", { route: "swift-simulated", accountId: "mollie-connect" }]]));
+    expect(saved).toMatchObject({ changed: 1, run: { payouts: [{ accountId: "mollie-connect" }] } });
+    expect(choosePlans(saved.run, new Map([["p1", { route: "swift-simulated" }]])).run.payouts[0]).not.toHaveProperty("accountId"); // back to automatic
+    // A retry on another route still leaves the chosen account.
+    const failed = { ...saved.run, payouts: [{ ...saved.run.payouts[0], state: "failed" as const }] };
+    expect(retryPayout(failed, "p1", { route: "mobile-money-simulated" }, { id: "s", name: "S" }, at)).toMatchObject({ ok: true, payout: { route: "mobile-money-simulated", accountId: "mollie-connect" } });
+  });
+
   it("pays mobile money in SEPA countries in euros, not dollars", () => {
     expect(currencyFor("mobile-money-simulated", "AT")).toBe("EUR");
     expect(settle("mobile-money-simulated", 50_000, "AT", at)).toMatchObject({ currency: "EUR", rate: 10_000, landedMinor: 49_000 });
@@ -163,7 +185,7 @@ describe("US-26 route per payout", () => {
     const action = await readFile(path.join(__dirname, "route-actions.ts"), "utf8");
     expect(action).toMatch(/requireStaff\(locale, `\/runs\/\$\{runId\}`, "plan"\)/);
     expect(action).toMatch(/requireStaff\(locale, `\/runs\/\$\{runId\}\/routes`, "plan"\)/);
-    expect(action).toMatch(/checkPath\(parsePath\(path\), routeRecipient\(recipient\), connections\)/); // every choice is checked again on the server
+    expect(action).toMatch(/checkPath\(account === undefined \? chosen : withAccount\(chosen, account\), details, connections\)/); // every choice is checked again on the server
     expect(await readFile(path.join(__dirname, "actions.ts"), "utf8")).toMatch(/c\.status !== "valid"\)\) return back\("route_not_ready"\)/);
     for (const k of ["route_changed", "routes_unchanged", "routes_some_refused", "route_not_available"]) expect(en.Runs.notices).toHaveProperty(k);
     for (const k of ["conversion", "mobile_money", "offramp"]) expect(en.Runs.fees).toHaveProperty(k);

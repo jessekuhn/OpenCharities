@@ -25,7 +25,8 @@ export async function RouteCell({ locale, payout, recipient, connections, form, 
     );
 
   const details = routeRecipient(recipient);
-  const plan = completePlan(payout, details, connections);
+  // The money account has its own column; here it only shows in the line of steps.
+  const { accountId, ...plan } = completePlan(payout, details, connections);
   const ready = checkPlan(plan, details, connections).status === "valid";
   const plans = possiblePlans(details, connections);
   const connect = providersToConnect(details, connections);
@@ -34,7 +35,7 @@ export async function RouteCell({ locale, payout, recipient, connections, form, 
   return (
     <div className="grid gap-1">
       {canPlan && (plans.length > 1 || !ready) ? (
-        <select form={form} name={`route:${payout.id}`} defaultValue={ready ? current : ""} key={current} aria-label={t("routeLabel", { reference: payout.reference })} className="oc-input w-full max-w-72 font-normal" data-testid={`route-${payout.reference}`}>
+        <select form={form} name={`route:${payout.id}`} defaultValue={ready ? current : ""} key={current} aria-label={t("routeLabel", { reference: payout.reference })} className="oc-input w-full min-w-48 max-w-72 font-normal" data-testid={`route-${payout.reference}`}>
           {ready ? null : <option value="">{t("chooseRoute")}</option>}
           {plans.map((p) => (
             <option key={pathKey(p)} value={pathKey(p)}>
@@ -51,7 +52,7 @@ export async function RouteCell({ locale, payout, recipient, connections, form, 
         t(`routes.${payout.route}`)
       )}
       {ready ? (
-        steps(plan)
+        steps({ ...plan, accountId })
       ) : (
         <span className="flex items-start gap-1 text-sm font-semibold" data-testid={`route-not-ready-${payout.reference}`}>
           <CircleAlert size={16} aria-hidden="true" className="mt-0.5 shrink-0" />

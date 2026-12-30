@@ -30,7 +30,7 @@ const ENDS: { id: EndPoint; icon: LucideIcon }[] = [
  * Each change is checked at once against every chosen recipient (`checkPath`, the same check the
  * server runs on saving), and only a route that works for all of them can be saved.
  */
-export function RouteBuilder({ payouts, connections, accountName, canConnect, connectFrom, save }: { payouts: BuilderPayout[]; connections: Connections; accountName: string | null; canConnect: boolean; connectFrom: string; save: (formData: FormData) => Promise<void> }) {
+export function RouteBuilder({ payouts, connections, accounts, canConnect, connectFrom, save }: { payouts: BuilderPayout[]; connections: Connections; accounts: { id: string; name: string; balance: string }[]; canConnect: boolean; connectFrom: string; save: (formData: FormData) => Promise<void> }) {
   const t = useTranslations("RouteBuilder");
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set([payouts[0].id]));
   const [path, setPath] = useState<StepId[]>(payouts[0].path);
@@ -59,9 +59,9 @@ export function RouteBuilder({ payouts, connections, accountName, canConnect, co
 
   useEffect(() => {
     const draw = () => {
-      const start = place("account");
-      if (!start) return;
-      const lane = (board.current!.querySelector<HTMLElement>('[data-step="account"]')!.getBoundingClientRect().top - board.current!.getBoundingClientRect().top) - 14;
+      const top = board.current?.querySelector<HTMLElement>('[data-step^="account"]');
+      if (!top) return;
+      const lane = (top.getBoundingClientRect().top - board.current!.getBoundingClientRect().top) - 14;
       setLines(
         path.slice(1).flatMap((step, i) => {
           const from = place(path[i]);
@@ -130,7 +130,7 @@ export function RouteBuilder({ payouts, connections, accountName, canConnect, co
   const names = (steps: readonly StepId[]) => steps.map(stepName).join(" → ");
   const stepName = (step: StepId) => {
     const [kind, id] = step.split(":");
-    return kind === "account" ? t("account") : kind === "to" ? t(`ends.${id as EndPoint}`) : (enabledProvider(id)?.name ?? id);
+    return kind === "account" ? (id ? (enabledProvider(id)?.name ?? id) : t(accounts.length > 1 ? "accountAutomatic" : "account")) : kind === "to" ? t(`ends.${id as EndPoint}`) : (enabledProvider(id)?.name ?? id);
   };
 
   const box = (step: StepId, label: string, detail?: string, Icon?: LucideIcon) => {
@@ -223,7 +223,14 @@ export function RouteBuilder({ payouts, connections, accountName, canConnect, co
           </svg>
           <fieldset>
             <legend>{t("columns.account")}</legend>
-            {box("account", t("account"), accountName ?? t("notConnected"), Landmark)}
+            {accounts.length > 1 ? (
+              <>
+                {box("account", t("accountAutomatic"), t("accountAutomaticText"), Landmark)}
+                {accounts.map((a) => box(`account:${a.id}`, a.name, t("accountBalance", { balance: a.balance }), Landmark))}
+              </>
+            ) : (
+              box("account", t("account"), accounts[0]?.name ?? t("notConnected"), Landmark)
+            )}
           </fieldset>
           <fieldset>
             <legend>{t("columns.wallet")}</legend>

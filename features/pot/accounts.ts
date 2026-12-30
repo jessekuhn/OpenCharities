@@ -20,27 +20,28 @@ export function accountBalances(movements: readonly Movement[], fallbackAccountI
 }
 
 /**
- * Picks the account each payment leaves from: the first in `order` (main account first) that still
- * holds enough. Payments no single account can cover are returned as `short`.
+ * Picks the account each payment leaves from. A payment with an `accountId` leaves that account and
+ * no other; these are set aside first. Every other one takes the first account in `order` (main
+ * account first) that still holds enough. What cannot be covered is returned as `short`. The run
+ * page and the pay-out both use this, so staff see beforehand where the money comes from.
  */
-export function assignAccounts<T extends { amountCents: number }>(
+export function assignAccounts<T extends { amountCents: number; accountId?: string }>(
   payments: readonly T[],
   balances: ReadonlyMap<string, number>,
   order: readonly string[],
 ): { assigned: { payment: T; accountId: string }[]; short: T[] } {
   const left = new Map(balances);
-  const assigned: { payment: T; accountId: string }[] = [];
-  const short: T[] = [];
-  for (const payment of payments) {
-    const accountId = order.find((id) => (left.get(id) ?? 0) >= payment.amountCents);
-    if (!accountId) {
-      short.push(payment);
-      continue;
-    }
+  const accountOf = new Map<T, string>();
+  for (const payment of [...payments.filter((p) => p.accountId), ...payments.filter((p) => !p.accountId)]) {
+    const accountId = order.find((id) => (!payment.accountId || id === payment.accountId) && (left.get(id) ?? 0) >= payment.amountCents);
+    if (!accountId) continue;
     left.set(accountId, left.get(accountId)! - payment.amountCents);
-    assigned.push({ payment, accountId });
+    accountOf.set(payment, accountId);
   }
-  return { assigned, short };
+  return {
+    assigned: payments.flatMap((payment) => (accountOf.has(payment) ? [{ payment, accountId: accountOf.get(payment)! }] : [])),
+    short: payments.filter((p) => !accountOf.has(p)),
+  };
 }
 
 export type TransferProblem = "same_account" | "account_not_connected" | "above_balance";

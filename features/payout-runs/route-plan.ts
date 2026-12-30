@@ -12,13 +12,18 @@ import { SEPA_COUNTRIES } from "./settlement";
  *   account → bank or mobile money               the account's provider pays directly
  *   account → wallet → the recipient's wallet    stablecoins (route 2 of the proposal)
  *   account → wallet → off-ramp → bank, mobile money or cash   local currency (route 1)
+ *
+ * The first step is "account" (automatic: the main account first) or "account:<provider id>" when
+ * staff chose the money account the payout leaves from.
  */
 export type EndPoint = Destination | "wallet";
-export type StepId = "account" | `wallet:${string}` | `offramp:${string}` | `to:${EndPoint}`;
+export type StepId = "account" | `account:${string}` | `wallet:${string}` | `offramp:${string}` | `to:${EndPoint}`;
 export const PATH_SEPARATOR = ">";
 
 export interface RoutePlan {
   route: PayoutRoute;
+  /** The money account staff chose to pay from; without it the main account pays first, then any other that holds enough. */
+  accountId?: string;
   /** Stablecoin routes: the organization's wallet provider. */
   walletId?: string;
   /** Off-ramp route: who pays out in local currency. */
@@ -69,8 +74,11 @@ export function parsePath(path: string): StepId[] {
 export function checkPath(steps: readonly StepId[], recipient: RouteRecipient, connections: Connections): PathCheck {
   const no = (reason: PathReason, providerId?: string): PathCheck => ({ status: "invalid", reason, ...(providerId ? { providerId } : {}) });
   if (steps.length === 0) return { status: "incomplete" };
-  if (steps[0] !== "account") return no("start_at_account");
+  const [first, accountId] = steps[0].split(":");
+  if (first !== "account") return no("start_at_account");
   if (!isConnected(connections)) return no("no_account");
+  if (accountId && !connectedProviders(connections, "account").some((p) => p.id === accountId)) return no("not_connected", accountId);
+  const yes = (plan: RoutePlan): PathCheck => ({ status: "valid", plan: { ...plan, ...(accountId ? { accountId } : {}) } });
 
   let wallet: PaymentProvider | undefined;
   let offramp: PaymentProvider | undefined;
@@ -97,29 +105,30 @@ export function checkPath(steps: readonly StepId[], recipient: RouteRecipient, c
     if (to === "wallet") {
       if (offramp) return no("offramp_pays_local");
       if (!wallet) return no("wallet_first");
-      return recipient.wallet ? { status: "valid", plan: { route: "wallet-testnet-simulated", walletId: wallet.id } } : no("no_wallet");
+      return recipient.wallet ? yes({ route: "wallet-testnet-simulated", walletId: wallet.id }) : no("no_wallet");
     }
     if (wallet && !offramp) return no("offramp_needed");
     if (offramp && !offramp.destinations?.includes(to)) return no("provider_not_to_destination", offramp.id);
     if (to === "cash" && !offramp) return no("cash_needs_offramp");
     if (to === "bank" && !recipient.bank) return no("no_iban");
     if (to === "mobile" && !recipient.mobile) return no("no_mobile");
-    if (offramp) return { status: "valid", plan: { route: "stablecoin-offramp-simulated", walletId: wallet!.id, offrampId: offramp.id, destination: to } };
+    if (offramp) return yes({ route: "stablecoin-offramp-simulated", walletId: wallet!.id, offrampId: offramp.id, destination: to });
     const sepa = SEPA_COUNTRIES.has(recipient.country);
-    if (to === "bank") return { status: "valid", plan: { route: sepa ? "sepa-simulated" : "swift-simulated" } };
+    if (to === "bank") return yes({ route: sepa ? "sepa-simulated" : "swift-simulated" });
     if (!sepa && !COVERAGE.mobile_money.includes(recipient.country)) return no("mobile_not_in_country");
-    return { status: "valid", plan: { route: "mobile-money-simulated" } };
+    return yes({ route: "mobile-money-simulated" });
   }
   return { status: "incomplete" };
 }
 
 /** The steps of a stored plan. A stablecoin plan without providers (stored before they existed) stays incomplete. */
 export function pathOf(plan: RoutePlan): StepId[] {
-  if (plan.route === "sepa-simulated" || plan.route === "swift-simulated") return ["account", "to:bank"];
-  if (plan.route === "mobile-money-simulated") return ["account", "to:mobile"];
+  const account: StepId = plan.accountId ? `account:${plan.accountId}` : "account";
+  if (plan.route === "sepa-simulated" || plan.route === "swift-simulated") return [account, "to:bank"];
+  if (plan.route === "mobile-money-simulated") return [account, "to:mobile"];
   const wallet: StepId[] = plan.walletId ? [`wallet:${plan.walletId}`] : [];
-  if (plan.route === "wallet-testnet-simulated") return plan.walletId ? ["account", ...wallet, "to:wallet"] : ["account"];
-  return plan.walletId && plan.offrampId && plan.destination ? ["account", ...wallet, `offramp:${plan.offrampId}`, `to:${plan.destination}`] : ["account", ...wallet];
+  if (plan.route === "wallet-testnet-simulated") return plan.walletId ? [account, ...wallet, "to:wallet"] : [account];
+  return plan.walletId && plan.offrampId && plan.destination ? [account, ...wallet, `offramp:${plan.offrampId}`, `to:${plan.destination}`] : [account, ...wallet];
 }
 
 const COLUMN: Record<string, number> = { account: 0, wallet: 1, offramp: 2, to: 3 };
@@ -138,7 +147,11 @@ export function clickStep(path: readonly StepId[], step: StepId): StepId[] {
   return [...path.filter((s) => column(s) < column(step)), step];
 }
 
-export const pathKey = (plan: RoutePlan): string => pathOf(plan).join(PATH_SEPARATOR);
+/** Names a route without its money account, which is chosen separately, so routes can be compared. */
+export const pathKey = (plan: RoutePlan): string => pathOf({ ...plan, accountId: undefined }).join(PATH_SEPARATOR);
+
+/** The same line, paid from another account; an empty id means automatic. */
+export const withAccount = (path: readonly StepId[], accountId: string): StepId[] => [accountId ? `account:${accountId}` : "account", ...path.slice(1)];
 
 /** Every route that works for this recipient with the connected providers; direct ones first. */
 export function possiblePlans(recipient: RouteRecipient, connections: Connections): RoutePlan[] {
@@ -175,7 +188,8 @@ export function defaultPlan(route: PayoutRoute, recipient: RouteRecipient, conne
 /** Fills in the providers of a stablecoin plan that has none; any other plan is returned as it is. */
 export function completePlan(plan: RoutePlan, recipient: RouteRecipient, connections: Connections): RoutePlan {
   const bare = (plan.route === "wallet-testnet-simulated" && !plan.walletId) || (plan.route === "stablecoin-offramp-simulated" && !plan.offrampId);
-  return (bare && possiblePlans(recipient, connections).find((p) => p.route === plan.route)) || plan;
+  const found = bare ? possiblePlans(recipient, connections).find((p) => p.route === plan.route) : undefined;
+  return found ? { ...found, ...(plan.accountId ? { accountId: plan.accountId } : {}) } : plan;
 }
 
 /** Whether a payout can be paid on its plan right now. A provider may have been disconnected since. */

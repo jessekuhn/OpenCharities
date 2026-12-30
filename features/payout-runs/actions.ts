@@ -111,8 +111,9 @@ export async function payOutRunAction(runId: string): Promise<void> {
   );
   const payable = planned.filter((p) => blocksNow.get(p.id)!.length === 0 && !failsNow.has(p.id));
 
-  // Each payout leaves one connected account, the main one first; otherwise money must be moved first.
-  const { assigned, short } = assignAccounts(payable, balances, order);
+  // Each payout leaves the account staff chose, or the main one first. As on the run page, a payout the
+  // provider then rejects counts here too, so the accounts are the ones staff saw before paying.
+  const { assigned, short } = assignAccounts(planned.filter((p) => blocksNow.get(p.id)!.length === 0), balances, order);
   if (short.length > 0) return back("account_short");
   const accountOf = new Map(assigned.map((a) => [a.payment.reference, a.accountId]));
 
