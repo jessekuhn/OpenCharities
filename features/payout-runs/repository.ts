@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Recipient } from "@/features/recipients";
 import type { Block } from "@/features/restrictions/lists";
 import type { DocumentStore } from "@/lib/store";
+import type { RoutePlan } from "./route-plan";
 import { confirmPayout, payOutRun, planRun, type ConfirmationSecret, type ConfirmOutcome, type Payout, type PayoutRun, type ProviderOutcome, type RunRefusal } from "./run";
 
 interface RunsDocument {
@@ -25,6 +26,7 @@ export interface PayoutRunRepository {
     at: Date,
     blocksFor?: (recipient: Recipient) => Block[],
     marksFor?: (recipient: Recipient) => string[],
+    planFor?: (recipient: Recipient) => RoutePlan,
   ): Promise<{ ok: true; run: PayoutRun } | { ok: false; refusal: RunRefusal }>;
   /** True when the recipient appears in any run (US-03 then archives instead of deleting). */
   hasPayoutsFor(recipientId: string): Promise<boolean>;
@@ -59,11 +61,11 @@ export function createStorePayoutRunRepository(store: DocumentStore, fundraiserI
     async get(id) {
       return (await runs()).find((r) => r.id === id) ?? null;
     },
-    async create(recipients, amountEachCents, balanceCents, createdBy, at, blocksFor, marksFor) {
+    async create(recipients, amountEachCents, balanceCents, createdBy, at, blocksFor, marksFor, planFor) {
       let outcome: { ok: true; run: PayoutRun } | { ok: false; refusal: RunRefusal } = { ok: false, refusal: { reason: "no_recipients" } };
       await store.update<RunsDocument>(DOCUMENT, (current) => {
         const existingRuns = current?.runs ?? [];
-        outcome = planRun({ recipients, amountEachCents, balanceCents, existingRuns, blocksFor, marksFor }, { runId: randomUUID(), payoutId: randomUUID }, createdBy, at);
+        outcome = planRun({ recipients, amountEachCents, balanceCents, existingRuns, blocksFor, marksFor, planFor }, { runId: randomUUID(), payoutId: randomUUID }, createdBy, at);
         return outcome.ok ? { runs: [...existingRuns, outcome.run] } : { runs: existingRuns };
       });
       return outcome;

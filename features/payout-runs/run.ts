@@ -1,6 +1,7 @@
+import type { Destination } from "@/features/payment-settings/providers";
 import type { Recipient } from "@/features/recipients";
 import type { PayoutDocument, PhoneCheck } from "./proofs";
-import { COVERAGE } from "./coverage";
+import type { RoutePlan } from "./route-plan";
 import { SEPA_COUNTRIES, settle, type Settlement } from "./settlement";
 import type { Block } from "@/features/restrictions/lists";
 
@@ -50,6 +51,10 @@ export interface Payout {
   recipientName: string;
   amountCents: number;
   route: PayoutRoute;
+  /** Stablecoin routes: the organization's wallet provider, and for the off-ramp route who pays out and where. */
+  walletId?: string;
+  offrampId?: string;
+  destination?: Destination;
   /** US-07: recipient's country at planning, for the local currency of the quote. */
   country?: string;
   state: PayoutState;
@@ -101,75 +106,35 @@ export function routeFor(recipient: Pick<Recipient, "method"> & Partial<Pick<Rec
   return !recipient.country || SEPA_COUNTRIES.has(recipient.country) ? "sepa-simulated" : "swift-simulated";
 }
 
-export type RouteDetails = Pick<Recipient, "method" | "iban" | "walletAddress" | "mobileMoney"> & Partial<Pick<Recipient, "country">>;
-
-/** Why a recipient cannot be paid on a route; each has a message in Runs.routeReasons. */
-export type RouteReason = "no_iban" | "no_wallet" | "no_mobile" | "no_bank_or_mobile" | "sepa_country" | "no_coverage";
-export interface RouteOption {
-  route: PayoutRoute;
-  /** null: the route can be chosen. */
-  reason: RouteReason | null;
+/** The route fields of a payout, taken from a plan; fields the plan does not have are removed. */
+function withPlan(payout: Payout, plan: RoutePlan): Payout {
+  const { walletId: _w, offrampId: _o, destination: _d, ...rest } = payout;
+  return { ...rest, ...plan };
 }
+
+const samePlan = (a: RoutePlan, b: RoutePlan) => a.route === b.route && a.walletId === b.walletId && a.offrampId === b.offrampId && a.destination === b.destination;
 
 /**
- * US-26: every route with the reason why it is not possible for this recipient. A recipient
- * may have an IBAN, a wallet and a mobile number at once; the route decides which is used.
+ * US-26: saves the routes of several planned payouts at once. A null plan (the route does not work
+ * for the recipient) or a payout that is no longer planned is left as it was and counted as refused.
  */
-export function routeOptions(recipient: RouteDetails): RouteOption[] {
-  const country = recipient.country ?? "";
-  const sepa = !country || SEPA_COUNTRIES.has(country);
-  // Same country list as Compare routes: a route without verified data there is not offered here.
-  const covers = (route: "mobile_money" | "stablecoin") => COVERAGE[route].includes(country);
-  return [
-    { route: sepa ? "sepa-simulated" : "swift-simulated", reason: recipient.iban ? null : "no_iban" },
-    { route: "wallet-testnet-simulated", reason: recipient.walletAddress ? null : "no_wallet" },
-    { route: "mobile-money-simulated", reason: !recipient.mobileMoney ? "no_mobile" : sepa || covers("mobile_money") ? null : "no_coverage" },
-    // The off-ramp pays local currency, so only outside SEPA and only to a bank account or mobile number.
-    {
-      route: "stablecoin-offramp-simulated",
-      reason: sepa ? "sepa_country" : !covers("stablecoin") ? "no_coverage" : recipient.iban || recipient.mobileMoney ? null : "no_bank_or_mobile",
-    },
-  ];
-}
-
-/** US-26: the routes a recipient's details allow; the default (`routeFor`) comes first. */
-export function availableRoutes(recipient: RouteDetails): PayoutRoute[] {
-  const routes = routeOptions(recipient).filter((o) => !o.reason).map((o) => o.route);
-  const first = routeFor(recipient);
-  return routes.includes(first) ? [first, ...routes.filter((r) => r !== first)] : routes;
-}
-
-/** Saves several route choices of a run at once; choices that cannot be used are left as they were and counted. */
-export function chooseRoutes(
-  run: PayoutRun,
-  choices: ReadonlyMap<string, string>,
-  allowedFor: (recipientId: string) => readonly PayoutRoute[],
-): { run: PayoutRun; changed: number; refused: number } {
-  let next = run;
+export function choosePlans(run: PayoutRun, plans: ReadonlyMap<string, RoutePlan | null>): { run: PayoutRun; changed: number; refused: number } {
   let changed = 0;
   let refused = 0;
-  for (const [payoutId, route] of choices) {
-    const payout = next.payouts.find((p) => p.id === payoutId);
-    if (payout?.state === "planned" && payout.route === route) continue;
-    const outcome = chooseRoute(next, payoutId, route, payout ? allowedFor(payout.recipientId) : []);
-    if (outcome.ok) {
-      next = outcome.run;
-      changed++;
-    } else refused++;
-  }
-  return { run: next, changed, refused };
-}
-
-export type ChooseRouteOutcome = { ok: true; run: PayoutRun } | { ok: false; reason: "not_found" | "not_planned" | "route_not_available" };
-
-/** US-26: changes the route of one planned payout; the route must be one the recipient's details allow. */
-export function chooseRoute(run: PayoutRun, payoutId: string, route: string, allowed: readonly PayoutRoute[]): ChooseRouteOutcome {
-  const payout = run.payouts.find((p) => p.id === payoutId);
-  if (!payout) return { ok: false, reason: "not_found" };
-  if (payout.state !== "planned") return { ok: false, reason: "not_planned" };
-  const chosen = allowed.find((r) => r === route);
-  if (!chosen) return { ok: false, reason: "route_not_available" };
-  return { ok: true, run: { ...run, payouts: run.payouts.map((p) => (p.id === payoutId ? { ...p, route: chosen } : p)) } };
+  const payouts = run.payouts.map((p) => {
+    if (!plans.has(p.id)) return p;
+    const plan = plans.get(p.id) ?? null;
+    if (p.state !== "planned" || !plan) {
+      refused++;
+      return p;
+    }
+    if (samePlan(p, plan)) return p;
+    changed++;
+    return withPlan(p, plan);
+  });
+  const known = new Set(run.payouts.map((p) => p.id));
+  refused += [...plans.keys()].filter((id) => !known.has(id)).length;
+  return { run: { ...run, payouts }, changed, refused };
 }
 
 /**
@@ -181,29 +146,30 @@ export type ProviderFailure = "account_closed" | "wallet_rejected" | "mobile_rej
 type ProviderDetails = Pick<Recipient, "method" | "iban" | "walletAddress"> & Partial<Pick<Recipient, "mobileMoney">>;
 
 /** The detail the provider pays to on this route, and the failure it would report for it. */
-function providerTarget(recipient: ProviderDetails, route?: PayoutRoute): { detail: string; failure: ProviderFailure } {
+function providerTarget(recipient: ProviderDetails, route?: PayoutRoute, destination?: Destination): { detail: string; failure: ProviderFailure } {
   // US-26: mobile money (and the off-ramp paying a mobile number when there is no bank account) checks the number.
   const used = route ?? routeFor(recipient);
-  const toMobile = used === "mobile-money-simulated" || (used === "stablecoin-offramp-simulated" && !recipient.iban);
+  if (destination === "cash") return { detail: "", failure: "mobile_rejected" }; // cash pickup has no account to reject
+  const toMobile = used === "mobile-money-simulated" || (used === "stablecoin-offramp-simulated" && (destination ? destination === "mobile" : !recipient.iban));
   if (toMobile) return { detail: recipient.mobileMoney ?? "", failure: "mobile_rejected" };
   if (used !== "wallet-testnet-simulated") return { detail: recipient.iban ?? "", failure: "account_closed" };
   return { detail: (recipient.walletAddress ?? "").toLowerCase(), failure: "wallet_rejected" };
 }
 
-export function simulatedProviderFailure(recipient: ProviderDetails, route?: PayoutRoute): ProviderFailure | null {
-  const target = providerTarget(recipient, route);
+export function simulatedProviderFailure(recipient: ProviderDetails, route?: PayoutRoute, destination?: Destination): ProviderFailure | null {
+  const target = providerTarget(recipient, route, destination);
   return target.detail.endsWith("0000") ? target.failure : null;
 }
 
 /** US-09: test details ending in 9999 make the simulated provider accept the transfer but never complete it. */
-export function simulatedProviderStuck(recipient: ProviderDetails, route?: PayoutRoute): boolean {
-  return providerTarget(recipient, route).detail.endsWith("9999");
+export function simulatedProviderStuck(recipient: ProviderDetails, route?: PayoutRoute, destination?: Destination): boolean {
+  return providerTarget(recipient, route, destination).detail.endsWith("9999");
 }
 
 /** US-09: what the simulated provider does with a transfer it is given. */
 export type ProviderOutcome = ProviderFailure | "stuck";
-export function simulatedProviderOutcome(recipient: ProviderDetails, route?: PayoutRoute): ProviderOutcome | null {
-  return simulatedProviderFailure(recipient, route) ?? (simulatedProviderStuck(recipient, route) ? "stuck" : null);
+export function simulatedProviderOutcome(recipient: ProviderDetails, route?: PayoutRoute, destination?: Destination): ProviderOutcome | null {
+  return simulatedProviderFailure(recipient, route, destination) ?? (simulatedProviderStuck(recipient, route, destination) ? "stuck" : null);
 }
 
 /** US-09: whole days a stuck payout has waited at the provider (test mode may move the clock, US-27). */
@@ -222,16 +188,15 @@ export type RetryOutcome = { ok: true; run: PayoutRun; payout: Payout } | { ok: 
 export function retryPayout(
   run: PayoutRun,
   payoutId: string,
-  route: string,
-  allowed: readonly PayoutRoute[],
+  /** null: the chosen route does not work for the recipient. */
+  plan: RoutePlan | null,
   by: { id: string; name: string },
   at: Date,
 ): RetryOutcome {
   const payout = run.payouts.find((p) => p.id === payoutId);
   if (!payout) return { ok: false, reason: "not_found" };
   if (payout.state !== "failed" && payout.state !== "stuck") return { ok: false, reason: "not_retryable" };
-  const chosen = allowed.find((r) => r === route);
-  if (!chosen) return { ok: false, reason: "route_not_available" };
+  if (!plan) return { ok: false, reason: "route_not_available" };
   const attempt: PayoutAttempt = {
     route: payout.route,
     outcome: payout.state,
@@ -240,10 +205,10 @@ export function retryPayout(
     retriedAt: at.toISOString(),
     retriedBy: by.id,
     retriedByName: by.name,
-    newRoute: chosen,
+    newRoute: plan.route,
   };
   const { failure: _failure, stuckAt: _stuckAt, ...rest } = payout;
-  const next: Payout = { ...rest, state: "planned", route: chosen, attempts: [...(payout.attempts ?? []), attempt] };
+  const next: Payout = { ...withPlan(rest as Payout, plan), state: "planned", attempts: [...(payout.attempts ?? []), attempt] };
   return { ok: true, run: { ...run, payouts: run.payouts.map((p) => (p.id === payoutId ? next : p)) }, payout: next };
 }
 
@@ -288,6 +253,8 @@ export interface PlanInput {
   blocksFor?: (recipient: Recipient) => Block[];
   /** US-30: exception IDs that let a recipient pass an OC policy entry. */
   marksFor?: (recipient: Recipient) => string[];
+  /** The route each payout starts with; without it, the recipient's default way to be paid. */
+  planFor?: (recipient: Recipient) => RoutePlan;
 }
 
 /**
@@ -333,7 +300,7 @@ export function planRun(
           recipientId: r.id,
           recipientName: r.name,
           amountCents: amountEachCents,
-          route: routeFor(r),
+          ...(input.planFor?.(r) ?? { route: routeFor(r) }),
           country: r.country,
           state: "planned",
         };

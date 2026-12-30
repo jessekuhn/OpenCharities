@@ -9,7 +9,9 @@ import { getRecipientRepository } from "@/features/recipients/get-repository";
 import { getRestrictionCheck } from "@/features/restrictions/get-repository";
 import { redirect } from "@/i18n/routing";
 import { getPayoutRunRepository } from "./get-repository";
-import { availableRoutes, reservedCents, retryPayout, type RetryOutcome } from "./run";
+import { getProviderConnectionRepository } from "@/features/payment-settings/get-repository";
+import { checkPath, parsePath, pathKey, routeRecipient } from "./route-plan";
+import { reservedCents, retryPayout, type RetryOutcome } from "./run";
 
 /**
  * US-09: staff who plan retry a failed or stuck payout, on the same route or another one its
@@ -33,13 +35,15 @@ export async function retryPayoutAction(runId: string, payoutId: string, formDat
     const available = balanceCents(await getPotRepository(staff.fundraiserId).movements()) - reservedCents(await runs.list());
     if (available < payout.amountCents) return back("retry_insufficient");
   }
+  const checked = checkPath(parsePath(route), routeRecipient(recipient), await getProviderConnectionRepository(staff.fundraiserId).get());
+  const plan = checked.status === "valid" ? checked.plan : null;
   let outcome: RetryOutcome = { ok: false, reason: "not_found" };
   await runs.updateRun(runId, (r) => {
-    outcome = retryPayout(r, payoutId, route, availableRoutes(recipient), { id: staff.accountId, name: staff.name }, new Date());
+    outcome = retryPayout(r, payoutId, plan, { id: staff.accountId, name: staff.name }, new Date());
     return outcome.ok ? outcome.run : null;
   });
   revalidatePath("/[locale]/(cockpit)", "layout");
   const done = outcome as RetryOutcome;
   if (!done.ok) return back(done.reason === "route_not_available" ? "route_not_available" : "retry_not_possible");
-  return back(done.payout.route === payout.route ? "retried" : "moved");
+  return back(pathKey(done.payout) === pathKey(payout) || payout.route === done.payout.route && !payout.walletId ? "retried" : "moved");
 }

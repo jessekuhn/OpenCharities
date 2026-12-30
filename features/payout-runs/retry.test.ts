@@ -43,7 +43,7 @@ describe("US-09 failed or stuck payouts: retry or switch route", () => {
 
   it("retry puts a failed payout back to planned on the same route, same id and reference, and keeps the attempt", () => {
     const failed = payout({ state: "failed", failure: { code: "account_closed", at: "2026-12-19T09:00:00.000Z" } });
-    const r = retryPayout(run(failed), "p1", "swift-simulated", ["swift-simulated", "mobile-money-simulated"], by, at);
+    const r = retryPayout(run(failed), "p1", { route: "swift-simulated" }, by, at);
     if (!r.ok) throw new Error(r.reason);
     expect(r.payout).toMatchObject({ id: "p1", reference: "PO-0007", state: "planned", route: "swift-simulated" });
     expect(r.payout.failure).toBeUndefined();
@@ -52,7 +52,7 @@ describe("US-09 failed or stuck payouts: retry or switch route", () => {
 
   it("switching route moves a stuck payout to another allowed route, still with the same reference", () => {
     const stuck = payout({ state: "stuck", stuckAt: "2026-12-10T09:00:00.000Z" });
-    const r = retryPayout(run(stuck), "p1", "mobile-money-simulated", ["swift-simulated", "mobile-money-simulated"], by, at);
+    const r = retryPayout(run(stuck), "p1", { route: "mobile-money-simulated" }, by, at);
     expect(r.ok && [r.payout.reference, r.payout.route, r.payout.state, r.payout.stuckAt, r.payout.attempts?.[0].outcome]).toEqual(["PO-0007", "mobile-money-simulated", "planned", undefined, "stuck"]);
     // The next pay-out sends it as usual.
     if (!r.ok) return;
@@ -61,9 +61,9 @@ describe("US-09 failed or stuck payouts: retry or switch route", () => {
   });
 
   it("refuses to retry payouts that did not fail or get stuck, and routes the recipient's details do not allow", () => {
-    expect(retryPayout(run(payout({ state: "paid_out" })), "p1", "swift-simulated", ["swift-simulated"], by, at)).toEqual({ ok: false, reason: "not_retryable" });
-    expect(retryPayout(run(payout({ state: "failed" })), "p1", "wallet-testnet-simulated", ["swift-simulated"], by, at)).toEqual({ ok: false, reason: "route_not_available" });
-    expect(retryPayout(run(payout({ state: "failed" })), "nope", "swift-simulated", ["swift-simulated"], by, at)).toEqual({ ok: false, reason: "not_found" });
+    expect(retryPayout(run(payout({ state: "paid_out" })), "p1", { route: "swift-simulated" }, by, at)).toEqual({ ok: false, reason: "not_retryable" });
+    expect(retryPayout(run(payout({ state: "failed" })), "p1", null, by, at)).toEqual({ ok: false, reason: "route_not_available" });
+    expect(retryPayout(run(payout({ state: "failed" })), "nope", { route: "swift-simulated" }, by, at)).toEqual({ ok: false, reason: "not_found" });
   });
 
   it("has every label", () => {

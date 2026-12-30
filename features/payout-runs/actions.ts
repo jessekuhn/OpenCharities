@@ -9,13 +9,14 @@ import { getRecipientRepository } from "@/features/recipients/get-repository";
 import { getExceptionMarks, getRestrictionCheck } from "@/features/restrictions/get-repository";
 import { loadAccounts } from "@/features/payment-settings/accounts";
 import { assignAccounts } from "@/features/pot/accounts";
-import { isProviderConnected } from "@/features/payment-settings/get-repository";
+import { getProviderConnectionRepository, isProviderConnected } from "@/features/payment-settings/get-repository";
 import { isAccountActive } from "@/features/review/get-repository";
 import { redirect } from "@/i18n/routing";
 import { getRefusedLiveKeyNames } from "@/lib/config";
 import { getConfirmationIndex, getPayoutRunRepository } from "./get-repository";
 import { getProofLinkIndex } from "@/features/proof/load";
-import { simulatedProviderOutcome } from "./run";
+import { checkPlan, completePlan, defaultPlan, routeRecipient } from "./route-plan";
+import { choosePlans, routeFor, simulatedProviderOutcome } from "./run";
 import type { CreateRunState } from "./state";
 
 /**
@@ -49,7 +50,9 @@ export async function createRunAction(_previous: CreateRunState, formData: FormD
   // US-05: unverified or restricted recipients get a blocked payout with the reasons; the rest is planned.
   // US-30: a payout let through by an OC policy exception carries the exception's ID.
   const [check, marks] = await Promise.all([getRestrictionCheck(staff.fundraiserId), getExceptionMarks(staff.fundraiserId)]);
-  const result = await getPayoutRunRepository(staff.fundraiserId).create(recipients, parsed.cents, balance, staff.accountId, new Date(), check, marks);
+  const connections = await getProviderConnectionRepository(staff.fundraiserId).get();
+  const planFor = (r: (typeof recipients)[number]) => defaultPlan(routeFor(r), routeRecipient(r), connections);
+  const result = await getPayoutRunRepository(staff.fundraiserId).create(recipients, parsed.cents, balance, staff.accountId, new Date(), check, marks, planFor);
   if (!result.ok) return { status: "refused", problem: result.refusal.reason, amount, recipientIds, detail: result.refusal };
 
   revalidatePath("/[locale]/(cockpit)", "layout");
@@ -70,14 +73,27 @@ export async function payOutRunAction(runId: string): Promise<void> {
   if (!(await isProviderConnected(staff.fundraiserId))) return back("not_connected");
 
   const runs = getPayoutRunRepository(staff.fundraiserId);
-  const run = await runs.get(runId);
+  let run = await runs.get(runId);
   if (!run) return redirect({ href: "/runs", locale });
-  const planned = run.payouts.filter((p) => p.state === "planned");
-  if (planned.length === 0) return back("nothing_to_pay");
+  if (!run.payouts.some((p) => p.state === "planned")) return back("nothing_to_pay");
 
   // US-05: check every list again now; lists or verification may have changed since planning.
   const check = await getRestrictionCheck(staff.fundraiserId);
   const recipients = new Map((await getRecipientRepository(staff.fundraiserId).list({ includeArchived: true })).map((r) => [r.id, r]));
+  // Only a route that works now is used: a provider may have been disconnected, or details changed, since planning.
+  const { connections, balances, order } = await loadAccounts(staff.fundraiserId);
+  const plans = new Map(
+    run.payouts.flatMap((p) => {
+      const recipient = recipients.get(p.recipientId);
+      if (p.state !== "planned" || !recipient || check(recipient).length > 0) return []; // blocked below
+      const details = routeRecipient(recipient);
+      return [[p.id, checkPlan(completePlan(p, details, connections), details, connections)] as const];
+    }),
+  );
+  if ([...plans.values()].some((c) => c.status !== "valid")) return back("route_not_ready");
+  run = (await runs.updateRun(runId, (r) => choosePlans(r, new Map([...plans].map(([id, c]) => [id, c.status === "valid" ? c.plan : null]))).run)) ?? run;
+  const planned = run.payouts.filter((p) => p.state === "planned");
+
   const blocksNow = new Map(
     planned.map((p) => {
       const recipient = recipients.get(p.recipientId);
@@ -89,14 +105,13 @@ export async function payOutRunAction(runId: string): Promise<void> {
   const failsNow = new Map(
     planned.flatMap((p) => {
       const recipient = recipients.get(p.recipientId);
-      const failure = recipient && blocksNow.get(p.id)!.length === 0 ? simulatedProviderOutcome(recipient, p.route) : null;
+      const failure = recipient && blocksNow.get(p.id)!.length === 0 ? simulatedProviderOutcome(recipient, p.route, p.destination) : null;
       return failure ? [[p.id, failure] as const] : [];
     }),
   );
   const payable = planned.filter((p) => blocksNow.get(p.id)!.length === 0 && !failsNow.has(p.id));
 
   // Each payout leaves one connected account, the main one first; otherwise money must be moved first.
-  const { balances, order } = await loadAccounts(staff.fundraiserId);
   const { assigned, short } = assignAccounts(payable, balances, order);
   if (short.length > 0) return back("account_short");
   const accountOf = new Map(assigned.map((a) => [a.payment.reference, a.accountId]));

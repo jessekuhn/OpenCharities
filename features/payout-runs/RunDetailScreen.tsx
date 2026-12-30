@@ -1,14 +1,14 @@
-import { Ban, CircleCheck, MessageSquareText } from "lucide-react";
+import { Ban, CircleCheck, MessageSquareText, Waypoints } from "lucide-react";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Button, Card } from "@/components/brand";
 import { getStaffNames } from "@/features/auth";
+import { getProviderConnectionRepository } from "@/features/payment-settings/get-repository";
 import { createProofLinkAction } from "@/features/proof/actions";
 import { getProofLinkIndex } from "@/features/proof/load";
 import { BlockList } from "@/features/restrictions/BlockList";
-import { countryName } from "@/features/recipients/recipient";
 import { getRecipientRepository } from "@/features/recipients/get-repository";
 import { Link } from "@/i18n/routing";
 import { payOutRunAction } from "./actions";
@@ -18,15 +18,17 @@ import { QuoteTable } from "./QuoteTable";
 import { getPayoutRunRepository } from "./get-repository";
 import { PotSummary } from "./PotSummary";
 import { AttentionCard } from "./AttentionCard";
-import { availableRoutes, formatCode, routeOptions, runStatus, runTotalCents, stuckDays, type PayoutState } from "./run";
+import { formatCode, runStatus, runTotalCents, stuckDays, type PayoutState } from "./run";
 import { saveRoutesAction } from "./route-actions";
+import { possiblePlans, routeRecipient } from "./route-plan";
+import { RouteCell } from "./RouteCell";
 import { TransferStepsCard } from "./TransferStepsCard";
 
 /** The route selects in the table and the button below it belong to one form, so one click saves them all. */
 const ROUTES_FORM = "run-routes";
 
 const STATE_TONE: Record<PayoutState, string> = { planned: "info", blocked: "risk", failed: "risk", stuck: "risk", paid_out: "warning", confirmed: "success" };
-const NOTICES = ["paid_out", "paid_out_some_blocked", "all_blocked_now", "paid_out_some_failed", "all_failed", "nothing_to_pay", "not_test_mode", "account_inactive", "not_connected", "account_short",
+const NOTICES = ["paid_out", "paid_out_some_blocked", "all_blocked_now", "paid_out_some_failed", "all_failed", "nothing_to_pay", "not_test_mode", "account_inactive", "not_connected", "account_short", "route_not_ready",
   // US-27
   "document_added", "phone_recorded", "days_simulated", "document_missing", "document_too_large", "document_type", "phone_note_missing", "proof_not_possible",
   // US-29
@@ -81,7 +83,8 @@ export async function RunDetailScreen({
   const shareableRecipients = new Set(allRecipients.filter((r) => !r.sensitive).map((r) => r.id));
   // US-26: the routes each planned payout may take, from its recipient's current details.
   const recipientOf = new Map(allRecipients.map((r) => [r.id, r]));
-  const routesOf = new Map(allRecipients.map((r) => [r.id, availableRoutes(r)]));
+  const connections = await getProviderConnectionRepository(fundraiserId).get();
+  const plansOf = new Map(allRecipients.map((r) => [r.id, possiblePlans(routeRecipient(r), connections)]));
 
   return (
     <>
@@ -161,7 +164,7 @@ export async function RunDetailScreen({
         )}
       </Card>
 
-      <AttentionCard locale={locale} run={run} routesOf={routesOf} canPlan={canPlan} now={now} />
+      <AttentionCard locale={locale} run={run} plansOf={plansOf} canPlan={canPlan} now={now} />
 
       <Card className="grid gap-4" data-testid="run-payouts">
         <h2>{t("payoutsTitle")}</h2>
@@ -193,31 +196,7 @@ export async function RunDetailScreen({
                   </td>
                   <td className="text-right tabular-nums">{p.state === "blocked" || p.state === "failed" ? <s>{euros(p.amountCents)}</s> : euros(p.amountCents)}</td>
                   <td>
-                    {p.state === "planned" && canPlan && (routesOf.get(p.recipientId)?.length ?? 0) > 1 ? (
-                      <select form={ROUTES_FORM} name={`route:${p.id}`} defaultValue={p.route} key={p.route} aria-label={t("routeLabel", { reference: p.reference })} className="oc-input w-full max-w-72 font-normal" data-testid={`route-${p.reference}`}>
-                        {routesOf.get(p.recipientId)!.map((r) => (
-                          <option key={r} value={r}>
-                            {t(`routes.${r}`)}
-                          </option>
-                        ))}
-                      </select>
-                    ) : (
-                      t(`routes.${p.route}`)
-                    )}
-                    {p.state === "planned" && recipientOf.has(p.recipientId) && routeOptions(recipientOf.get(p.recipientId)!).some((o) => o.reason) ? (
-                      <details className="mt-1 text-sm">
-                        <summary className="oc-muted cursor-pointer">{t("routeReasonsTitle")}</summary>
-                        <ul className="oc-muted m-0 grid gap-1 pl-5" data-testid={`route-reasons-${p.reference}`}>
-                          {routeOptions(recipientOf.get(p.recipientId)!)
-                            .filter((o) => o.reason)
-                            .map((o) => (
-                              <li key={o.route}>
-                                {t(`routes.${o.route}`)}: {t(`routeReasons.${o.reason!}`, { country: countryName(recipientOf.get(p.recipientId)!.country) })}
-                              </li>
-                            ))}
-                        </ul>
-                      </details>
-                    ) : null}
+                    <RouteCell locale={locale} payout={p} recipient={recipientOf.get(p.recipientId)} connections={connections} form={ROUTES_FORM} canPlan={canPlan} />
                   </td>
                   <td>
                     <span className="oc-badge" data-tone={STATE_TONE[p.state]} data-testid={`state-${p.reference}`}>
@@ -250,11 +229,14 @@ export async function RunDetailScreen({
             </tbody>
           </table>
         </div>
-        {canPlan && run.payouts.some((p) => p.state === "planned" && (routesOf.get(p.recipientId)?.length ?? 0) > 1) ? (
+        {canPlan && planned > 0 ? (
           <form id={ROUTES_FORM} action={saveRoutesAction.bind(null, run.id)} className="flex flex-wrap items-center gap-3" data-testid="save-routes">
             <Button type="submit" variant="secondary">
               {t("saveRoutes")}
             </Button>
+            <Link href={`/runs/${run.id}/routes`} className="oc-btn" data-variant="secondary" data-testid="open-route-builder">
+              <Waypoints size={16} aria-hidden="true" /> {t("openRouteBuilder")}
+            </Link>
             <span className="oc-muted text-sm">{t("saveRoutesHint")}</span>
           </form>
         ) : null}

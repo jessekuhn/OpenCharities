@@ -50,7 +50,7 @@ US-18 is a standing rule, not a one-off story. Every later story is checked agai
 | US-29 Recipient organizations upload proof; shareable with donors unless sensitive (Should) | done | `feature/US-29-recipient-uploads` | `features/confirm-receipt` (upload-actions, ConfirmScreens), `features/payout-runs` (setShareable, ProofsCard), `features/proof`, `proof/[token]/documents/[docId]/route.ts` | `features/confirm-receipt/uploads.test.ts` |
 | US-06 First payout run without training (Must) | done (v0.4) | `feature/US-06-first-run` | `features/first-run` (demo workspace E, checklist, reset), `features/cockpit/OverviewScreen.tsx`, `features/auth` (staff-e) | `features/first-run/first-run.test.ts` |
 | US-22 Connect a payment account from OC's enabled providers (Should) | done | `feature/US-22-connect-provider` | `features/payment-settings` (providers, connect-actions, ProviderCard, ProviderOnboardingScreen), `settings/payments/connect/[provider]`, `features/payout-runs/actions.ts` | `features/payment-settings/providers.test.ts` |
-| US-26 Route per payout: bank, mobile money or stablecoin (wallet or off-ramp) (Should) | done | `feature/US-26-route-per-payout` | `features/payout-runs` (run.ts availableRoutes/chooseRoute, settlement.ts, transfer-steps.ts, route-actions.ts, TransferStepsCard), `features/recipients` (mobileMoney) | `features/payout-runs/routes.test.ts` |
+| US-26 Route per payout: bank, mobile money or stablecoin (wallet or off-ramp) (Should) | done | `feature/US-26-route-per-payout` | `features/payout-runs` (route-plan.ts, RouteBuilder, RouteCell, settlement.ts, transfer-steps.ts, route-actions.ts, TransferStepsCard), `features/recipients` (mobileMoney) | `features/payout-runs/routes.test.ts` |
 | US-25 Record direct use with receipts; donors see receipt on file or no evidence yet (Should) | done | `feature/US-25-direct-spending` | `features/pot` (ledger parseDirectUse, repository addDirectUse/attachReceipt, DirectUseCard, direct-use-actions), `features/donations/trace.ts`, `pot/receipts/[reference]/route.ts` | `features/pot/direct-use.test.ts` |
 | US-12 Compare cost and speed of bank, MTO, mobile money and stablecoin per corridor (Should) | done | `feature/US-12-route-comparison` | `features/route-comparison` (compare.ts, ComparisonScreen), `app/[locale]/(cockpit)/compare` | `features/route-comparison/compare.test.ts` |
 | US-21 Self-registration; active as soon as the provider approves; individuals' projects published by OC (Should) | done | `feature/US-21-self-registration` | `features/registration`, `features/auth/registered.ts`, `features/review/cases.ts` (pending, published), `app/[locale]/register` | `features/registration/registration.test.ts` |
@@ -302,7 +302,7 @@ Builds on US-05 (own list) with the story's wording, reason categories and a sho
 ### US-26: route per payout
 
 1. As staff of D (`staff-d@example.org` / `test-pass-d`), open **Recipients**, edit **Kampala Partner NGO** and enter a **Mobile-money number**, e.g. `+256 772 123 456`. Save. (Changing it clears the verification like bank details do: click **Mark verified** again.) A number like `0772` is refused.
-2. **Payout runs**: plan a run with Kampala Partner NGO. On the run, the payout's **Route** column has a dropdown: International bank transfer, Mobile money, Stablecoin via off-ramp. Choose **Stablecoin via off-ramp** and click **Change route**: "Route changed"; the quote shows the conversion (0.5%), network (1%) and off-ramp (1%) fees and the amount in UGX.
+2. **Payout runs**: plan a run with Kampala Partner NGO. On the run, the payout's **Route** column has a dropdown: International bank transfer, Mobile money, and the stablecoin routes with their providers. Choose **Stablecoin: Bridge → Yellow Card → Bank account** and click **Save all routes**: "Routes saved"; the quote shows the conversion (0.5%), network (1%) and off-ramp (1%) fees and the amount in UGX.
 3. Click **Pay out**. **Transfer steps (stablecoin route)** appears: euros debited, converted to USDC (rate, fee), sent to the off-ramp (simulated transaction ID), converted to UGX; each with its own reference (`PO-…-S1` to `-S4`), **Completed** and **Simulated**. The same card is on the run's **Closing report**.
 4. A recipient with a wallet (e.g. Amina Yusuf in B) on **Stablecoin to recipient wallet** shows three steps (no off-ramp). Recipients in SEPA countries without a mobile number have only one route, so no dropdown. After pay-out the route can no longer be changed.
 5. Test numbers ending in `0000` are rejected by the simulated mobile operator (payout "failed", money stays in the pot).
@@ -392,6 +392,14 @@ Test details: an IBAN, wallet address or mobile number ending in **0000** makes 
 2. **Several accounts.** As `staff-a@example.org`, open **Payment settings**, connect Mollie, move €3,000 from Stripe to Mollie, and make Mollie the main account. Expected: both balances change, the pot does not, and the next donation lands at Mollie.
 3. **Disconnect.** Disconnect the account that still holds money. Expected: refused while another account is connected.
 4. **Wallets and off-ramps.** The same screen lists wallets, off-ramp providers with their countries, and Hercle as both in one.
+
+### Team feedback, part 3: route builder
+
+1. **Build a route.** As `staff-a@example.org`, plan a run with a recipient in Kenya who has an IBAN and a mobile number, open the run and click **Open route builder**. Click or drag: Your account, Bridge, Yellow Card, Mobile money. Expected: the line turns green, "This route works", and **Save route** is active.
+2. **Invalid routes.** Click Cash pickup instead. Expected: red, "Yellow Card does not pay out this way", and saving is off. With a recipient in Germany ticked: "Yellow Card does not serve Germany."
+3. **Several recipients.** Tick more recipients. Expected: each one shows "Works" or its own reason; saving is possible only when it works for all.
+4. **Connect from the builder.** Click **Connect** next to the grey Kotani Pay and finish. Expected: back in the builder; Kotani Pay can be used, and with it Cash pickup.
+5. **Pay out.** Expected: the transfer steps name the providers. If a planned provider was disconnected, the run says "No working route yet" and pay-out is refused.
 
 ## How to run any version
 

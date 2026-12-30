@@ -46,7 +46,7 @@ export const OFFRAMP_COUNTRIES: readonly string[] = [...new Set(providersFor("of
 export interface ProviderConnection {
   state: "connected" | "disconnected";
   providerId: string;
-  /** Simulated account reference at the provider, e.g. "acct_sim_fundraiser-a". */
+  /** Simulated account reference at the provider, e.g. "acct_sim_stripe_fundraiser-a". */
   accountRef: string;
   connectedAt: string;
   connectedBy: string;
@@ -69,7 +69,7 @@ const STABLECOIN_AT_START: readonly string[] = ["fundraiser-a", "fundraiser-d"];
 function connectionFor(providerId: string, fundraiserId: string, by: string, at: string): ProviderConnection {
   const provider = enabledProvider(providerId)!;
   const prefix = provider.roles.includes("account") ? "acct_sim" : provider.roles.includes("wallet") ? "wallet_sim" : "payout_sim";
-  return { state: "connected", providerId, accountRef: `${prefix}_${fundraiserId}`, connectedAt: at, connectedBy: by };
+  return { state: "connected", providerId, accountRef: `${prefix}_${providerId.split("-")[0]}_${fundraiserId}`, connectedAt: at, connectedBy: by };
 }
 
 const SEEDED_AT = "2026-11-24T09:00:00.000Z";

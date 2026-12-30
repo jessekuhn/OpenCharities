@@ -1,16 +1,19 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Button, Card } from "@/components/brand";
 import { retryPayoutAction } from "./retry-actions";
-import { stuckDays, type PayoutRoute, type PayoutRun } from "./run";
+import { getRouteText } from "./route-text";
+import { pathKey, type RoutePlan } from "./route-plan";
+import { stuckDays, type PayoutRun } from "./run";
 
 /**
  * US-09: failed and stuck payouts of a run, each with its reason and, for staff who
  * plan, a retry on the same route or a move to another route. Both keep the reference.
  */
-export async function AttentionCard({ locale, run, routesOf, canPlan, now }: { locale: string; run: PayoutRun; routesOf: Map<string, PayoutRoute[]>; canPlan: boolean; now: Date }) {
+export async function AttentionCard({ locale, run, plansOf, canPlan, now }: { locale: string; run: PayoutRun; plansOf: Map<string, RoutePlan[]>; canPlan: boolean; now: Date }) {
   const items = run.payouts.filter((p) => p.state === "failed" || p.state === "stuck");
   if (items.length === 0) return null;
   const t = await getTranslations({ locale, namespace: "Runs" });
+  const routeText = await getRouteText(locale);
   const format = await getFormatter({ locale });
   const when = (iso: string) => format.dateTime(new Date(iso), { dateStyle: "medium", timeStyle: "short" });
   const euros = (cents: number) => format.number(cents / 100, { style: "currency", currency: "EUR" });
@@ -20,8 +23,10 @@ export async function AttentionCard({ locale, run, routesOf, canPlan, now }: { l
       <p className="m-0 text-sm">{t("attentionText")}</p>
       <ul className="m-0 grid list-none gap-4 p-0">
         {items.map((p) => {
-          const others = (routesOf.get(p.recipientId) ?? []).filter((r) => r !== p.route);
-          const canRetryHere = (routesOf.get(p.recipientId) ?? []).includes(p.route);
+          const plans = plansOf.get(p.recipientId) ?? [];
+          // A payout stored before providers existed has only its route; the first plan on it is the same route.
+          const here = plans.find((r) => pathKey(r) === pathKey(p)) ?? (p.walletId ? undefined : plans.find((r) => r.route === p.route));
+          const others = plans.filter((r) => r !== here);
           return (
             <li key={p.id} className="grid gap-2 border-t pt-3" data-testid={`attention-${p.reference}`}>
               <strong>
@@ -49,9 +54,9 @@ export async function AttentionCard({ locale, run, routesOf, canPlan, now }: { l
               ) : null}
               {canPlan ? (
                 <div className="flex flex-wrap items-end gap-3">
-                  {canRetryHere ? (
+                  {here ? (
                     <form action={retryPayoutAction.bind(null, run.id, p.id)}>
-                      <input type="hidden" name="route" value={p.route} />
+                      <input type="hidden" name="route" value={pathKey(here)} />
                       <Button type="submit" aria-label={t("retryLabel", { reference: p.reference })}>
                         {t("retry")}
                       </Button>
@@ -63,8 +68,8 @@ export async function AttentionCard({ locale, run, routesOf, canPlan, now }: { l
                         {t("moveLabel", { reference: p.reference })}
                         <select id={`move-${p.reference}`} name="route" className="oc-input font-normal">
                           {others.map((r) => (
-                            <option key={r} value={r}>
-                              {t(`routes.${r}`)}
+                            <option key={pathKey(r)} value={pathKey(r)}>
+                              {routeText(r)}
                             </option>
                           ))}
                         </select>
