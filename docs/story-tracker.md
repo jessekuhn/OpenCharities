@@ -303,7 +303,7 @@ Builds on US-05 (own list) with the story's wording, reason categories and a sho
 ### US-26: route per payout
 
 1. As staff of D (`staff-d@example.org` / `test-pass-d`), open **Recipients**, edit **Kampala Partner NGO** and enter a **Mobile-money number**, e.g. `+256 772 123 456`. Save. (Changing it clears the verification like bank details do: click **Mark verified** again.) A number like `0772` is refused.
-2. **Payout runs**: plan a run with Kampala Partner NGO. On the run, the payout's **Route** column has a dropdown: International bank transfer, Mobile money, and the stablecoin routes with their providers. Choose **Stablecoin: Bridge → Yellow Card → Bank account** and click **Save all routes**: "Routes saved"; the quote shows the conversion (0.5%), network (1%) and off-ramp (1%) fees and the amount in UGX.
+2. **Payout runs**: plan a run with Kampala Partner NGO. On the run, the payout's **Route** column has a dropdown: International bank transfer, Mobile money, and the stablecoin routes with their providers. Choose **Stablecoin: Bridge → Yellow Card → Bank account** and click **Save all routes**: "Saved"; the quote shows the conversion (0.5%), network (1%) and off-ramp (1%) fees and the amount in UGX.
 3. Click **Pay out**. **Transfer steps (stablecoin route)** appears: euros debited, converted to USDC (rate, fee), sent to the off-ramp (simulated transaction ID), converted to UGX; each with its own reference (`PO-…-S1` to `-S4`), **Completed** and **Simulated**. The same card is on the run's **Closing report**.
 4. A recipient with a wallet (e.g. Amina Yusuf in B) on **Stablecoin to recipient wallet** shows three steps (no off-ramp). Recipients in SEPA countries without a mobile number have only one route, so no dropdown. After pay-out the route can no longer be changed.
 5. Test numbers ending in `0000` are rejected by the simulated mobile operator (payout "failed", money stays in the pot).
@@ -401,6 +401,14 @@ Test details: an IBAN, wallet address or mobile number ending in **0000** makes 
 3. **Several recipients.** Tick more recipients. Expected: each one shows "Works" or its own reason; saving is possible only when it works for all.
 4. **Connect from the builder.** Click **Connect** next to the grey Kotani Pay and finish. Expected: back in the builder; Kotani Pay can be used, and with it Cash pickup.
 5. **Pay out.** Expected: the transfer steps name the providers. If a planned provider was disconnected, the run says "No working route yet" and pay-out is refused.
+
+### v1.0 money account per payout
+
+1. **See the source.** Run `npm run demo:reset`, sign in as `staff-a@example.org`, verify Lyon Food Bank and plan a run with Vienna, Berlin and Lyon, €50 each. Expected: the quote has a column **Paid from**, and **Where the money comes from** shows per money account what is in it, what this run takes and what is left.
+2. **Choose per recipient.** In the payouts table, set **Paid from** of one payout to Mollie Connect and click **Save all routes**. Expected: the quote says "Mollie Connect, your choice"; the other payouts stay automatic, and the amounts per account change.
+3. **Choose in the route builder.** Click **Open route builder**. Expected: the first column has **Automatic**, Stripe Connect and Mollie Connect with their balances. The chosen one is saved for everyone ticked.
+4. **Not enough money.** Choose the same account for more payouts than it can cover. Expected: those payouts say that the account does not hold enough, and pay-out is refused. Nothing is paid.
+5. **Pay out.** Choose accounts that hold enough and pay out. Expected: **Paid from** names the account each payout left, and the balances under **Pot** fit.
 
 ### v1.0 demo data
 

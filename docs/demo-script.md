@@ -47,7 +47,7 @@ In step 9, use Lyon: the gift from step 1 pays for that payout. Vienna and Kampa
 
 - **Compare routes** (window 1): cost and speed per country (US-12).
 - **RUN-0001 > Reconciliation and phone checks**: matched and awaiting payouts, and a random sample for phone calls (US-11, US-27).
-- **Payment settings**: several money accounts, wallets and off-ramp providers (US-22).
+- **Payment settings**: several money accounts, wallets and off-ramp providers (US-22). On a planned run, **Where the money comes from** shows which account pays, and **Paid from** changes it per recipient.
 - `staff-e@example.org` / `test-pass-e`: the five steps for a first run without training (US-06).
 
 ## If something goes wrong

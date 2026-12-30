@@ -51,6 +51,8 @@ export interface Payout {
   recipientName: string;
   amountCents: number;
   route: PayoutRoute;
+  /** The money account staff chose to pay from; missing means automatic. The account it really left is on the pot movement. */
+  accountId?: string;
   /** Stablecoin routes: the organization's wallet provider, and for the off-ramp route who pays out and where. */
   walletId?: string;
   offrampId?: string;
@@ -108,11 +110,11 @@ export function routeFor(recipient: Pick<Recipient, "method"> & Partial<Pick<Rec
 
 /** The route fields of a payout, taken from a plan; fields the plan does not have are removed. */
 function withPlan(payout: Payout, plan: RoutePlan): Payout {
-  const { walletId: _w, offrampId: _o, destination: _d, ...rest } = payout;
+  const { accountId: _a, walletId: _w, offrampId: _o, destination: _d, ...rest } = payout;
   return { ...rest, ...plan };
 }
 
-const samePlan = (a: RoutePlan, b: RoutePlan) => a.route === b.route && a.walletId === b.walletId && a.offrampId === b.offrampId && a.destination === b.destination;
+const samePlan = (a: RoutePlan, b: RoutePlan) => a.route === b.route && a.accountId === b.accountId && a.walletId === b.walletId && a.offrampId === b.offrampId && a.destination === b.destination;
 
 /**
  * US-26: saves the routes of several planned payouts at once. A null plan (the route does not work
@@ -208,7 +210,7 @@ export function retryPayout(
     newRoute: plan.route,
   };
   const { failure: _failure, stuckAt: _stuckAt, ...rest } = payout;
-  const next: Payout = { ...withPlan(rest as Payout, plan), state: "planned", attempts: [...(payout.attempts ?? []), attempt] };
+  const next: Payout = { ...withPlan(rest as Payout, { ...(payout.accountId ? { accountId: payout.accountId } : {}), ...plan }), state: "planned", attempts: [...(payout.attempts ?? []), attempt] };
   return { ok: true, run: { ...run, payouts: run.payouts.map((p) => (p.id === payoutId ? next : p)) }, payout: next };
 }
 

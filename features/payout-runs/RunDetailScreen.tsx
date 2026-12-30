@@ -5,12 +5,15 @@ import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Button, Card } from "@/components/brand";
 import { getStaffNames } from "@/features/auth";
-import { getProviderConnectionRepository } from "@/features/payment-settings/get-repository";
+import { loadAccounts } from "@/features/payment-settings/accounts";
+import { getPotRepository } from "@/features/pot/get-repository";
 import { createProofLinkAction } from "@/features/proof/actions";
 import { getProofLinkIndex } from "@/features/proof/load";
 import { BlockList } from "@/features/restrictions/BlockList";
 import { getRecipientRepository } from "@/features/recipients/get-repository";
 import { Link } from "@/i18n/routing";
+import { AccountCell, planAccounts } from "./AccountCell";
+import { AccountSummary } from "./AccountSummary";
 import { payOutRunAction } from "./actions";
 import { ProofsCard } from "./ProofsCard";
 import { needsFollowUp } from "./proofs";
@@ -83,7 +86,9 @@ export async function RunDetailScreen({
   const shareableRecipients = new Set(allRecipients.filter((r) => !r.sensitive).map((r) => r.id));
   // US-26: the routes each planned payout may take, from its recipient's current details.
   const recipientOf = new Map(allRecipients.map((r) => [r.id, r]));
-  const connections = await getProviderConnectionRepository(fundraiserId).get();
+  const [{ connections, accounts: views }, movements] = await Promise.all([loadAccounts(fundraiserId), getPotRepository(fundraiserId).movements()]);
+  const accounts = planAccounts(run.payouts, views);
+  const paidFrom = new Map(movements.flatMap((m) => (m.kind === "payout" && m.accountId ? [[m.reference, m.accountId] as const] : [])));
   const plansOf = new Map(allRecipients.map((r) => [r.id, possiblePlans(routeRecipient(r), connections)]));
 
   return (
@@ -139,7 +144,8 @@ export async function RunDetailScreen({
         {planned > 0 ? (
           <>
             <p className="m-0 text-sm">{t("quoteText")}</p>
-            <QuoteTable locale={locale} payouts={run.payouts.filter((p) => p.state === "planned")} at={new Date()} />
+            <QuoteTable locale={locale} payouts={run.payouts.filter((p) => p.state === "planned")} accounts={accounts} at={new Date()} />
+            <AccountSummary locale={locale} payouts={run.payouts.filter((p) => p.state === "planned")} accounts={accounts} />
           </>
         ) : null}
         {planned > 0 && !canPayOut ? (
@@ -178,6 +184,7 @@ export async function RunDetailScreen({
                 <th scope="col" className="text-right">
                   {t("colAmount")}
                 </th>
+                <th scope="col">{t("colPaidFrom")}</th>
                 <th scope="col">{t("colRoute")}</th>
                 <th scope="col">{t("colState")}</th>
                 <th scope="col">{t("colPaidOut")}</th>
@@ -195,6 +202,9 @@ export async function RunDetailScreen({
                     <code title={p.recipientId}>{p.recipientId.slice(0, 8)}</code>
                   </td>
                   <td className="text-right tabular-nums">{p.state === "blocked" || p.state === "failed" ? <s>{euros(p.amountCents)}</s> : euros(p.amountCents)}</td>
+                  <td>
+                    <AccountCell locale={locale} payout={p} accounts={accounts} paidFrom={paidFrom.get(p.reference)} form={ROUTES_FORM} canPlan={canPlan} />
+                  </td>
                   <td>
                     <RouteCell locale={locale} payout={p} recipient={recipientOf.get(p.recipientId)} connections={connections} form={ROUTES_FORM} canPlan={canPlan} />
                   </td>
