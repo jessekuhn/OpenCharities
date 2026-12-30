@@ -11,7 +11,7 @@ import { removeRecipientAction, verifyRecipientAction } from "./actions";
 import { ChangeLog } from "./ChangeLog";
 import { CsvImportForm } from "./CsvImportForm";
 import { getRecipientRepository } from "./get-repository";
-import { countryName, maskAccount } from "./recipient";
+import { countryName, maskPayoutDetails, payoutMethods } from "./recipient";
 import { RecipientForm } from "./RecipientForm";
 
 /** US-03: the recipient list of a fundraiser: add one, import a CSV, edit, remove, and the account change log. */
@@ -80,9 +80,9 @@ export async function RecipientsScreen({
                       {countryName(r.country)}
                       {r.region ? <span className="oc-muted text-sm"> · {r.region}</span> : null}
                     </td>
-                    <td>{t(`methods.${r.method}`)}</td>
+                    <td>{payoutMethods(r).map((m) => t(`methods.${m}`)).join(", ")}</td>
                     <td>
-                      <code>{maskAccount(r)}</code>
+                      <code>{maskPayoutDetails(r)}</code>
                     </td>
                     <td data-testid={`checks-${r.name}`}>
                       <RecipientChecks blocks={check(r)} />

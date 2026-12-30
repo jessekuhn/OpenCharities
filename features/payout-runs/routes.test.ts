@@ -3,8 +3,9 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { payoutDetailsKey, validateRecipient } from "@/features/recipients/recipient";
 import en from "@/messages/en.json";
-import { availableRoutes, chooseRoute, simulatedProviderFailure, type Payout, type PayoutRun } from "./run";
-import { settle } from "./settlement";
+import { availableRoutes, chooseRoute, chooseRoutes, routeOptions, simulatedProviderFailure, type Payout, type PayoutRun } from "./run";
+import { currencyFor, settle } from "./settlement";
+import { COVERAGE } from "./coverage";
 import { transferSteps } from "./transfer-steps";
 
 const at = new Date("2026-12-20T09:00:00Z");
@@ -18,7 +19,7 @@ describe("US-26 route per payout", () => {
     const bad = validateRecipient({ name: "A", country: "UG", method: "bank", iban: IBAN_UG, mobileMoney: "0772" });
     expect(!bad.ok && bad.problems).toEqual(["mobile_invalid"]);
     expect(payoutDetailsKey(kampala)).not.toBe(payoutDetailsKey({ ...kampala, mobileMoney: "+256772999999" }));
-    expect(payoutDetailsKey({ method: "bank", iban: IBAN_UG })).toBe(`bank:${IBAN_UG}`);
+    expect(payoutDetailsKey({ iban: IBAN_UG })).toBe(`bank:${IBAN_UG}`);
   });
 
   it("offers the routes the recipient's details allow; the off-ramp only outside SEPA", () => {
@@ -29,6 +30,36 @@ describe("US-26 route per payout", () => {
       "mobile-money-simulated",
       "stablecoin-offramp-simulated",
     ]);
+  });
+
+  it("lets one recipient have an IBAN, a wallet and a mobile number, and offers a route for each", () => {
+    const all = { ...kampala, walletAddress: "0x52908400098527886E0F7030069857D2E4169EE7" };
+    expect(availableRoutes(all)).toEqual(["swift-simulated", "wallet-testnet-simulated", "mobile-money-simulated", "stablecoin-offramp-simulated"]);
+    expect(availableRoutes({ ...all, method: "wallet" })[0]).toBe("wallet-testnet-simulated"); // the default comes first
+    expect(availableRoutes({ method: "mobile", country: "KE", mobileMoney: "+254700000001" })).toEqual(["mobile-money-simulated", "stablecoin-offramp-simulated"]);
+  });
+
+  it("uses the comparison's country list and says why a route is not possible", () => {
+    const reason = (r: Parameters<typeof routeOptions>[0], route: string) => routeOptions(r).find((o) => o.route === route)?.reason;
+    expect(reason({ method: "bank", iban: IBAN_UG, country: "MD" }, "stablecoin-offramp-simulated")).toBe("no_coverage");
+    expect(reason({ method: "bank", iban: IBAN_UG, country: "AT" }, "stablecoin-offramp-simulated")).toBe("sepa_country");
+    expect(reason({ method: "wallet", walletAddress: "0x1", country: "UG" }, "stablecoin-offramp-simulated")).toBe("no_bank_or_mobile");
+    expect(reason(kampala, "wallet-testnet-simulated")).toBe("no_wallet");
+    for (const country of COVERAGE.stablecoin) expect(reason({ ...kampala, country }, "stablecoin-offramp-simulated")).toBeNull();
+    for (const k of ["no_iban", "no_wallet", "no_mobile", "no_bank_or_mobile", "sepa_country", "no_coverage"]) expect(en.Runs.routeReasons).toHaveProperty(k);
+  });
+
+  it("pays mobile money in SEPA countries in euros, not dollars", () => {
+    expect(currencyFor("mobile-money-simulated", "AT")).toBe("EUR");
+    expect(settle("mobile-money-simulated", 50_000, "AT", at)).toMatchObject({ currency: "EUR", rate: 10_000, landedMinor: 49_000 });
+  });
+
+  it("saves several routes at once and keeps the ones that cannot be used", () => {
+    const run = { payouts: [{ id: "p1", recipientId: "r1", state: "planned", route: "swift-simulated" }, { id: "p2", recipientId: "r1", state: "planned", route: "swift-simulated" }, { id: "p3", recipientId: "r1", state: "paid_out", route: "swift-simulated" }] } as PayoutRun;
+    const out = chooseRoutes(run, new Map([["p1", "mobile-money-simulated"], ["p2", "wallet-testnet-simulated"], ["p3", "mobile-money-simulated"]]), () => availableRoutes(kampala));
+    expect([out.changed, out.refused]).toEqual([1, 2]);
+    expect(out.run.payouts.map((p) => p.route)).toEqual(["mobile-money-simulated", "swift-simulated", "swift-simulated"]);
+    expect(chooseRoutes(run, new Map([["p1", "swift-simulated"]]), () => [])).toMatchObject({ changed: 0, refused: 0 }); // unchanged
   });
 
   it("changes the route of planned payouts only, and only to an allowed route", () => {
@@ -77,7 +108,7 @@ describe("US-26 route per payout", () => {
     const action = await readFile(path.join(__dirname, "route-actions.ts"), "utf8");
     expect(action).toMatch(/requireStaff\(locale, `\/runs\/\$\{runId\}`, "plan"\)/);
     expect(action).toMatch(/availableRoutes\(recipient\)/);
-    for (const k of ["route_changed", "route_locked", "route_not_available"]) expect(en.Runs.notices).toHaveProperty(k);
+    for (const k of ["route_changed", "routes_unchanged", "routes_some_refused", "route_not_available"]) expect(en.Runs.notices).toHaveProperty(k);
     for (const k of ["conversion", "mobile_money", "offramp"]) expect(en.Runs.fees).toHaveProperty(k);
     for (const k of ["eur_debited", "converted_to_stablecoin", "sent_to_wallet", "sent_to_offramp", "converted_to_local"]) expect(en.TransferSteps.kinds).toHaveProperty(k);
     expect(en.Runs.failures).toHaveProperty("mobile_rejected");

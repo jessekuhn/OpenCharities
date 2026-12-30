@@ -2,7 +2,7 @@ import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Card } from "@/components/brand";
 import { getRecipientRepository } from "@/features/recipients/get-repository";
-import { countryName, maskAccount } from "@/features/recipients/recipient";
+import { countryName, maskPayoutDetails } from "@/features/recipients/recipient";
 import { getRestrictionCheck } from "@/features/restrictions/get-repository";
 import { Link } from "@/i18n/routing";
 import { CreateRunForm } from "./CreateRunForm";
@@ -52,7 +52,7 @@ export async function RunsScreen({ locale, fundraiserId }: { locale: string; fun
               recipients={recipients.map((r) => ({
                 id: r.id,
                 name: r.name,
-                detail: `${countryName(r.country)}${r.region ? ` (${r.region})` : ""}, ${maskAccount(r)}`,
+                detail: `${countryName(r.country)}${r.region ? ` (${r.region})` : ""}, ${maskPayoutDetails(r)}`,
                 blockedBy: blockedBy(r),
               }))}
             />

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { FormMessages } from "@/components/ui";
 import { TestModeBanner } from "@/features/test-mode";
 import { routing } from "@/i18n/routing";
 import { BRAND_FONTS_URL } from "@/lib/fonts";
@@ -32,6 +33,7 @@ export default async function LocaleLayout({
       <body>
         <NextIntlClientProvider>
           <TestModeBanner locale={locale} />
+          <FormMessages />
           {children}
         </NextIntlClientProvider>
       </body>

@@ -1,6 +1,7 @@
 import { CircleAlert, FlaskConical } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Button, Card, Input } from "@/components/brand";
+import { FileInput } from "@/components/ui";
 import { recordPhoneCheckAction, setShareableAction, simulateDaysAction, uploadDocumentAction } from "./proof-actions";
 import { daysSince, FOLLOW_UP_DAYS, needsFollowUp, proofKinds } from "./proofs";
 import type { PayoutRun } from "./run";
@@ -98,11 +99,7 @@ export async function ProofsCard({
                   <summary className="cursor-pointer text-sm font-semibold">{t("add")}</summary>
                   <div className="mt-2 grid gap-4 sm:grid-cols-2">
                     <form action={uploadDocumentAction.bind(null, run.id, p.id)} className="grid content-start gap-2">
-                      <label className="grid gap-1 text-sm font-semibold" htmlFor={`doc-${p.id}`}>
-                        {t("documentLabel")}
-                        <input id={`doc-${p.id}`} name="document" type="file" accept="application/pdf,image/jpeg,image/png" required className="font-normal" />
-                      </label>
-                      <span className="oc-muted text-sm">{t("documentHint")}</span>
+                      <FileInput id={`doc-${p.id}`} name="document" accept="application/pdf,image/jpeg,image/png" required label={t("documentLabel")} hint={t("documentHint")} />
                       <div>
                         <Button type="submit" variant="secondary">
                           {t("upload")}

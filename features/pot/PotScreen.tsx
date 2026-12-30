@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { headers } from "next/headers";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Button, Card } from "@/components/brand";
+import { FileInput } from "@/components/ui";
 import { fundraiserName, getStaffNames } from "@/features/auth";
 import { getPayoutRunRepository } from "@/features/payout-runs/get-repository";
 import { reservedCents } from "@/features/payout-runs/run";
@@ -139,10 +140,7 @@ export async function PotScreen({
                               </span>
                               {canPayOut ? (
                                 <form action={attachReceiptAction.bind(null, m.reference)} className="mt-1 flex flex-wrap items-center gap-2">
-                                  <label htmlFor={`receipt-${m.reference}`} className="sr-only">
-                                    {td("receiptFile", { reference: m.reference })}
-                                  </label>
-                                  <input id={`receipt-${m.reference}`} name="receipt" type="file" required accept="application/pdf,image/jpeg,image/png" />
+                                  <FileInput id={`receipt-${m.reference}`} name="receipt" required accept="application/pdf,image/jpeg,image/png" label={td("receiptFile", { reference: m.reference })} hideLabel />
                                   <Button type="submit" variant="secondary">
                                     {td("attach")}
                                   </Button>

@@ -228,10 +228,10 @@
     "nameLabel": "Name",
     "countryLabel": "Country code",
     "countryHint": "Two letters, for example AT for Austria or KE for Kenya.",
-    "methodLegend": "Payout method",
     "methods": {
       "bank": "Bank account (IBAN)",
-      "wallet": "Wallet (test network)"
+      "wallet": "Wallet (test network)",
+      "mobile": "Mobile money"
     },
     "ibanLabel": "IBAN",
     "ibanHint": "Spaces are fine, for example AT61 1904 3002 3457 3201.",
@@ -246,15 +246,17 @@
       "name_missing": "Please enter a name.",
       "country_missing": "Please enter a country code.",
       "country_unknown": "That is not a known two-letter country code (for example AT or KE).",
-      "method_invalid": "Please choose bank account or wallet.",
+      "method_invalid": "The payout method must be bank, wallet or mobile.",
       "iban_missing": "Please enter an IBAN.",
       "iban_invalid": "This IBAN is not valid. Please check it for typos.",
       "wallet_missing": "Please enter a wallet address.",
       "wallet_invalid": "A wallet address starts with 0x followed by 40 characters (0-9, a-f).",
-      "mobile_invalid": "The mobile-money number must start with + and the country code, followed by 8 to 15 digits in all."
+      "mobile_invalid": "The mobile-money number must start with + and the country code, followed by 8 to 15 digits in all.",
+      "details_missing": "Please fill in at least one of IBAN, wallet address or mobile-money number.",
+      "mobile_missing": "Please enter a mobile-money number."
     },
     "csvTitle": "Import from a CSV file",
-    "csvText": "The first line names the columns. Name, country and method are required; fill in iban for bank or wallet_address for wallet.",
+    "csvText": "The first line names the columns. Name, country and method are required. Method is the default way to pay: bank, wallet or mobile. You can fill in iban, wallet_address and mobile_money for the same recipient.",
     "csvLabel": "CSV file",
     "csvHint": "Up to 1 MB. Faulty rows are listed and skipped; all other rows are imported.",
     "import": "Import CSV",
@@ -266,12 +268,14 @@
       "name_missing": "name is missing",
       "country_missing": "country is missing",
       "country_unknown": "country is not a known two-letter code",
-      "method_invalid": "method must be bank or wallet",
+      "method_invalid": "method must be bank, wallet or mobile",
       "iban_missing": "IBAN is missing",
       "iban_invalid": "IBAN is not valid",
       "wallet_missing": "wallet address is missing",
       "wallet_invalid": "wallet address is not valid",
-      "mobile_invalid": "mobile-money number is not valid"
+      "mobile_invalid": "mobile-money number is not valid",
+      "details_missing": "IBAN, wallet address and mobile-money number are all missing",
+      "mobile_missing": "mobile-money number is missing"
     },
     "csvProblems": {
       "file_missing": "Please choose a CSV file.",
@@ -327,8 +331,10 @@
     "restrictNamed": "Restrict {name}",
     "restrictedNotice": "Added to your organization's restriction list. Payouts to this recipient are blocked from now on, also when a planned run is paid out.",
     "category_missingNotice": "Choose a reason category first.",
-    "mobileLabel": "Mobile-money number (optional)",
-    "mobileHint": "In international form, for example +256 772 123 456. Lets you pay this recipient by mobile money as well."
+    "mobileLabel": "Mobile-money number",
+    "mobileHint": "In international form, for example +256 772 123 456.",
+    "detailsLegend": "How can this recipient be paid?",
+    "detailsHint": "Fill in at least one. With several, you choose per payout which one is used."
   },
   "Runs": {
     "_review": "First-pass copy by Group 5, to be reviewed by the team.",
@@ -419,14 +425,15 @@
       "document_hidden": "The document is hidden from donors again.",
       "share_not_allowed": "Files of protected (sensitive) recipients cannot be shown to donors.",
       "not_connected": "Refused: no payment account is connected, so OC cannot pay anything out. An administrator can connect one under Settings → Payment settings.",
-      "route_changed": "Route changed. The quote shows the new fees and what lands.",
-      "route_locked": "The route can only be changed while the payout is planned.",
+      "route_changed": "Routes saved. The quote shows the new fees and what will land.",
       "route_not_available": "This route is not possible for the recipient's payout details.",
       "retried": "The payout is planned again on the same route, with the same reference. Click Pay out to send it.",
       "moved": "The payout is planned again on the new route, with the same reference. Click Pay out to send it.",
       "retry_insufficient": "Refused: the pot no longer has enough available money for this payout. Add money to the pot first.",
       "retry_not_possible": "Refused: only a failed or stuck payout can be retried.",
-      "retry_blocked": "Refused: this recipient is not verified or is on a restriction list, so the payout would be blocked. Changed details reset the verification: have the recipient verified on the Recipients screen, then try again."
+      "retry_blocked": "Refused: this recipient is not verified or is on a restriction list, so the payout would be blocked. Changed details reset the verification: have the recipient verified on the Recipients screen, then try again.",
+      "routes_unchanged": "No route was changed.",
+      "routes_some_refused": "Some routes were not saved: the payout is no longer planned, or the route is not possible for the recipient's payout details. The others were saved."
     },
     "smsTitle": "Simulated SMS to recipients",
     "smsText": "No real SMS is sent. In the real system each recipient would get this message. Open a link (or enter a code) to act as the recipient.",
@@ -467,7 +474,6 @@
     "quoteLanded": "Will land",
     "followUpSummary": "{count, plural, one {# payout has} other {# payouts have}} no proof of arrival 14 days after pay-out: follow up.",
     "routeLabel": "Route of {reference}",
-    "changeRoute": "Change route",
     "attentionTitle": "{count, plural, one {# payout needs attention} other {# payouts need attention}}",
     "attentionText": "These payouts did not reach the recipient. Retry on the same route, for example after the recipient's details were corrected and verified again, or move the payout to another route. Both keep the reference; the payout is sent with the next Pay out.",
     "failedReason": "Failed: {reason} ({at})",
@@ -482,7 +488,18 @@
     "move": "Move to this route",
     "noOtherRoute": "No other route: the recipient's details allow only this one.",
     "reconcileLink": "Reconciliation and phone checks",
-    "noneSent": "No payout of this run has been sent. The reasons are shown below."
+    "noneSent": "No payout of this run has been sent. The reasons are shown below.",
+    "saveRoutes": "Save all routes",
+    "saveRoutesHint": "Saves every route you changed above. The quote follows after saving.",
+    "routeReasonsTitle": "Other routes",
+    "routeReasons": {
+      "no_iban": "no IBAN on file",
+      "no_wallet": "no wallet address on file",
+      "no_mobile": "no mobile-money number on file",
+      "no_bank_or_mobile": "needs an IBAN or a mobile-money number",
+      "sepa_country": "not needed in {country}: a SEPA transfer pays euros directly",
+      "no_coverage": "no provider with verified data for {country}"
+    }
   },
   "Confirm": {
     "_review": "First-pass copy by Group 5, to be reviewed by the team.",
@@ -1169,5 +1186,57 @@
       "call_outcome_missing": "Choose the result of the call first.",
       "call_not_possible": "Refused: only sent payouts can be checked by phone, and each only once."
     }
+  },
+  "FileInput": {
+    "choose": "Choose file",
+    "change": "Change file",
+    "none": "No file chosen"
+  },
+  "FormMessages": {
+    "missing": "Please fill in this field.",
+    "choose": "Please choose an option.",
+    "file": "Please choose a file.",
+    "email": "Please enter an email address, for example name@example.org.",
+    "tooShort": "Please use at least {count} characters.",
+    "invalid": "Please check this value."
+  },
+  "Dashboard": {
+    "balance": "Pot balance",
+    "available": "Available for new runs",
+    "attention": "Payouts needing attention",
+    "openConfirmations": "Waiting for confirmation",
+    "toPot": "Open the pot",
+    "toRuns": "Plan a payout run",
+    "toAttention": "See what went wrong",
+    "toConfirmations": "See the payout runs",
+    "nothingOpen": "Nothing open",
+    "stagesTitle": "Where the money is now",
+    "stages": {
+      "available": "In the pot, available",
+      "reserved": "Reserved for planned payouts",
+      "sent": "Paid out, not confirmed yet",
+      "confirmed": "Confirmed by recipients"
+    },
+    "payouts": "{count, plural, one {1 payout} other {# payouts}}",
+    "flowTitle": "Money in and out, last 14 days",
+    "in": "In",
+    "out": "Out",
+    "flowTip": "{day}: in {in}, out {out}",
+    "asTable": "Show as a table",
+    "day": "Day",
+    "noFlow": "No money moved in the last 14 days.",
+    "activityTitle": "Latest activity",
+    "activity": {
+      "top-up": "Top-up of {amount} ({reference})",
+      "donation": "Donation of {amount} ({reference})",
+      "direct-use": "Direct use of {amount} ({reference})",
+      "run_planned": "{reference} planned: {count, plural, one {1 payout} other {# payouts}}, {amount}",
+      "run_paid": "{reference} paid out: {count, plural, one {1 payout} other {# payouts}}, {amount}",
+      "confirmed": "{name} confirmed {amount} ({reference})",
+      "failed": "Payout to {name} failed: {amount} ({reference})",
+      "stuck": "Payout to {name} is stuck at the provider: {amount} ({reference})"
+    },
+    "runsTitle": "Latest payout runs",
+    "noRuns": "No payout runs yet."
   }
 }

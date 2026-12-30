@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Button, Card, Input } from "@/components/brand";
+import { FileInput } from "@/components/ui";
 import { recordDirectUseAction } from "./direct-use-actions";
 import { DIRECT_USE_CATEGORIES } from "./ledger";
 
@@ -27,11 +28,7 @@ export async function DirectUseCard({ locale, today }: { locale: string; today: 
           </select>
         </label>
         <Input id="du-note" name="note" maxLength={200} label={t("note")} hint={t("noteHint")} />
-        <label htmlFor="du-receipt" className="grid gap-1 text-sm font-semibold">
-          {t("receipt")}
-          <input id="du-receipt" name="receipt" type="file" accept="application/pdf,image/jpeg,image/png" className="font-normal" />
-          <span className="oc-muted font-normal">{t("receiptHint")}</span>
-        </label>
+        <FileInput id="du-receipt" name="receipt" accept="application/pdf,image/jpeg,image/png" label={t("receipt")} hint={t("receiptHint")} />
         <div>
           <Button type="submit">{t("submit")}</Button>
         </div>

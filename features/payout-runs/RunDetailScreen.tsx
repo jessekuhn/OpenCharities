@@ -8,6 +8,7 @@ import { getStaffNames } from "@/features/auth";
 import { createProofLinkAction } from "@/features/proof/actions";
 import { getProofLinkIndex } from "@/features/proof/load";
 import { BlockList } from "@/features/restrictions/BlockList";
+import { countryName } from "@/features/recipients/recipient";
 import { getRecipientRepository } from "@/features/recipients/get-repository";
 import { Link } from "@/i18n/routing";
 import { payOutRunAction } from "./actions";
@@ -17,9 +18,12 @@ import { QuoteTable } from "./QuoteTable";
 import { getPayoutRunRepository } from "./get-repository";
 import { PotSummary } from "./PotSummary";
 import { AttentionCard } from "./AttentionCard";
-import { availableRoutes, formatCode, runStatus, runTotalCents, stuckDays, type PayoutRoute, type PayoutState } from "./run";
-import { chooseRouteAction } from "./route-actions";
+import { availableRoutes, formatCode, routeOptions, runStatus, runTotalCents, stuckDays, type PayoutState } from "./run";
+import { saveRoutesAction } from "./route-actions";
 import { TransferStepsCard } from "./TransferStepsCard";
+
+/** The route selects in the table and the button below it belong to one form, so one click saves them all. */
+const ROUTES_FORM = "run-routes";
 
 const STATE_TONE: Record<PayoutState, string> = { planned: "info", blocked: "risk", failed: "risk", stuck: "risk", paid_out: "warning", confirmed: "success" };
 const NOTICES = ["paid_out", "paid_out_some_blocked", "all_blocked_now", "paid_out_some_failed", "all_failed", "nothing_to_pay", "not_test_mode", "account_inactive", "not_connected",
@@ -28,7 +32,7 @@ const NOTICES = ["paid_out", "paid_out_some_blocked", "all_blocked_now", "paid_o
   // US-29
   "document_shared", "document_hidden", "share_not_allowed",
   // US-26
-  "route_changed", "route_locked", "route_not_available",
+  "route_changed", "routes_unchanged", "routes_some_refused", "route_not_available",
   // US-09
   "retried", "moved", "retry_insufficient", "retry_blocked", "retry_not_possible"] as const;
 const GOOD_NOTICES: readonly string[] = ["paid_out", "paid_out_some_blocked", "paid_out_some_failed", "document_added", "phone_recorded", "days_simulated", "document_shared", "document_hidden", "route_changed", "retried", "moved"];
@@ -76,6 +80,7 @@ export async function RunDetailScreen({
   const allRecipients = await getRecipientRepository(fundraiserId).list({ includeArchived: true });
   const shareableRecipients = new Set(allRecipients.filter((r) => !r.sensitive).map((r) => r.id));
   // US-26: the routes each planned payout may take, from its recipient's current details.
+  const recipientOf = new Map(allRecipients.map((r) => [r.id, r]));
   const routesOf = new Map(allRecipients.map((r) => [r.id, availableRoutes(r)]));
 
   return (
@@ -189,10 +194,30 @@ export async function RunDetailScreen({
                   <td className="text-right tabular-nums">{p.state === "blocked" || p.state === "failed" ? <s>{euros(p.amountCents)}</s> : euros(p.amountCents)}</td>
                   <td>
                     {p.state === "planned" && canPlan && (routesOf.get(p.recipientId)?.length ?? 0) > 1 ? (
-                      <RouteChooser runId={run.id} payoutId={p.id} reference={p.reference} current={p.route} routes={routesOf.get(p.recipientId)!} label={t("routeLabel", { reference: p.reference })} change={t("changeRoute")} names={Object.fromEntries(routesOf.get(p.recipientId)!.map((r) => [r, t(`routes.${r}`)]))} />
+                      <select form={ROUTES_FORM} name={`route:${p.id}`} defaultValue={p.route} key={p.route} aria-label={t("routeLabel", { reference: p.reference })} className="oc-input w-full max-w-72 font-normal" data-testid={`route-${p.reference}`}>
+                        {routesOf.get(p.recipientId)!.map((r) => (
+                          <option key={r} value={r}>
+                            {t(`routes.${r}`)}
+                          </option>
+                        ))}
+                      </select>
                     ) : (
                       t(`routes.${p.route}`)
                     )}
+                    {p.state === "planned" && recipientOf.has(p.recipientId) && routeOptions(recipientOf.get(p.recipientId)!).some((o) => o.reason) ? (
+                      <details className="mt-1 text-sm">
+                        <summary className="oc-muted cursor-pointer">{t("routeReasonsTitle")}</summary>
+                        <ul className="oc-muted m-0 grid gap-1 pl-5" data-testid={`route-reasons-${p.reference}`}>
+                          {routeOptions(recipientOf.get(p.recipientId)!)
+                            .filter((o) => o.reason)
+                            .map((o) => (
+                              <li key={o.route}>
+                                {t(`routes.${o.route}`)}: {t(`routeReasons.${o.reason!}`, { country: countryName(recipientOf.get(p.recipientId)!.country) })}
+                              </li>
+                            ))}
+                        </ul>
+                      </details>
+                    ) : null}
                   </td>
                   <td>
                     <span className="oc-badge" data-tone={STATE_TONE[p.state]} data-testid={`state-${p.reference}`}>
@@ -225,6 +250,14 @@ export async function RunDetailScreen({
             </tbody>
           </table>
         </div>
+        {canPlan && run.payouts.some((p) => p.state === "planned" && (routesOf.get(p.recipientId)?.length ?? 0) > 1) ? (
+          <form id={ROUTES_FORM} action={saveRoutesAction.bind(null, run.id)} className="flex flex-wrap items-center gap-3" data-testid="save-routes">
+            <Button type="submit" variant="secondary">
+              {t("saveRoutes")}
+            </Button>
+            <span className="oc-muted text-sm">{t("saveRoutesHint")}</span>
+          </form>
+        ) : null}
       </Card>
 
       <TransferStepsCard locale={locale} payouts={run.payouts} />
@@ -288,29 +321,5 @@ export async function RunDetailScreen({
         <PotSummary locale={locale} fundraiserId={fundraiserId} />
       </Card>
     </>
-  );
-}
-
-/** US-26: route of one planned payout; the quote above follows the choice. */
-function RouteChooser(props: { runId: string; payoutId: string; reference: string; current: PayoutRoute; routes: PayoutRoute[]; label: string; change: string; names: Record<string, string> }) {
-  const id = `route-${props.reference}`;
-  return (
-    <form action={chooseRouteAction.bind(null, props.runId, props.payoutId)} className="grid gap-1" data-testid={id}>
-      <label htmlFor={id} className="sr-only">
-        {props.label}
-      </label>
-      <select id={id} name="route" defaultValue={props.current} className="oc-input font-normal">
-        {props.routes.map((r) => (
-          <option key={r} value={r}>
-            {props.names[r]}
-          </option>
-        ))}
-      </select>
-      <div>
-        <Button type="submit" variant="secondary">
-          {props.change}
-        </Button>
-      </div>
-    </form>
   );
 }

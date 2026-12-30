@@ -1,4 +1,4 @@
-import { accountKey, type RecipientInput } from "./recipient";
+import { accountKeys, type RecipientInput } from "./recipient";
 
 /**
  * US-03: rows of an import that look like recipients we already have. The
@@ -22,26 +22,26 @@ export function findDuplicates(
   existing: readonly RecipientInput[],
 ): DuplicateRow[] {
   const names = new Set(existing.map((r) => nameKey(r.name)));
-  const accounts = new Set(existing.map(accountKey));
-  const both = new Set(existing.map((r) => `${nameKey(r.name)}|${accountKey(r)}`));
+  const accounts = new Set(existing.flatMap(accountKeys));
+  const both = new Set(existing.flatMap((r) => accountKeys(r).map((a) => `${nameKey(r.name)}|${a}`)));
   const seenInFile = new Set<string>();
   const duplicates: DuplicateRow[] = [];
 
   for (const { row, recipient } of rows) {
     const name = nameKey(recipient.name);
-    const account = accountKey(recipient);
-    const reason: DuplicateReason | null = both.has(`${name}|${account}`)
+    const own = accountKeys(recipient);
+    const reason: DuplicateReason | null = own.some((a) => both.has(`${name}|${a}`))
       ? "same_name_and_account"
-      : accounts.has(account)
+      : own.some((a) => accounts.has(a))
         ? "same_account"
         : names.has(name)
           ? "same_name"
-          : seenInFile.has(name) || seenInFile.has(account)
+          : seenInFile.has(name) || own.some((a) => seenInFile.has(a))
             ? "repeated_in_file"
             : null;
     if (reason) duplicates.push({ row, name: recipient.name, reason });
     seenInFile.add(name);
-    seenInFile.add(account);
+    for (const a of own) seenInFile.add(a);
   }
   return duplicates;
 }
