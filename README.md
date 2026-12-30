@@ -4,6 +4,7 @@ Track 2 prototype (University of Innsbruck, IT Project Management WS 2026). A pa
 
 - Module: http://localhost:3001/en/overview after `npm run dev`
 - Story-by-story status, code, tests and manual test steps: [`docs/story-tracker.md`](docs/story-tracker.md)
+- Demo on January 14, step by step: [`docs/demo-script.md`](docs/demo-script.md)
 - Notes for the OpenCharities team: [`HANDOVER.md`](HANDOVER.md)
 
 The rest of this README is the OpenCharities starter's own guide and still applies.
@@ -49,6 +50,8 @@ The starter's demo pages (Stripe, Privy, Firebase, API playground) were removed 
 ## Commands
 
 `npm run dev` · `npm run lint` · `npm run typecheck` · `npm test` · `npm run build`
+
+Test data: `npm run demo:reset` prepares the demo (Fundraiser A with money, recipients and past runs); `npm run data:clear` starts empty. Both move the old data to `.data-backups/` instead of deleting it, and both work while the app runs.
 
 ## Hosted draft for testers
 

@@ -17,6 +17,7 @@ ui-debug.log
 
 # Local JSON document store of the payout module (lib/store)
 .data/
+.data-backups/
 
 # OneNote drops notebook files into every folder of the course directory
 *.onetoc2

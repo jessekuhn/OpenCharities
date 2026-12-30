@@ -25,7 +25,7 @@ Living document, updated with every user story. A payout planning and tracking m
 | `features/payout-runs` report (US-10) | Simulated fees and rates per route (`settlement.ts`): SEPA €0.35; outside SEPA a new route `swift-simulated` with €4.50 plus 1.5% conversion into the local currency (`LOCAL_CURRENCY`, fixed `SIMULATED_RATES`, US-07); wallets 1% (min €0.10) into USDC. Deducted from the payout and stored on it at pay-out (`settlement`); integer cents, rate × 10,000, half-up rounding per line. `/runs/<id>/report` shows sent, fee, rate, landed, route and proof per payout; totals are sums of the lines; CSV is built on the server and downloaded in the browser. Payouts paid before US-10 are settled with the same terms on the fly. US-07: the run page quotes every planned payout (each fee, rate, "simulated rate, date", amount in local currency) before pay-out; pay-out stores that quote. | US-10, US-07 |
 | `features/payout-runs` proofs (US-27) | `proofKinds` per payout: transfer report (sending), recipient-confirmed, document, phone sample (arrival). `needsFollowUp`: paid 14+ days ago without arrival proof. Documents are stored as files in `<data dir>/documents/<fundraiser>/<id>` (PDF/JPG/PNG by magic bytes, max 5 MB, SHA-256 kept; server-action body limit 6 MB in `next.config.ts`) and served only to the fundraiser's staff by `runs/[id]/documents/[docId]/route.ts` (the guard test now covers cockpit route handlers). Test mode: "Simulate 15 days passing" moves a run's pay-out dates back. | US-27 |
 | `features/confirm-receipt` uploads (US-29) | The recipient's payment link (`/confirm/<token>`) also takes proof files (public action, listed in `PUBLIC_ACTION_FILES`; same content/size checks as staff uploads; max 10 per payout). `PayoutDocument.uploadedBy` and `shareable`; staff toggle sharing (`setShareableAction`), never for sensitive or unknown recipients. The donor proof page lists shareable files and serves them through `proof/[token]/documents/[docId]/route.ts`, which only serves what the page lists. | US-29 |
-| `features/first-run` (US-06) | Fundraiser E (`staff-e@example.org`) is the first-run demo: seeded once on sign-in or first overview (`ensureDemoWorkspace`, marker document `demo-workspace-fundraiser-e`) with €3,000 and three verified recipients. `FirstRunCard` on the overview checks four steps from the workspace's data (`firstRunSteps`) and links to the next screen; hidden after the first paid-out run except in E. `resetDemoWorkspaceAction`: E only, test mode only, `plan` permission. | US-06 |
+| `features/first-run` (US-06) | Fundraiser E (`staff-e@example.org`) is the first-run demo: seeded once on sign-in or first overview (`ensureDemoWorkspace`, marker document `demo-workspace-fundraiser-e`) with €3,000 and three verified recipients. `FirstRunCard` on the overview checks five steps from the workspace's data (`firstRunSteps`) and links to the next screen; hidden after the first paid-out run except in E. `resetDemoWorkspaceAction`: E only, test mode only, `plan` permission. | US-06 |
 | `features/payment-settings` providers (US-22) | `ENABLED_PROVIDERS` is OC's fixed enabled list (until US-31). Connection per fundraiser in document `provider-connection-<fundraiser>`; when absent, `startConnection` connects A, D and E. Onboarding is simulated (`/settings/payments/connect/[provider]`, `finishConnectAction`: enabled provider, approved account, `manage_payment_settings`). `isProviderConnected` gates `createRunAction` and `payOutRunAction` (`not_connected`). | US-22 |
 | `features/payout-runs` routes (US-26) | `Recipient.mobileMoney` (optional, E.164; part of `payoutDetailsKey`, so changing it clears verification). Which routes exist for a recipient: see route builder below. New routes `mobile-money-simulated` and `stablecoin-offramp-simulated`; wallet and off-ramp pay a 0.5% conversion fee, converted only at pay-out. `transferSteps(payout, settlement)` derives the stablecoin steps (references `PO-…-S1..S4`, simulated tx ID) from the stored settlement; shown by `TransferStepsCard` on the run and its report. | US-26 |
 | `features/pot` direct use (US-25) | Movement kind `direct-use` (negative, `USE-0001`) with `directUse {category, note, usedOn, receipt?}`; `addDirectUse` checks the available amount under the lock; `attachReceipt` once. Receipts are stored like payout documents (`storeDocument`) and served to staff only (`pot/receipts/[reference]/route.ts`). `traceDonation` spends the pot first in, first out across runs and direct uses in time order; a direct use with a receipt counts as proven. Actions need `pay_out`. | US-25 |
@@ -35,6 +35,7 @@ Living document, updated with every user story. A payout planning and tracking m
 | `features/payout-runs` reconciliation (US-11) | `reconcile(run)`: matched (confirmed), awaiting (paid out), not sent. `drawSample` (random, `randomInt` injected) stores `run.sample` with 10%/min 3 of the sent payouts; redraw only until a call is recorded. Call results reuse `phoneCheck` with `outcome` (received / not_received / not_reached); only "received" (or an old outcome-less check) counts as `phone_sample` proof. Screen `/runs/[id]/reconciliation`; actions need `pay_out`. | US-11 |
 | `features/proof` (US-17) | The public proof page shows recipient ID and country only (no name or region for anyone) plus `proofTypes` (`proofKinds`). No forms or actions; `noindex`, `no-referrer`. A run gets its proof link when it is paid out; the donor page (`loadDonation`) lists the proof links of the paid-out runs the gift went to (`linkFor` is idempotent). | US-17 |
 | `features/dashboard` | Overview after the first steps: tiles, where the money is, money in and out (14 days), latest activity and runs. `figures.ts` is pure and tested; `charts.tsx` is plain HTML/SVG on brand tokens. |
+| `features/demo-data` | `npm run demo:reset` and `npm run data:clear` (`scripts/reset-data.mjs`). `seedDemoData` fills Fundraiser A with two weeks of history through the same repositories the app uses, so a change of the data model breaks its test, not the demo. `resetDataFolder` builds the new data first and moves the old folder to `.data-backups/`; it deletes nothing. |
 | `components/ui` | `FileInput` (file button in the app's language; the browser's own control follows the browser language) and `FormMessages` (the same for "please fill in this field"). Use `FileInput` for every new file field. |
 | `features/payout-runs/coverage.ts` | One country list per route, used by Compare routes and by `routeOptions(recipient)`, which names the reason for every route that is not possible. |
 | `features/payment-settings` providers, extended | `ENABLED_PROVIDERS` now has roles: money account, stablecoin wallet, off-ramp (with countries and destinations, example data); Hercle has two. `Connections {list, mainAccountId}` per organization; the old single-connection document is still read. Donations, top-ups, runs and pay-outs need a connected main account. A and D also start with Bridge and Yellow Card. |
@@ -65,7 +66,7 @@ The demo pages and their code (Stripe checkout, Privy wallet, Firebase emulator,
 
 ### Version in the test-mode bar
 
-`next.config.ts` reads git when the server starts (latest tag or `dev`, story from the branch name or the latest `US-xx:` commit, short commit, commit time) and `TestModeBanner` shows it on every screen. Restart `npm run dev` after `git pull` to see the new version.
+`next.config.ts` reads git when the server starts (latest tag or `dev`, story from the branch name or the latest `US-xx:` commit, short commit, commit time; on a tagged commit "release" instead of the story) and `TestModeBanner` shows it on every screen. Restart `npm run dev` after `git pull` to see the new version.
 
 ## Secrets
 
@@ -81,7 +82,27 @@ None yet.
 
 ## Known gaps
 
-- Storage is local JSON files: fine for one dev server, not for a hosted multi-instance deployment.
-- Sign-in uses fixed test accounts, not a real identity provider; replace `features/auth/accounts.ts` (same functions) to plug one in. No roles until US-33, no rate limit on sign-in attempts.
-- Payment settings saved before US-01 (`.data/payment-config.json`) are no longer read; settings now live in `.data/payment-config-<fundraiser>.json`.
-- UI copy (American English) is a first pass for the team to review.
+Version 1.0.0 covers 27 of the 33 stories: all 14 Must, all 12 Should and one Could (US-17).
+
+Not built, all Could:
+
+- US-08 grants in tranches with milestones and corrections.
+- US-16 donor summary with at most four figures; the donor view starts with one sentence ("80% proven") and then shows every step.
+- US-24 stablecoin wallet through a provider: wallets can be connected (US-22), but the screen does not show the network or who holds the keys.
+- US-28 recipient account that converts or withdraws stablecoins.
+- US-31 OC admins enable or disable providers per country and route; the list is fixed in `ENABLED_PROVIDERS`.
+- US-34 direct mode, where donors pay into an individual's own bank account.
+
+Simulated, so it needs real integrations before any real use:
+
+- Payments, provider onboarding, identity checks, rates, fees and SMS. Provider countries, destinations and fees are example data, not the providers' terms.
+- The legal and policy restriction lists hold a few example entries. They are not a sanctions screening.
+
+Technical limits:
+
+- Storage is local JSON files: fine for one server process, not for several instances. Writes to different documents (for example run and pot at pay-out) are not one transaction.
+- Backups in `.data-backups/` are never cleaned up; delete old ones by hand.
+- Sign-in uses test accounts whose passwords are shown on the sign-in page, not a real identity provider; replace `features/auth/accounts.ts` and `team.ts` (same functions) to plug one in. There is no rate limit on sign-in attempts, confirmation codes or public pages.
+- Uploaded files are checked for type and size only, not for malware.
+- Payment settings saved before US-01 (`.data/payment-config.json`) are no longer read; settings live in `.data/payment-config-<fundraiser>.json`.
+- English only, see above. The UI copy is a first pass for the team to review.
