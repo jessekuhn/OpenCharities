@@ -1,3 +1,4 @@
+import { OFFRAMP_COUNTRIES } from "@/features/payment-settings/providers";
 import type { ComparedRoute } from "@/features/route-comparison/compare";
 
 /**
@@ -8,5 +9,6 @@ import type { ComparedRoute } from "@/features/route-comparison/compare";
 export const COVERAGE: Record<Exclude<ComparedRoute, "bank">, readonly string[]> = {
   mto: ["UG", "KE", "NG", "PH", "UA", "IN", "MX", "CO"],
   mobile_money: ["UG", "KE", "TZ", "RW", "GH", "NG", "BD", "PK", "PH"],
-  stablecoin: ["UG", "KE", "NG", "GH", "UA", "PH", "CO", "BR"],
+  // Every country at least one off-ramp provider serves.
+  stablecoin: OFFRAMP_COUNTRIES,
 };

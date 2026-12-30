@@ -386,6 +386,13 @@ Test details: an IBAN, wallet address or mobile number ending in **0000** makes 
 5. **English everywhere.** In a browser set to German, the file buttons read **Choose file**, and an empty required field says "Please fill in this field."
 6. **Overview.** After a paid run, the overview shows the pot, payouts needing attention, open confirmations, two charts, the latest activity and the latest runs.
 
+### Team feedback, part 2: accounts and providers
+
+1. **No account, no donations.** Open `/en/donate/fundraiser-b`. Expected: "cannot receive donations yet". As `staff-b@example.org`, the overview's first step is **Connect a money account**; a top-up is refused.
+2. **Several accounts.** As `staff-a@example.org`, open **Payment settings**, connect Mollie, move €3,000 from Stripe to Mollie, and make Mollie the main account. Expected: both balances change, the pot does not, and the next donation lands at Mollie.
+3. **Disconnect.** Disconnect the account that still holds money. Expected: refused while another account is connected.
+4. **Wallets and off-ramps.** The same screen lists wallets, off-ramp providers with their countries, and Hercle as both in one.
+
 ## How to run any version
 
 ```powershell

@@ -1,6 +1,8 @@
 "use server";
 
 import { isFundraiser } from "@/features/auth/accounts";
+import { getProviderConnectionRepository } from "@/features/payment-settings/get-repository";
+import { mainAccount } from "@/features/payment-settings/providers";
 import { getPotRepository } from "@/features/pot/get-repository";
 import { parseEuroAmount } from "@/features/pot/ledger";
 import { getReviewRepository, isAccountActive } from "@/features/review/get-repository";
@@ -25,11 +27,14 @@ export async function donateAction(fundraiserId: string, _previous: DonateState,
   if (!(await getReviewRepository().isPublished(fundraiserId))) return refuse("not_published");
   if (getRefusedLiveKeyNames().length > 0) return refuse("not_test_mode");
   if (!(await isAccountActive(fundraiserId))) return refuse("account_inactive");
+  // A donation is paid straight into the organization's main account; without one it cannot arrive.
+  const account = mainAccount(await getProviderConnectionRepository(fundraiserId).get());
+  if (!account) return refuse("not_connected");
   const parsed = parseEuroAmount(amount);
   if (!parsed.ok) return refuse(parsed.problem);
   if (name.length > MAX_NAME) return refuse("name_too_long");
 
-  const movement = await getPotRepository(fundraiserId).addDonation(parsed.cents, name, new Date());
+  const movement = await getPotRepository(fundraiserId).addDonation(parsed.cents, name, new Date(), account.id);
   const token = await getDonationLinkIndex().issue({ fundraiserId, reference: movement.reference });
   return { status: "donated", reference: movement.reference, amountCents: movement.amountCents, token };
 }

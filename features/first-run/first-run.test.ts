@@ -52,15 +52,15 @@ describe("US-06 first-run demo workspace", () => {
 
 describe("US-06 first-run checklist", () => {
   const verified = { status: "active", verifiedAt: "x" } as never;
-  it("checks the four steps from the workspace's data and links to the next screen", () => {
-    expect(firstRunSteps({ balanceCents: 0, recipients: [], runs: [] }).map((s) => s.done)).toEqual([false, false, false, false]);
-    expect(firstRunSteps({ balanceCents: 300_000, recipients: [verified], runs: [] }).map((s) => s.done)).toEqual([true, true, false, false]);
+  it("checks the five steps, the money account first, from the workspace's data and links to the next screen", () => {
+    expect(firstRunSteps({ connected: false, balanceCents: 0, recipients: [], runs: [] }).map((s) => s.done)).toEqual([false, false, false, false, false]);
+    expect(firstRunSteps({ connected: true, balanceCents: 300_000, recipients: [verified], runs: [] }).map((s) => s.done)).toEqual([true, true, true, false, false]);
     const planned = { id: "run-1", createdAt: "2026-12-20", payouts: [{ state: "planned" }] } as never;
-    const steps = firstRunSteps({ balanceCents: 300_000, recipients: [verified], runs: [planned] });
-    expect(steps.map((s) => s.done)).toEqual([true, true, true, false]);
-    expect(steps[3].href).toBe("/runs/run-1");
+    const steps = firstRunSteps({ connected: true, balanceCents: 300_000, recipients: [verified], runs: [planned] });
+    expect(steps.map((s) => s.done)).toEqual([true, true, true, true, false]);
+    expect(steps[4].href).toBe("/runs/run-1");
     const paid = { id: "run-1", createdAt: "2026-12-20", payouts: [{ state: "paid_out" }] } as never;
-    expect(firstRunSteps({ balanceCents: 0, recipients: [verified], runs: [paid] }).every((s) => s.done)).toBe(true);
+    expect(firstRunSteps({ connected: true, balanceCents: 0, recipients: [verified], runs: [paid] }).every((s) => s.done)).toBe(true);
   });
 
   it("resets only the demo workspace, only in test mode, for staff who plan", async () => {

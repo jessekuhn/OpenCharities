@@ -37,6 +37,8 @@ Living document, updated with every user story. A payout planning and tracking m
 | `features/dashboard` | Overview after the first steps: tiles, where the money is, money in and out (14 days), latest activity and runs. `figures.ts` is pure and tested; `charts.tsx` is plain HTML/SVG on brand tokens. |
 | `components/ui` | `FileInput` (file button in the app's language; the browser's own control follows the browser language) and `FormMessages` (the same for "please fill in this field"). Use `FileInput` for every new file field. |
 | `features/payout-runs/coverage.ts` | One country list per route, used by Compare routes and by `routeOptions(recipient)`, which names the reason for every route that is not possible. |
+| `features/payment-settings` providers, extended | `ENABLED_PROVIDERS` now has roles: money account, stablecoin wallet, off-ramp (with countries and destinations, example data); Hercle has two. `Connections {list, mainAccountId}` per organization; the old single-connection document is still read. Donations, top-ups, runs and pay-outs need a connected main account. A and D also start with Bridge and Yellow Card. |
+| `features/pot/accounts.ts` | Balance per money account, derived from the movements (`accountId`; older ones count for the first account). Movement kind `transfer` (`TRF-0001`) has amount 0 and `transfer {from, to, cents}`, so the pot and donor traces do not change. `assignAccounts`: each payout leaves one account, the main one first. |
 
 ### Deliberate change to the starter (US-18)
 

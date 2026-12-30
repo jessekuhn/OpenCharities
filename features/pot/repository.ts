@@ -11,16 +11,18 @@ export interface PotRepository {
   /** All movements, newest first. */
   movements(): Promise<Movement[]>;
   /** Adds a simulated top-up and returns the stored movement (with its new reference). */
-  addTopUp(amountCents: number, createdBy: string, at: Date): Promise<Movement>;
+  addTopUp(amountCents: number, createdBy: string, at: Date, accountId?: string): Promise<Movement>;
   /** US-15: a donor's simulated donation; `createdBy` is "donor". */
-  addDonation(amountCents: number, donorName: string, at: Date): Promise<Movement>;
+  addDonation(amountCents: number, donorName: string, at: Date, accountId?: string): Promise<Movement>;
   /** US-13: one negative movement per paid-out payout, with the payout's reference (PO-0001). */
-  addPayouts(payouts: readonly { reference: string; amountCents: number }[], createdBy: string, at: Date): Promise<void>;
+  addPayouts(payouts: readonly { reference: string; amountCents: number; accountId?: string }[], createdBy: string, at: Date): Promise<void>;
   /**
    * US-25: money spent directly by the fundraiser. Refused (null) when it is more than
    * `availableCents(movements)` allows, checked under the store's lock.
    */
-  addDirectUse(amountCents: number, use: DirectUse, createdBy: string, at: Date, availableCents: (movements: Movement[]) => number): Promise<Movement | null>;
+  addDirectUse(amountCents: number, use: DirectUse, createdBy: string, at: Date, availableCents: (movements: Movement[]) => number, accountId?: string): Promise<Movement | null>;
+  /** Moves money between two own accounts; `check` runs under the store's lock and its problem is returned. */
+  addTransfer<P extends string>(transfer: NonNullable<Movement["transfer"]>, createdBy: string, at: Date, check: (movements: Movement[]) => P | null): Promise<{ ok: true; movement: Movement } | { ok: false; problem: P }>;
   /** US-25: attaches the receipt later; null if the direct use is unknown or already has one. */
   attachReceipt(reference: string, receipt: Receipt): Promise<Movement | null>;
 }
@@ -36,7 +38,7 @@ export function createStorePotRepository(store: DocumentStore, fundraiserId: str
       const doc = await store.get<PotDocument>(DOCUMENT);
       return [...(doc?.movements ?? [])].reverse();
     },
-    async addTopUp(amountCents, createdBy, at) {
+    async addTopUp(amountCents, createdBy, at, accountId) {
       if (!Number.isInteger(amountCents) || amountCents <= 0) throw new Error("A top-up must be a positive amount in cents.");
       let added: Movement | undefined;
       // Reference and append happen under the store's lock, so two top-ups never share a reference.
@@ -50,12 +52,13 @@ export function createStorePotRepository(store: DocumentStore, fundraiserId: str
           createdAt: at.toISOString(),
           createdBy,
           simulated: true,
+          ...(accountId ? { accountId } : {}),
         };
         return { movements: [...movements, added] };
       });
       return added!;
     },
-    async addDonation(amountCents, donorName, at) {
+    async addDonation(amountCents, donorName, at, accountId) {
       if (!Number.isInteger(amountCents) || amountCents <= 0) throw new Error("A donation must be a positive amount in cents.");
       let added: Movement | undefined;
       await store.update<PotDocument>(DOCUMENT, (current) => {
@@ -69,12 +72,13 @@ export function createStorePotRepository(store: DocumentStore, fundraiserId: str
           createdBy: "donor",
           simulated: true,
           ...(donorName ? { donorName } : {}),
+          ...(accountId ? { accountId } : {}),
         };
         return { movements: [...movements, added] };
       });
       return added!;
     },
-    async addDirectUse(amountCents, use, createdBy, at, availableCents) {
+    async addDirectUse(amountCents, use, createdBy, at, availableCents, accountId) {
       if (!Number.isInteger(amountCents) || amountCents <= 0) throw new Error("A direct use must be a positive amount in cents.");
       let added: Movement | null = null;
       await store.update<PotDocument>(DOCUMENT, (current) => {
@@ -89,10 +93,27 @@ export function createStorePotRepository(store: DocumentStore, fundraiserId: str
           createdBy,
           simulated: true,
           directUse: use,
+          ...(accountId ? { accountId } : {}),
         };
         return { movements: [...movements, added] };
       });
       return added;
+    },
+    async addTransfer(transfer, createdBy, at, check) {
+      if (!Number.isInteger(transfer.cents) || transfer.cents <= 0) throw new Error("A transfer must be a positive amount in cents.");
+      let result: { ok: true; movement: Movement } | { ok: false; problem: NonNullable<ReturnType<typeof check>> } | undefined;
+      await store.update<PotDocument>(DOCUMENT, (current) => {
+        const movements = current?.movements ?? [];
+        const problem = check(movements);
+        if (problem) {
+          result = { ok: false, problem };
+          return { movements };
+        }
+        const movement: Movement = { id: randomUUID(), kind: "transfer", amountCents: 0, reference: nextReference(movements, "transfer"), createdAt: at.toISOString(), createdBy, simulated: true, transfer };
+        result = { ok: true, movement };
+        return { movements: [...movements, movement] };
+      });
+      return result!;
     },
     async attachReceipt(reference, receipt) {
       let changed: Movement | null = null;
@@ -123,6 +144,7 @@ export function createStorePotRepository(store: DocumentStore, fundraiserId: str
             createdAt: at.toISOString(),
             createdBy,
             simulated: true,
+            ...(p.accountId ? { accountId: p.accountId } : {}),
           }));
         return { movements: [...movements, ...added] };
       });

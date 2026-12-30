@@ -7,7 +7,7 @@ import { PaymentConfigForm } from "./PaymentConfigForm";
 import { ProviderCard } from "./ProviderCard";
 
 /** US-18: the payment configuration surface. Whatever is tried here, it can only ever show test mode. */
-export async function PaymentSettingsScreen({ locale, fundraiserId, notice }: { locale: string; fundraiserId: string; notice?: string }) {
+export async function PaymentSettingsScreen({ locale, fundraiserId, notice, noticeProvider }: { locale: string; fundraiserId: string; notice?: string; noticeProvider?: string }) {
   await connection(); // read the saved configuration per request, never at build time
   const t = await getTranslations({ locale, namespace: "PaymentSettings" });
   const format = await getFormatter({ locale });
@@ -20,7 +20,7 @@ export async function PaymentSettingsScreen({ locale, fundraiserId, notice }: { 
         <p className="oc-lead m-0">{t("lead")}</p>
       </section>
 
-      <ProviderCard locale={locale} fundraiserId={fundraiserId} notice={notice} />
+      <ProviderCard locale={locale} fundraiserId={fundraiserId} notice={notice} noticeProvider={noticeProvider} />
 
       <Card accent="yellow" className="grid gap-4" data-testid="current-config">
         <h2>{t("currentTitle")}</h2>

@@ -6,7 +6,8 @@
 /** "payout" (US-13): money leaving the pot when a run is paid out (simulated); negative amount, reference of the payout. */
 /** "donation" (US-15): a donor's gift through the public donate page (simulated payment). */
 /** "direct-use" (US-25): money the fundraiser spends itself, from its own account; negative amount, reference USE-0001. */
-export type MovementKind = "top-up" | "donation" | "payout" | "direct-use";
+/** "transfer": money moved between two of the organization's own accounts; amount 0, because the pot stays the same. */
+export type MovementKind = "top-up" | "donation" | "payout" | "direct-use" | "transfer";
 
 /** US-25: purpose categories of a direct use. */
 export const DIRECT_USE_CATEGORIES = ["relief_supplies", "food", "medical", "shelter", "transport", "education", "other"] as const;
@@ -48,6 +49,10 @@ export interface Movement {
   donorName?: string;
   /** US-25: details of a direct use. */
   directUse?: DirectUse;
+  /** The money account it arrived in or left from (provider id). Older movements have none: they belong to the first account. */
+  accountId?: string;
+  /** Kind "transfer" only. */
+  transfer?: { fromAccountId: string; toAccountId: string; cents: number };
 }
 
 /** Largest single top-up: 1,000,000 euros. */
@@ -79,7 +84,7 @@ export function parseEuroAmount(input: string): { ok: true; cents: number } | { 
 }
 
 /** Next top-up reference, counting the top-ups already in the pot: TOPUP-0001, TOPUP-0002, ... (payouts carry their own PO- reference). */
-const PREFIX = { "top-up": "TOPUP", donation: "DON", "direct-use": "USE" } as const;
+const PREFIX = { "top-up": "TOPUP", donation: "DON", "direct-use": "USE", transfer: "TRF" } as const;
 export function nextReference(movements: readonly Movement[], kind: keyof typeof PREFIX): string {
   const count = movements.filter((m) => m.kind === kind).length + 1;
   return `${PREFIX[kind]}-${String(count).padStart(4, "0")}`;

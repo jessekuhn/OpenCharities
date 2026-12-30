@@ -290,3 +290,7 @@ html { scroll-padding-top: calc(var(--banner-height, 44px) + 80px); }
   .oc-sticky-bar { top: 0; }
   html { scroll-padding-top: 80px; }
 }
+
+/* One provider in the payment settings; not connected ones are quieter. */
+.oc-provider { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--oc-space-4); padding: var(--oc-space-4); border: 1px solid var(--oc-border); border-radius: var(--oc-radius-base); background: var(--oc-beige); }
+.oc-provider[data-connected="true"] { border: var(--oc-outline-width-sm) solid var(--oc-outline-color); background: var(--oc-white); }
