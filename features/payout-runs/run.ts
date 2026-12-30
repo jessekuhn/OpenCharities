@@ -1,5 +1,6 @@
 import type { Recipient } from "@/features/recipients";
 import type { PayoutDocument, PhoneCheck } from "./proofs";
+import { COVERAGE } from "./coverage";
 import { SEPA_COUNTRIES, settle, type Settlement } from "./settlement";
 import type { Block } from "@/features/restrictions/lists";
 
@@ -95,22 +96,68 @@ export interface PayoutRun {
 }
 
 export function routeFor(recipient: Pick<Recipient, "method"> & Partial<Pick<Recipient, "country">>): PayoutRoute {
-  if (recipient.method !== "bank") return "wallet-testnet-simulated";
+  if (recipient.method === "wallet") return "wallet-testnet-simulated";
+  if (recipient.method === "mobile") return "mobile-money-simulated";
   return !recipient.country || SEPA_COUNTRIES.has(recipient.country) ? "sepa-simulated" : "swift-simulated";
 }
 
-type RouteDetails = Pick<Recipient, "method" | "iban" | "walletAddress" | "mobileMoney"> & Partial<Pick<Recipient, "country">>;
+export type RouteDetails = Pick<Recipient, "method" | "iban" | "walletAddress" | "mobileMoney"> & Partial<Pick<Recipient, "country">>;
 
-/** US-26: the routes a recipient's details allow; the first is the default (`routeFor`). */
+/** Why a recipient cannot be paid on a route; each has a message in Runs.routeReasons. */
+export type RouteReason = "no_iban" | "no_wallet" | "no_mobile" | "no_bank_or_mobile" | "sepa_country" | "no_coverage";
+export interface RouteOption {
+  route: PayoutRoute;
+  /** null: the route can be chosen. */
+  reason: RouteReason | null;
+}
+
+/**
+ * US-26: every route with the reason why it is not possible for this recipient. A recipient
+ * may have an IBAN, a wallet and a mobile number at once; the route decides which is used.
+ */
+export function routeOptions(recipient: RouteDetails): RouteOption[] {
+  const country = recipient.country ?? "";
+  const sepa = !country || SEPA_COUNTRIES.has(country);
+  // Same country list as Compare routes: a route without verified data there is not offered here.
+  const covers = (route: "mobile_money" | "stablecoin") => COVERAGE[route].includes(country);
+  return [
+    { route: sepa ? "sepa-simulated" : "swift-simulated", reason: recipient.iban ? null : "no_iban" },
+    { route: "wallet-testnet-simulated", reason: recipient.walletAddress ? null : "no_wallet" },
+    { route: "mobile-money-simulated", reason: !recipient.mobileMoney ? "no_mobile" : sepa || covers("mobile_money") ? null : "no_coverage" },
+    // The off-ramp pays local currency, so only outside SEPA and only to a bank account or mobile number.
+    {
+      route: "stablecoin-offramp-simulated",
+      reason: sepa ? "sepa_country" : !covers("stablecoin") ? "no_coverage" : recipient.iban || recipient.mobileMoney ? null : "no_bank_or_mobile",
+    },
+  ];
+}
+
+/** US-26: the routes a recipient's details allow; the default (`routeFor`) comes first. */
 export function availableRoutes(recipient: RouteDetails): PayoutRoute[] {
-  const routes: PayoutRoute[] = [];
-  if (recipient.method === "bank" && recipient.iban) routes.push(routeFor(recipient));
-  if (recipient.method === "wallet" && recipient.walletAddress) routes.push("wallet-testnet-simulated");
-  if (recipient.mobileMoney) routes.push("mobile-money-simulated");
-  // The off-ramp pays local currency, so only outside SEPA and only to a bank account or mobile number.
-  const local = Boolean(recipient.country && !SEPA_COUNTRIES.has(recipient.country));
-  if (local && ((recipient.method === "bank" && recipient.iban) || recipient.mobileMoney)) routes.push("stablecoin-offramp-simulated");
-  return routes;
+  const routes = routeOptions(recipient).filter((o) => !o.reason).map((o) => o.route);
+  const first = routeFor(recipient);
+  return routes.includes(first) ? [first, ...routes.filter((r) => r !== first)] : routes;
+}
+
+/** Saves several route choices of a run at once; choices that cannot be used are left as they were and counted. */
+export function chooseRoutes(
+  run: PayoutRun,
+  choices: ReadonlyMap<string, string>,
+  allowedFor: (recipientId: string) => readonly PayoutRoute[],
+): { run: PayoutRun; changed: number; refused: number } {
+  let next = run;
+  let changed = 0;
+  let refused = 0;
+  for (const [payoutId, route] of choices) {
+    const payout = next.payouts.find((p) => p.id === payoutId);
+    if (payout?.state === "planned" && payout.route === route) continue;
+    const outcome = chooseRoute(next, payoutId, route, payout ? allowedFor(payout.recipientId) : []);
+    if (outcome.ok) {
+      next = outcome.run;
+      changed++;
+    } else refused++;
+  }
+  return { run: next, changed, refused };
 }
 
 export type ChooseRouteOutcome = { ok: true; run: PayoutRun } | { ok: false; reason: "not_found" | "not_planned" | "route_not_available" };
@@ -136,9 +183,10 @@ type ProviderDetails = Pick<Recipient, "method" | "iban" | "walletAddress"> & Pa
 /** The detail the provider pays to on this route, and the failure it would report for it. */
 function providerTarget(recipient: ProviderDetails, route?: PayoutRoute): { detail: string; failure: ProviderFailure } {
   // US-26: mobile money (and the off-ramp paying a mobile number when there is no bank account) checks the number.
-  const toMobile = route === "mobile-money-simulated" || (route === "stablecoin-offramp-simulated" && recipient.method !== "bank");
+  const used = route ?? routeFor(recipient);
+  const toMobile = used === "mobile-money-simulated" || (used === "stablecoin-offramp-simulated" && !recipient.iban);
   if (toMobile) return { detail: recipient.mobileMoney ?? "", failure: "mobile_rejected" };
-  if (recipient.method === "bank") return { detail: recipient.iban ?? "", failure: "account_closed" };
+  if (used !== "wallet-testnet-simulated") return { detail: recipient.iban ?? "", failure: "account_closed" };
   return { detail: (recipient.walletAddress ?? "").toLowerCase(), failure: "wallet_rejected" };
 }
 

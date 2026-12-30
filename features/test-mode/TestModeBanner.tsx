@@ -1,5 +1,6 @@
 import { Ban, FlaskConical } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { BannerHeight } from "./BannerHeight";
 import { getBuildInfo, getRefusedLiveKeyNames } from "@/lib/config";
 
 /**
@@ -17,6 +18,7 @@ export async function TestModeBanner({ locale }: { locale: string }) {
 
   return (
     <div className="oc-testmode" data-testid="test-mode-banner">
+      <BannerHeight />
       <p role="status" className="oc-testmode-bar m-0">
         <span className="oc-badge" data-tone="warning">
           <FlaskConical size={16} aria-hidden="true" />

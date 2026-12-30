@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Button, Card, Input, Wordmark } from "@/components/brand";
+import { FileInput } from "@/components/ui";
 import { getRecipientRepository } from "@/features/recipients/get-repository";
 import { Link } from "@/i18n/routing";
 import { CodeForm } from "./CodeForm";
@@ -65,11 +66,7 @@ export async function ConfirmLinkScreen({ locale, token, notice }: { locale: str
           </p>
         ) : null}
         <form action={uploadReceiptDocumentAction.bind(null, token)} className="grid gap-3">
-          <label className="grid gap-1 text-sm font-semibold" htmlFor="r-document">
-            {t("uploadFile")}
-            <input id="r-document" name="document" type="file" accept="application/pdf,image/jpeg,image/png" required className="font-normal" />
-          </label>
-          <span className="oc-muted text-sm">{t("uploadHint")}</span>
+          <FileInput id="r-document" name="document" accept="application/pdf,image/jpeg,image/png" required label={t("uploadFile")} hint={t("uploadHint")} />
           <Input id="r-uploader" name="uploader" maxLength={80} label={t("uploaderLabel")} hint={t("uploaderHint")} />
           {sensitive ? (
             <p className="oc-muted m-0 text-sm" data-testid="upload-not-shareable">

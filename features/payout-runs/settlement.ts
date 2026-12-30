@@ -55,7 +55,8 @@ export function currencyDecimals(currency: string): number {
 
 export function currencyFor(route: PayoutRoute, country: string): string {
   if (route === "wallet-testnet-simulated") return "USDC";
-  if (route === "sepa-simulated") return "EUR";
+  // Every route into a SEPA country lands in euros, mobile money included.
+  if (route === "sepa-simulated" || SEPA_COUNTRIES.has(country)) return "EUR";
   return LOCAL_CURRENCY[country] ?? "USD";
 }
 

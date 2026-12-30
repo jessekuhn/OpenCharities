@@ -6,7 +6,7 @@ import en from "@/messages/en.json";
 import { createJsonFileStore } from "@/lib/store/json-file-store";
 import { importRecipientsCsv, parseCsv } from "./csv";
 import { findDuplicates } from "./duplicates";
-import { isValidIban, maskAccount, validateRecipient } from "./recipient";
+import { isValidIban, maskAccount, maskPayoutDetails, validateRecipient } from "./recipient";
 import { createStoreRecipientRepository } from "./repository";
 
 // Textbook test IBANs (published examples, not real accounts) and made-up wallet addresses.
@@ -21,6 +21,18 @@ describe("US-03 recipient rules", () => {
       recipient: { name: "Jonas Berger", country: "AT", method: "bank", iban: IBAN_AT },
     });
     expect(validateRecipient({ name: "Amina", country: "KE", method: "wallet", walletAddress: WALLET }).ok).toBe(true);
+  });
+  it("keeps an IBAN, a wallet and a mobile number on one recipient; at least one is needed", () => {
+    const base = { name: "Amina", country: "KE" };
+    const all = validateRecipient({ ...base, iban: IBAN_AT, walletAddress: WALLET, mobileMoney: "+254 700 123 456" });
+    expect(all.ok && all.recipient).toEqual({ ...base, method: "bank", iban: IBAN_AT, walletAddress: WALLET, mobileMoney: "+254700123456" });
+    expect(all.ok && maskPayoutDetails(all.recipient)).toBe("AT61 …3201 · 0x52…9EE7 · +254 …3456");
+    const mobile = validateRecipient({ ...base, mobileMoney: "+254700123456" });
+    expect(mobile.ok && mobile.recipient.method).toBe("mobile");
+    expect(validateRecipient(base)).toEqual({ ok: false, problems: ["details_missing"] });
+    expect(validateRecipient({ ...base, iban: IBAN_AT, walletAddress: "0x1" })).toEqual({ ok: false, problems: ["wallet_invalid"] });
+    // A second row with either account is a duplicate.
+    expect(findDuplicates([{ row: 2, recipient: { ...base, name: "Other", method: "wallet", walletAddress: WALLET.toLowerCase() } }], all.ok ? [all.recipient] : [])).toEqual([{ row: 2, name: "Other", reason: "same_account" }]);
   });
   it("names every problem", () => {
     expect(validateRecipient({ name: "", country: "", method: "cash" })).toEqual({

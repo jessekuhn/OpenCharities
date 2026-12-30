@@ -1,3 +1,4 @@
+import { COVERAGE } from "@/features/payout-runs/coverage";
 import type { PayoutRoute } from "@/features/payout-runs/run";
 import { LOCAL_CURRENCY, settle, SIMULATED_RATES, currencyDecimals } from "@/features/payout-runs/settlement";
 
@@ -48,13 +49,6 @@ export type RouteComparison =
 
 /** Corridors: every country with a local currency other than the euro. */
 export const CORRIDORS: readonly string[] = Object.keys(LOCAL_CURRENCY).filter((c) => LOCAL_CURRENCY[c] !== "EUR");
-
-/** Simulated tariff sheet: which routes have verified data for which corridor. Bank covers every corridor. */
-export const COVERAGE: Record<Exclude<ComparedRoute, "bank">, readonly string[]> = {
-  mto: ["UG", "KE", "NG", "PH", "UA", "IN", "MX", "CO"],
-  mobile_money: ["UG", "KE", "TZ", "RW", "GH", "NG", "BD", "PK", "PH"],
-  stablecoin: ["UG", "KE", "NG", "GH", "UA", "PH", "CO", "BR"],
-};
 
 /** Simulated MTO tariff: flat fee plus an FX spread. */
 export const MTO_TERMS = { flatCents: 399, fxSpreadBp: 250 } as const;

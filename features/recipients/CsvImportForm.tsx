@@ -4,6 +4,7 @@ import { Ban, CircleCheck, TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { Button } from "@/components/brand";
+import { FileInput } from "@/components/ui";
 import { importCsvAction } from "./actions";
 import type { RowError } from "./csv";
 import { INITIAL_CSV_IMPORT_STATE } from "./state";
@@ -50,13 +51,7 @@ export function CsvImportForm() {
 
   return (
     <form action={formAction} className="grid gap-4">
-      <div className="oc-field">
-        <label htmlFor="r-csv">{t("csvLabel")}</label>
-        <input id="r-csv" name="file" type="file" accept=".csv,text/csv" required className="oc-input" aria-describedby="r-csv-hint" />
-        <span id="r-csv-hint" className="oc-hint">
-          {t("csvHint")}
-        </span>
-      </div>
+      <FileInput id="r-csv" name="file" accept=".csv,text/csv" required label={t("csvLabel")} hint={t("csvHint")} />
       <div>
         <Button type="submit" name="intent" value="upload" disabled={pending} aria-busy={pending || undefined}>
           {pending ? t("importing") : t("import")}

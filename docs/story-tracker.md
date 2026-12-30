@@ -377,6 +377,15 @@ Test details: an IBAN, wallet address or mobile number ending in **0000** makes 
 3. **Phone check result.** Record **Reached, not received** under Reconciliation. Expected: the run's **Proof of arrival** shows "Phone check by …: Reached, not received".
 4. **Decided cases.** As OC admin, activate a held account. Expected: it leaves the open cases and is listed under **Decided by OpenCharities**, still with its link.
 
+### Team feedback, part 1: fixes and usability
+
+1. **Several payout details.** On **Recipients**, add a recipient in KE with an IBAN, a wallet address and a mobile number. Expected: saved; the list shows all three. With none of them filled in, the form is refused.
+2. **Save all routes.** Plan a run with that recipient and one in AT that has a mobile number. Change both routes, then click **Save all routes** once. Expected: both are saved, and the quote follows. Mobile money to Austria lands in EUR.
+3. **Why a route is missing.** Open **Other routes** under a payout. Expected: each route that is not offered has a reason, for example no provider for Moldova.
+4. **Fixed bars.** Scroll a long page. Expected: the navigation, the top bar and **Sign out** (right) stay in place. On a phone only the top bar stays.
+5. **English everywhere.** In a browser set to German, the file buttons read **Choose file**, and an empty required field says "Please fill in this field."
+6. **Overview.** After a paid run, the overview shows the pot, payouts needing attention, open confirmations, two charts, the latest activity and the latest runs.
+
 ## How to run any version
 
 ```powershell

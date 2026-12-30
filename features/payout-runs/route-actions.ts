@@ -6,26 +6,28 @@ import { requireStaff } from "@/features/auth";
 import { getRecipientRepository } from "@/features/recipients/get-repository";
 import { redirect } from "@/i18n/routing";
 import { getPayoutRunRepository } from "./get-repository";
-import { availableRoutes, chooseRoute, type ChooseRouteOutcome } from "./run";
+import { availableRoutes, chooseRoutes } from "./run";
 
-/** US-26: staff who plan choose the route of a planned payout among those its recipient's details allow. */
-export async function chooseRouteAction(runId: string, payoutId: string, formData: FormData): Promise<void> {
+/**
+ * US-26: staff who plan choose the routes of a run's planned payouts, all with one save.
+ * Fields are named "route:<payout id>"; each choice must be possible for its recipient.
+ */
+export async function saveRoutesAction(runId: string, formData: FormData): Promise<void> {
   const locale = await getLocale();
   const staff = await requireStaff(locale, `/runs/${runId}`, "plan");
-  const route = formData.get("route");
-  const runs = getPayoutRunRepository(staff.fundraiserId);
-  const recipients = getRecipientRepository(staff.fundraiserId);
-  let outcome: ChooseRouteOutcome = { ok: false, reason: "not_found" };
-  const run = await runs.get(runId);
-  const payout = run?.payouts.find((p) => p.id === payoutId);
-  const recipient = payout ? await recipients.get(payout.recipientId) : null;
-  if (recipient) {
-    await runs.updateRun(runId, (r) => {
-      outcome = chooseRoute(r, payoutId, typeof route === "string" ? route : "", availableRoutes(recipient));
-      return outcome.ok ? outcome.run : null;
-    });
-  }
+  const choices = new Map([...formData.entries()].flatMap(([k, v]) => (k.startsWith("route:") && typeof v === "string" ? [[k.slice("route:".length), v] as const] : [])));
+  const recipients = new Map((await getRecipientRepository(staff.fundraiserId).list()).map((r) => [r.id, r]));
+  const allowedFor = (recipientId: string) => {
+    const recipient = recipients.get(recipientId);
+    return recipient ? availableRoutes(recipient) : [];
+  };
+  let result = { changed: 0, refused: 0 };
+  await getPayoutRunRepository(staff.fundraiserId).updateRun(runId, (run) => {
+    const { run: next, changed, refused } = chooseRoutes(run, choices, allowedFor);
+    result = { changed, refused };
+    return changed > 0 ? next : null;
+  });
   revalidatePath("/[locale]/(cockpit)", "layout");
-  const notice = outcome.ok ? "route_changed" : outcome.reason === "not_planned" ? "route_locked" : "route_not_available";
+  const notice = result.refused > 0 ? "routes_some_refused" : result.changed > 0 ? "route_changed" : "routes_unchanged";
   return redirect({ href: { pathname: `/runs/${runId}`, query: { notice } }, locale });
 }

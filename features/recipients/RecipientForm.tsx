@@ -2,10 +2,10 @@
 
 import { Ban, CircleCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { Button, Input } from "@/components/brand";
 import { addRecipientAction, updateRecipientAction } from "./actions";
-import type { PayoutMethod, RecipientInput } from "./recipient";
+import type { RecipientInput } from "./recipient";
 import { INITIAL_RECIPIENT_FORM_STATE } from "./state";
 
 /** US-03: add a recipient, or edit one when `recipient` (with its id) is given. */
@@ -14,7 +14,6 @@ export function RecipientForm({ recipient }: { recipient?: RecipientInput & { id
   const editing = Boolean(recipient);
   const [state, formAction, pending] = useActionState(editing ? updateRecipientAction : addRecipientAction, INITIAL_RECIPIENT_FORM_STATE);
   const values = state.status === "invalid" ? state.values : recipient;
-  const [method, setMethod] = useState<PayoutMethod>((values?.method as PayoutMethod) || "bank");
 
   return (
     // React resets the form after each submit to the default values: empty after an add,
@@ -39,38 +38,21 @@ export function RecipientForm({ recipient }: { recipient?: RecipientInput & { id
           {t("sensitiveLabel")} <span className="oc-muted block text-sm">{t("sensitiveHint")}</span>
         </span>
       </label>
-      <fieldset className="m-0 grid gap-1 border-0 p-0">
-        <legend className="mb-1 text-sm font-semibold">{t("methodLegend")}</legend>
-        {(["bank", "wallet"] as const).map((m) => (
-          <label key={m} className="oc-choice">
-            <input type="radio" name="method" value={m} checked={method === m} onChange={() => setMethod(m)} />
-            {t(`methods.${m}`)}
-          </label>
-        ))}
-      </fieldset>
-      {method === "bank" ? (
-        <Input id="r-iban" name="iban" required label={t("ibanLabel")} hint={t("ibanHint")} defaultValue={values?.iban ?? ""} autoComplete="off" />
-      ) : (
+      <fieldset className="m-0 grid gap-4 border-0 p-0">
+        <legend className="mb-1 text-sm font-semibold">{t("detailsLegend")}</legend>
+        <p className="oc-hint m-0">{t("detailsHint")}</p>
+        <Input id="r-iban" name="iban" label={t("ibanLabel")} hint={t("ibanHint")} defaultValue={values?.iban ?? ""} autoComplete="off" />
         <Input
           id="r-wallet"
           name="walletAddress"
-          required
           label={t("walletLabel")}
           hint={t("walletHint")}
           defaultValue={values?.walletAddress ?? ""}
           autoComplete="off"
           spellCheck={false}
         />
-      )}
-      <Input
-        id="r-mobile"
-        name="mobileMoney"
-        type="tel"
-        label={t("mobileLabel")}
-        hint={t("mobileHint")}
-        defaultValue={values?.mobileMoney ?? ""}
-        autoComplete="off"
-      />
+        <Input id="r-mobile" name="mobileMoney" type="tel" label={t("mobileLabel")} hint={t("mobileHint")} defaultValue={values?.mobileMoney ?? ""} autoComplete="off" />
+      </fieldset>
       <div>
         <Button type="submit" disabled={pending} aria-busy={pending || undefined}>
           {pending ? t("saving") : editing ? t("saveChanges") : t("add")}

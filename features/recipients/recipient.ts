@@ -2,8 +2,8 @@
  * US-03: what a recipient is and the rules a recipient must meet. Pure, so the
  * same checks run for the form, the CSV import and the tests.
  */
-export type PayoutMethod = "bank" | "wallet";
-export const PAYOUT_METHODS: readonly PayoutMethod[] = ["bank", "wallet"];
+export type PayoutMethod = "bank" | "wallet" | "mobile";
+export const PAYOUT_METHODS: readonly PayoutMethod[] = ["bank", "wallet", "mobile"];
 
 export interface RecipientInput {
   name: string;
@@ -11,14 +11,15 @@ export interface RecipientInput {
   country: string;
   /** US-05: optional region within the country, e.g. "Crimea", checked against restriction lists. */
   region?: string;
+  /** How the recipient is paid by default. A recipient can have several details; each payout's route picks one. */
   method: PayoutMethod;
   /** US-14: donors and public proof see only the recipient ID and country, never name or region. */
   sensitive?: boolean;
-  /** Set when method is "bank". Stored without spaces, upper case. */
+  /** Stored without spaces, upper case. */
   iban?: string;
-  /** Set when method is "wallet". */
+  /** Wallet on a test network, alone or besides the IBAN. */
   walletAddress?: string;
-  /** US-26: optional mobile-money number besides the main method, E.164 without spaces (e.g. +256772123456). */
+  /** US-26: mobile-money number, alone or besides the others, E.164 without spaces (e.g. +256772123456). */
   mobileMoney?: string;
 }
 
@@ -40,10 +41,12 @@ export type FieldProblem =
   | "country_missing"
   | "country_unknown"
   | "method_invalid"
+  | "details_missing"
   | "iban_missing"
   | "iban_invalid"
   | "wallet_missing"
   | "wallet_invalid"
+  | "mobile_missing"
   | "mobile_invalid";
 
 const REGIONS = new Intl.DisplayNames(["en"], { type: "region" });
@@ -97,7 +100,7 @@ export function validateRecipient(raw: RawRecipient): { ok: true; recipient: Rec
   const name = (raw.name ?? "").trim().replace(/\s+/g, " ");
   const country = (raw.country ?? "").trim().toUpperCase();
   const region = (raw.region ?? "").trim().replace(/\s+/g, " ");
-  const method = (raw.method ?? "").trim().toLowerCase();
+  const typedMethod = (raw.method ?? "").trim().toLowerCase();
   const iban = (raw.iban ?? "").replace(/\s+/g, "").toUpperCase();
   const walletAddress = (raw.walletAddress ?? "").trim();
   const mobileMoney = (raw.mobileMoney ?? "").replace(/[\s()-]/g, "");
@@ -105,49 +108,64 @@ export function validateRecipient(raw: RawRecipient): { ok: true; recipient: Rec
   if (!name) problems.push("name_missing");
   if (!country) problems.push("country_missing");
   else if (!isKnownCountry(country)) problems.push("country_unknown");
-  if (method === "bank") {
-    if (!iban) problems.push("iban_missing");
-    else if (!isValidIban(iban)) problems.push("iban_invalid");
-  } else if (method === "wallet") {
-    if (!walletAddress) problems.push("wallet_missing");
-    else if (!isValidWalletAddress(walletAddress)) problems.push("wallet_invalid");
-  } else {
-    problems.push("method_invalid");
-  }
+  // Any combination of the three details is fine. Without a stated method the first one filled in is the default.
+  const method = PAYOUT_METHODS.find((m) => m === typedMethod) ?? (typedMethod ? null : iban ? "bank" : walletAddress ? "wallet" : mobileMoney ? "mobile" : undefined);
+  if (method === null) problems.push("method_invalid");
+  else if (method === undefined) problems.push("details_missing");
+  if (iban && !isValidIban(iban)) problems.push("iban_invalid");
+  else if (!iban && method === "bank") problems.push("iban_missing");
+  if (walletAddress && !isValidWalletAddress(walletAddress)) problems.push("wallet_invalid");
+  else if (!walletAddress && method === "wallet") problems.push("wallet_missing");
   if (mobileMoney && !isValidMobileNumber(mobileMoney)) problems.push("mobile_invalid");
+  else if (!mobileMoney && method === "mobile") problems.push("mobile_missing");
 
-  if (problems.length > 0) return { ok: false, problems };
+  if (problems.length > 0 || !method) return { ok: false, problems };
   const sensitive = ["on", "yes", "true", "1", "y"].includes((raw.sensitive ?? "").trim().toLowerCase());
-  const place = { name, country, ...(region ? { region } : {}), ...(sensitive ? { sensitive } : {}), ...(mobileMoney ? { mobileMoney } : {}) };
   return {
     ok: true,
-    recipient: method === "bank" ? { ...place, method: "bank", iban } : { ...place, method: "wallet", walletAddress },
+    recipient: {
+      name,
+      country,
+      ...(region ? { region } : {}),
+      ...(sensitive ? { sensitive } : {}),
+      method,
+      ...(iban ? { iban } : {}),
+      ...(walletAddress ? { walletAddress } : {}),
+      ...(mobileMoney ? { mobileMoney } : {}),
+    },
   };
 }
 
-/** Bank or wallet details shortened for lists and the change log: "AT61 …5678", "0x52…8f3a". */
-export function maskAccount(recipient: Pick<RecipientInput, "method" | "iban" | "walletAddress">): string {
-  if (recipient.method === "bank" && recipient.iban) return `${recipient.iban.slice(0, 4)} …${recipient.iban.slice(-4)}`;
-  if (recipient.method === "wallet" && recipient.walletAddress) {
-    return `${recipient.walletAddress.slice(0, 4)}…${recipient.walletAddress.slice(-4)}`;
-  }
-  return "–";
+type Details = Pick<RecipientInput, "iban" | "walletAddress" | "mobileMoney">;
+
+/** The payout methods a recipient has details for. */
+export function payoutMethods(recipient: Details): PayoutMethod[] {
+  return [...(recipient.iban ? (["bank"] as const) : []), ...(recipient.walletAddress ? (["wallet"] as const) : []), ...(recipient.mobileMoney ? (["mobile"] as const) : [])];
 }
 
-/** US-26: every payout detail (main account and mobile money), for change detection and the change log. */
-export function payoutDetailsKey(recipient: Pick<RecipientInput, "method" | "iban" | "walletAddress" | "mobileMoney">): string {
-  return `${accountKey(recipient)}${recipient.mobileMoney ? `|mobile:${recipient.mobileMoney}` : ""}`;
+/** One detail shortened for lists and the change log: "AT61 …5678", "0x52…8f3a", "+256 …3456". */
+function maskDetail(recipient: Details, method: PayoutMethod): string {
+  if (method === "bank") return recipient.iban ? `${recipient.iban.slice(0, 4)} …${recipient.iban.slice(-4)}` : "–";
+  if (method === "wallet") return recipient.walletAddress ? `${recipient.walletAddress.slice(0, 4)}…${recipient.walletAddress.slice(-4)}` : "–";
+  return recipient.mobileMoney ? `${recipient.mobileMoney.slice(0, 4)} …${recipient.mobileMoney.slice(-4)}` : "–";
 }
 
-export function maskPayoutDetails(recipient: Pick<RecipientInput, "method" | "iban" | "walletAddress" | "mobileMoney">): string {
-  return recipient.mobileMoney ? `${maskAccount(recipient)} · ${maskMobile(recipient.mobileMoney)}` : maskAccount(recipient);
+/** The default account, shortened. */
+export function maskAccount(recipient: Pick<RecipientInput, "method"> & Details): string {
+  return maskDetail(recipient, recipient.method);
 }
 
-export function maskMobile(number: string): string {
-  return `${number.slice(0, 4)} …${number.slice(-4)}`;
+/** US-26: every payout detail, shortened, for the lists and the change log. */
+export function maskPayoutDetails(recipient: Details): string {
+  return payoutMethods(recipient).map((m) => maskDetail(recipient, m)).join(" · ") || "–";
 }
 
-/** The account the payout goes to, as one comparable string (method plus IBAN or wallet). */
-export function accountKey(recipient: Pick<RecipientInput, "method" | "iban" | "walletAddress">): string {
-  return `${recipient.method}:${recipient.method === "bank" ? recipient.iban : recipient.walletAddress}`;
+/** Every account the recipient can be paid to, each as one comparable string (method plus detail). */
+export function accountKeys(recipient: Details): string[] {
+  return payoutMethods(recipient).map((m) => `${m}:${m === "bank" ? recipient.iban : m === "wallet" ? recipient.walletAddress!.toLowerCase() : recipient.mobileMoney}`);
+}
+
+/** US-26: all payout details as one string, for change detection: a new or changed detail needs a new verification. */
+export function payoutDetailsKey(recipient: Details): string {
+  return accountKeys(recipient).join("|");
 }

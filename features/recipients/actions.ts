@@ -7,7 +7,7 @@ import { redirect } from "@/i18n/routing";
 import { importRecipientsCsv } from "./csv";
 import { findDuplicates } from "./duplicates";
 import { getPayoutHistory, getRecipientRepository } from "./get-repository";
-import { validateRecipient, type RawRecipient } from "./recipient";
+import { payoutMethods, validateRecipient, type RawRecipient } from "./recipient";
 import type { CsvImportState, RecipientFormState } from "./state";
 
 /** Largest CSV accepted: 1 MB is far more than any recipient list of a small fundraiser. */
@@ -53,7 +53,11 @@ export async function updateRecipientAction(_previous: RecipientFormState, formD
   const values = rawRecipient(formData);
   const result = validateRecipient(values);
   if (!result.ok) return { status: "invalid", problems: result.problems, values };
-  const saved = await getRecipientRepository(staff.fundraiserId).update(id, result.recipient, staff.accountId, new Date());
+  const repository = getRecipientRepository(staff.fundraiserId);
+  // Adding a second detail must not switch the default the recipient had before.
+  const before = await repository.get(id);
+  const method = before && payoutMethods(result.recipient).includes(before.method) ? before.method : result.recipient.method;
+  const saved = await repository.update(id, { ...result.recipient, method }, staff.accountId, new Date());
   if (!saved) return redirect({ href: "/recipients", locale: await getLocale() });
   refresh();
   return { status: "saved", name: saved.name };
